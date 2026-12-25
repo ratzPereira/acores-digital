@@ -10,6 +10,9 @@ export type Weather = {
 const PAD = 0.22;
 const REACH = 0.2;
 const FRAME_MS = 1000 / 30;
+/** Resolução por nível; depois do último, a cena fica parada. */
+const SCALES = [1.5, 0.9, 0.5];
+const SLOW_MS = 55;
 
 const VERTEX = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
 const FRAGMENT = `
@@ -120,9 +123,10 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let weather: Weather | null = null;
   let visible = true, frame = 0, last = 0, time = 40;
+  let level = 0, slow = 0;
 
   function draw() {
-    const scale = Math.min(devicePixelRatio, 1.5);
+    const scale = Math.min(devicePixelRatio, SCALES[Math.min(level, SCALES.length - 1)]!);
     const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
     if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -138,7 +142,7 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
     gl!.uniform1f(at.wind!, weather.wind);
     gl!.uniform1f(at.wave!, weather.wave?.height ?? 0);
     gl!.uniform1f(at.night!, weather.night);
-    gl!.uniform1f(at.moving!, still.matches ? 0 : 1);
+    gl!.uniform1f(at.moving!, still.matches || level >= SCALES.length ? 0 : 1);
     gl!.uniform2f(at.windTo!, ...toward(weather.windFromDeg));
     const from = weather.wave?.fromDeg;
     const [x, y] = from == null ? [0, 0] : toward(from);
@@ -148,6 +152,10 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
   function loop(now: number) {
     frame = 0;
     if (now - last >= FRAME_MS - 2) {
+      // Em aparelhos fracos, a página responder vale mais do que a animação.
+      const gap = now - last;
+      if (gap < 2000) slow = gap > SLOW_MS ? slow + 1 : Math.max(0, slow - 0.25);
+      if (slow >= 4) { level++; slow = 0; }
       time += Math.min(now - last, 100) / 1000;
       last = now;
       draw();
@@ -156,7 +164,8 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
   }
   /** Só há animação com o separador à vista, a ilha no ecrã e movimento permitido. */
   function schedule() {
-    const run = visible && !document.hidden && !still.matches && weather;
+    canvas.dataset.nivel = String(level);
+    const run = visible && !document.hidden && !still.matches && level < SCALES.length && weather;
     if (run && !frame) frame = requestAnimationFrame(loop);
     if (!run && frame) { cancelAnimationFrame(frame); frame = 0; }
   }
