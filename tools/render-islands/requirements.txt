@@ -1,0 +1,4 @@
+numpy
+scipy
+rasterio
+pillow>=11.3

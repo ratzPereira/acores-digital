@@ -10,6 +10,10 @@
   },
   "dependencies": {
     "@acores/core": "workspace:*",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/libre-caslon-text": "^5.3.1",
     "astro": "^7.5.3"
   },
   "devDependencies": {

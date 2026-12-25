@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./jobs": "./src/jobs.ts",
-    "./time": "./src/time.ts"
+    "./time": "./src/time.ts",
+    "./view": "./src/view.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

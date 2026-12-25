@@ -9,3 +9,6 @@ __pycache__/
 apps/site/public/dados/
 test-results/
 playwright-report/
+
+tools/render-islands/.venv/
+tools/render-islands/.cache/

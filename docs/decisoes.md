@@ -10,3 +10,9 @@
 | 6 | Email ao IPMA | Por enviar |
 | 7 | Marés: retirar, ou pedir dados ao Instituto Hidrográfico | Pedir dados (2026-12-25); até lá, desligadas |
 | 8 | Notícias: pedir autorização ao Açoriano Oriental e à RTP | Pedir (2026-12-25); até lá, só atalhos |
+| 9 | Aspeto da Terceira, antes de fazer as nove | Por aprovar: `/prototipo/terceira` |
+| 10 | Letra: Archivo com Libre Caslon, ou Schibsted Grotesk com Newsreader | Por decidir |
+
+## Notas do agente
+
+- **Nuvens da imagem de satélite:** o mosaico de 2016 trazia nuvens fixas no interior da Terceira (7% da ilha). No mapa, nuvem significa tempo real, por isso foram retiradas acima dos 220 m e preenchidas com a cor do terreno à volta. A página di-lo no crédito.
