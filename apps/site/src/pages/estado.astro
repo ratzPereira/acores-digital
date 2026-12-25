@@ -1,0 +1,45 @@
+---
+import { JOBS } from "@acores/core/jobs";
+import Base from "../layouts/Base.astro";
+const every = (min: number) => (min < 60 ? `${min} minutos` : `${min / 60} horas`);
+---
+<Base title="Estado das recolhas · Açores Digital">
+  <main>
+    <h1>De quando são estes dados?</h1>
+    <p id="resumo" role="status">A ler o registo das recolhas…</p>
+    <noscript><p>Esta página precisa de JavaScript para ler o registo. Vê os dados diretamente em cada fonte.</p></noscript>
+
+    <ol id="recolhas" data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
+      {Object.values(JOBS).map((j) => (
+        <li data-job={j.id}>
+          <h2>{j.label}</h2>
+          <p class="estado">Por ler</p>
+          <div class="escala" aria-hidden="true"><i></i></div>
+          <p class="nota">
+            <span class="detalhe"></span>{" "}
+            <a href={j.sourceUrl}>{j.sourceName}</a>, de {every(j.everyMinutes)} em {every(j.everyMinutes)}
+          </p>
+        </li>
+      ))}
+    </ol>
+    <p class="nota">A marca avança com a idade dos dados. Quando chega ao fim da linha, passamos a mostrá-los como antigos. As horas são as dos Açores.</p>
+    <p><a href="/">Voltar às ilhas</a></p>
+  </main>
+</Base>
+<script src="../scripts/estado.ts"></script>
+<style>
+  #resumo { font-size: 1.25rem; margin: 0 0 2.5rem; max-width: 34ch; }
+  ol { list-style: none; margin: 0 0 1.5rem; padding: 0; border-top: 1px solid var(--linha); }
+  li { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--linha); }
+  h2 { font-size: 1.125rem; margin: 0; }
+  .estado { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .escala, li .nota { grid-column: 1 / -1; }
+  .escala { position: relative; height: 0.875rem; margin: 0.625rem 0 0.5rem; border-bottom: 1px solid var(--suave);
+    background: repeating-linear-gradient(90deg, var(--linha) 0 1px, transparent 1px calc((100% - 1px) / 12)); }
+  .escala i { display: none; position: absolute; bottom: -0.3125rem; left: calc(var(--idade, 0) * 100%); width: 0.625rem; height: 0.625rem;
+    margin-left: -0.3125rem; border-radius: 50%; background: var(--texto); }
+  li[data-estado="atual"] i, li[data-estado="antigo"] i { display: block; }
+  li[data-estado="antigo"] i { background: var(--mar); border: 2px solid var(--texto); }
+  li[data-estado="sem-dados"] .escala { border-bottom-style: dashed; }
+  .nota { margin: 0; color: var(--suave); font-size: 0.9375rem; }
+</style>

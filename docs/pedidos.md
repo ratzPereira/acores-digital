@@ -1,0 +1,63 @@
+# Pedidos de autorização
+
+Rascunhos para o João rever, assinar e enviar. Os contactos dos jornais e do Instituto Hidrográfico têm de ser confirmados nos sites deles.
+
+## IPMA (webmaster@ipma.pt)
+
+**Assunto:** Uso de dados abertos do IPMA num site público sobre os Açores
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Vamos usar os dados abertos de api.ipma.pt: previsão diária, avisos e sismos. Os avisos aparecem com o vosso texto, sem alterações. Cada bloco cita o IPMA, com logótipo e link, e mostra a hora da recolha. Os nossos servidores consultam a API no máximo a cada 30 minutos; os visitantes nunca a chamam diretamente.
+
+Há alguma condição que devamos respeitar além destas?
+
+Obrigado,
+[nome]
+
+## Açoriano Oriental (Açormedia, S.A.)
+
+**Assunto:** Autorização para mostrar títulos do Açoriano Oriental com link
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar os títulos mais recentes do Açoriano Oriental, a partir do vosso RSS. Seriam só o título, o nome do jornal e um link direto para a notícia no vosso site. Não usamos fotografias, texto nem resumos.
+
+Os vossos termos pedem autorização expressa para isto. Autorizam? Se preferirem outras condições, digam-me quais.
+
+Obrigado,
+[nome]
+
+## RTP Açores
+
+**Assunto:** Autorização para ligar a notícias da RTP Açores
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar os títulos mais recentes da RTP Açores, com o vosso nome e um link direto para cada notícia. Não usamos fotografias, texto, som nem vídeo.
+
+Os vossos termos só permitem links para a página principal sem autorização escrita. Podem dar-nos essa autorização? E há algum RSS que devamos usar?
+
+Obrigado,
+[nome]
+
+## Instituto Hidrográfico
+
+**Assunto:** Uso das previsões de marés dos Açores num site público
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar as horas e alturas de preia-mar e baixa-mar dos portos dos Açores, a partir das vossas tabelas, com a fonte citada e o aviso de que não servem para navegação.
+
+É possível? Em que condições, com que custo, e existe um ficheiro ou serviço com esses dados?
+
+Obrigado,
+[nome]

@@ -6,3 +6,6 @@ dist/
 .env.*
 *.log
 __pycache__/
+apps/site/public/dados/
+test-results/
+playwright-report/

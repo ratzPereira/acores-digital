@@ -1,0 +1,42 @@
+/** Sem dependências: é usado no browser. */
+export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "openmeteo-now", "ipma-forecast", "openmeteo-sea"] as const;
+export type JobId = (typeof JOB_IDS)[number];
+export type JobInfo = {
+  id: JobId; file: string; label: string; sourceName: string; sourceUrl: string; attribution: string;
+  everyMinutes: number; staleMinutes: number;
+};
+
+const ipma = { sourceName: "IPMA", attribution: "Fonte: IPMA, Instituto Português do Mar e da Atmosfera" };
+const openMeteo = {
+  sourceName: "Open-Meteo", sourceUrl: "https://open-meteo.com/",
+  attribution: "Dados meteorológicos: Open-Meteo.com (CC BY 4.0)",
+};
+
+export const JOBS: Record<JobId, JobInfo> = {
+  "ipma-warnings": { id: "ipma-warnings", file: "warnings.json", label: "Avisos do tempo", ...ipma,
+    sourceUrl: "https://www.ipma.pt/pt/otempo/prev-sam/", everyMinutes: 30, staleMinutes: 120 },
+  "ipma-seismic": { id: "ipma-seismic", file: "quakes.json", label: "Sismos", ...ipma,
+    sourceUrl: "https://www.ipma.pt/pt/geofisica/sismicidade/", everyMinutes: 30, staleMinutes: 180 },
+  "openmeteo-now": { id: "openmeteo-now", file: "now.json", label: "O tempo agora", ...openMeteo,
+    everyMinutes: 30, staleMinutes: 120 },
+  "ipma-forecast": { id: "ipma-forecast", file: "forecast.json", label: "Próximos dias", ...ipma,
+    sourceUrl: "https://www.ipma.pt/", everyMinutes: 180, staleMinutes: 720 },
+  "openmeteo-sea": { id: "openmeteo-sea", file: "sea.json", label: "Estado do mar", ...openMeteo,
+    everyMinutes: 360, staleMinutes: 1440 },
+};
+
+/** "sem-dados" nunca se confunde com "atual": sem recolha provada, não há dados. */
+export type Freshness = "atual" | "antigo" | "sem-dados";
+export function freshness(lastSuccessAt: string | null | undefined, staleMinutes: number, now: number): Freshness {
+  const at = lastSuccessAt ? Date.parse(lastSuccessAt) : NaN;
+  if (Number.isNaN(at)) return "sem-dados";
+  return now - at > staleMinutes * 60_000 ? "antigo" : "atual";
+}
+
+export function ago(iso: string, now: number): string {
+  const min = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
+  if (min < 1) return "agora mesmo";
+  if (min < 60) return `há ${min} min`;
+  if (min < 48 * 60) return `há ${Math.floor(min / 60)} h`;
+  return `há ${Math.floor(min / 1440)} dias`;
+}

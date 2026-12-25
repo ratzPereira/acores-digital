@@ -1,23 +1,12 @@
 ---
 import { ISLANDS } from "@acores/core";
+import Base from "../layouts/Base.astro";
 ---
-<!doctype html>
-<html lang="pt-PT">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="robots" content="noindex" />
-    <title>Açores Digital</title>
-  </head>
-  <body>
-    <main>
-      <h1>Açores Digital</h1>
-      <p>Em construção. Ainda não há dados.</p>
-      <ul>{ISLANDS.map((i) => <li>{i.name}</li>)}</ul>
-    </main>
-  </body>
-</html>
-<style>
-  body { margin: 0; background: #0B2530; color: #F6F3EC; font-family: system-ui, sans-serif; }
-  main { padding: 2rem; }
-</style>
+<Base title="Açores Digital">
+  <main>
+    <h1>Açores Digital</h1>
+    <p>Em construção. O mapa das nove ilhas vem a seguir.</p>
+    <ul>{ISLANDS.map((i) => <li>{i.name}</li>)}</ul>
+    <p><a href="/estado">Estado das recolhas</a></p>
+  </main>
+</Base>

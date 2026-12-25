@@ -1,0 +1,29 @@
+# Uma só ronda a cada 30 min; o programa decide que fontes estão na hora (packages/core/src/jobs.ts).
+# Assim nunca há duas execuções a escrever status.json ao mesmo tempo.
+name: Dados
+on:
+  schedule: [{ cron: "11,41 * * * *" }]
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+concurrency: { group: dados, cancel-in-progress: false }
+jobs:
+  recolher:
+    # Fica parado até a variável DADOS_ATIVOS ser "true" (docs/configurar-r2.md).
+    if: vars.DADOS_ATIVOS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter @acores/jobs...
+      - run: node packages/jobs/src/run.ts
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
