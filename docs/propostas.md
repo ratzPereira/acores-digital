@@ -1,6 +1,6 @@
 # Propostas
 
-## Praias e zonas balneares (por aprovar)
+## Praias e zonas balneares (aprovado em linhas gerais a 2026-12-25)
 
 O João quer as praias como peça central: ver no sítio exato a água, o céu, o UV, as caravelas e a câmara.
 
@@ -20,7 +20,7 @@ Dentro da ilha, uma régua muda o que o mapa mostra: **Tempo**, **Praias**, e ma
 | Ondulação e temperatura da água | Open-Meteo, já em uso | Grelha de cerca de 8 km: é o mar ao largo, não o da praia. Praias vizinhas dão o mesmo valor |
 | Céu | Open-Meteo, já em uso | Um pedido por praia caberia no limite; o modelo não distingue praias próximas |
 | Qualidade da água | Agência Europeia do Ambiente, por época | Licença por confirmar: o catálogo respondeu 503 |
-| Caravelas | GelAvista (IPMA) | Sem API pública encontrada. Precisa de pedido: plancton@ipma.pt |
+| Caravelas e bandeiras | **A comunidade**, decidido pelo João a 2026-12-25 (ver em baixo). O GelAvista fica como complemento, se responder | Precisa de servidor |
 | Câmara | SpotAzores | Só com autorização escrita. Até lá não aparece, nem como link |
 
 ### Regras
@@ -28,3 +28,14 @@ Dentro da ilha, uma régua muda o que o mapa mostra: **Tempo**, **Praias**, e ma
 - Sem registo de caravelas, a ficha diz "Sem informação sobre caravelas", nunca "sem caravelas".
 - A qualidade da água é da época, não do dia: mostra-se sempre com o ano.
 - A ficha nunca diz que é seguro nadar.
+
+### Participação da comunidade
+
+Quem está na praia diz o que vê: caravelas, bandeira, mar, lotação. É a primeira parte do site que precisa de receber dados, por isso vem depois das fichas das praias.
+
+- **Onde:** Cloudflare Worker com base de dados D1, na mesma conta do R2. A confirmar os limites gratuitos antes de escrever código.
+- **Sem conta e sem dados pessoais:** só praia, tipo e hora. Sem texto livre nem fotografias na primeira versão, para não haver o que moderar nem o que expor.
+- **Contra abusos:** limite por ligação e verificação invisível. A localização, se for pedida, usa-se no aparelho e não se envia.
+- **Validade curta:** um registo sai do ecrã ao fim de poucas horas e mostra sempre a hora e quantas pessoas o confirmaram.
+- **Nunca parece oficial:** "Bandeira vermelha, segundo 3 pessoas, às 14:20". A bandeira é do nadador-salvador; na dúvida vale a que está na praia.
+- **Sem registos é "ninguém disse nada hoje"**, nunca "sem caravelas".

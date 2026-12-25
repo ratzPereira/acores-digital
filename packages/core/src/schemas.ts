@@ -21,6 +21,15 @@ export const Now = z.strictObject({
   sunrise: utc, sunset: utc,
 });
 
+/** As próximas horas em cada ilha, e o nascer e o pôr do sol dos dias que elas apanham. */
+export const Hours = z.strictObject({
+  island, sun: z.array(z.strictObject({ sunrise: utc, sunset: utc })).min(1),
+  hours: z.array(z.strictObject({
+    time: utc, temp: z.number(), rain: z.number().min(0), cloud: percent, wind: z.number().min(0), gust: z.number().min(0),
+    windDirDeg: degrees, code: z.number().int(), uv: z.number().min(0).nullable(),
+  })).min(1),
+});
+
 export const Warning = z
   .strictObject({
     area: z.enum(WARNING_AREAS), islands: z.array(island).min(1), type: text,
@@ -84,6 +93,7 @@ export const envelope = <T extends z.ZodType>(data: T) =>
 /** Um esquema por ficheiro publicado em dados.<domínio>. */
 export const FILES = {
   "now.json": envelope(z.array(Now)),
+  "hours.json": envelope(z.array(Hours)),
   "forecast.json": envelope(z.array(DailyForecast)),
   "warnings.json": envelope(z.array(Warning)),
   "sea.json": envelope(z.array(Sea)),
@@ -95,6 +105,7 @@ export const FILES = {
 
 export type DailyForecast = z.infer<typeof DailyForecast>;
 export type Now = z.infer<typeof Now>;
+export type Hours = z.infer<typeof Hours>;
 export type Warning = z.infer<typeof Warning>;
 export type Sea = z.infer<typeof Sea>;
 export type Tide = z.infer<typeof Tide>;

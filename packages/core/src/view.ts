@@ -1,6 +1,6 @@
 /** Regras do que se mostra. Sem dependências: é usado no browser. */
 import type { IslandId } from "./islands.ts";
-import type { Now, Sea, Warning } from "./schemas.ts";
+import type { Hours, Now, Sea, Warning } from "./schemas.ts";
 
 type File<T> = { fetchedAt: string; staleAfter: string; data: T };
 
@@ -10,11 +10,11 @@ export type WarningView =
 
 const RANK = { yellow: 1, orange: 2, red: 3 } as const;
 
-/** "Não conseguimos ler" e "sem avisos" são estados diferentes. Sempre. */
-export function warningsFor(file: File<Warning[]> | null, island: IslandId, now: number): WarningView {
+/** "Não conseguimos ler" e "sem avisos" são estados diferentes. Sempre. `at` é a hora a mostrar; a idade dos dados conta-se sempre de agora. */
+export function warningsFor(file: File<Warning[]> | null, island: IslandId, now: number, at = now): WarningView {
   if (!file || !Array.isArray(file.data)) return { kind: "ilegivel" };
   const active = file.data
-    .filter((w) => w.islands.includes(island) && Date.parse(w.start) <= now && now < Date.parse(w.end))
+    .filter((w) => w.islands.includes(island) && Date.parse(w.start) <= at && at < Date.parse(w.end))
     .sort((a, b) => RANK[b.level] - RANK[a.level]);
   return { kind: active.length ? "ativos" : "nenhum", stale: now > Date.parse(file.staleAfter), fetchedAt: file.fetchedAt, active };
 }
@@ -33,6 +33,22 @@ export function lightAt(n: Pick<Now, "sunrise" | "sunset">, now: number): Light 
   if (Math.abs(now - rise) < h * 0.75 || Math.abs(now - set) < h) return "crepusculo";
   return now > rise && now < set ? "dia" : "noite";
 }
+
+const HOUR = 3_600_000;
+/** A hora prevista que contém o instante, ou null se a previsão não chega lá. */
+export function hourAt(data: Hours[], island: IslandId, t: number) {
+  return data.find((x) => x.island === island)?.hours.find((h) => t >= Date.parse(h.time) && t < Date.parse(h.time) + HOUR) ?? null;
+}
+/** O nascer e o pôr do sol do dia em que o instante calha. */
+export function sunAt(data: Hours[], island: IslandId, t: number) {
+  const noon = (s: Hours["sun"][number]) => Math.abs((Date.parse(s.sunrise) + Date.parse(s.sunset)) / 2 - t);
+  return data.find((x) => x.island === island)?.sun.reduce((a, b) => (noon(b) < noon(a) ? b : a)) ?? null;
+}
+const WINDS = ["norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste"];
+/** De onde sopra. */
+export const windName = (deg: number) => WINDS[Math.round(deg / 45) % 8]!;
+/** Escala da Organização Mundial da Saúde. */
+export const uvName = (uv: number) => { const n = Math.round(uv); return n < 3 ? "baixo" : n < 6 ? "moderado" : n < 8 ? "alto" : n < 11 ? "muito alto" : "extremo"; };
 
 /** As duas costas à hora atual. */
 export function seaNow(data: Sea[], island: IslandId, now: number) {

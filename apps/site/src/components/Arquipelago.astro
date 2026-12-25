@@ -55,7 +55,6 @@ const at = (id: IslandId, lat: number, lon: number) =>
       </nav>
       <section class="painel" aria-label="A ilha hoje" hidden={!start}>
         <div class="conteudo" tabindex="0">
-          <p class="lugar">{start && `Grupo ${start.group}`}</p>
           <h2>{start?.name}</h2>
           <noscript><p>Sem JavaScript não conseguimos mostrar os dados do momento. Vê em <a href="https://www.ipma.pt/">ipma.pt</a>.</p></noscript>
         </div>
@@ -66,6 +65,10 @@ const at = (id: IslandId, lat: number, lon: number) =>
       <button type="button" data-zoom="1.6" aria-label="Aproximar">+</button>
       <button type="button" id="todas">Ver as nove ilhas</button>
     </div>
+    <section class="tempo" aria-label="Hora do mapa" hidden>
+      <label for="hora">Vê o arquipélago <strong id="hora-texto">agora</strong></label>
+      <input id="hora" type="range" min="0" max="24" step="1" value="0" />
+    </section>
     <footer>
       <span class="escala">As distâncias e os tamanhos não estão à escala.</span>
       <a href="/estado">De quando são os dados</a>

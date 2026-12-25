@@ -8,12 +8,13 @@ import { diskStore, r2Store } from "./lib/store.ts";
 import { collect as forecast } from "./sources/ipma-forecast/fetch.ts";
 import { collect as seismic } from "./sources/ipma-seismic/fetch.ts";
 import { collect as warnings } from "./sources/ipma-warnings/fetch.ts";
+import { collect as hours } from "./sources/openmeteo-hours/fetch.ts";
 import { collect as now } from "./sources/openmeteo-now/fetch.ts";
 import { collect as sea } from "./sources/openmeteo-sea/fetch.ts";
 
 const collectors: Collectors = {
   "ipma-warnings": warnings, "ipma-seismic": seismic, "ipma-forecast": forecast,
-  "openmeteo-now": now, "openmeteo-sea": sea,
+  "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea,
 };
 
 const args = process.argv.slice(2);

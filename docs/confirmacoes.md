@@ -70,3 +70,5 @@ Pela regra da secção 6.6, ficam só atalhos: a página principal de cada jorna
 ### 6.7 Trilhos ✅
 
 O [registo dos Percursos Pedestres Homologados](https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc) e o do serviço WFS dizem "Acesso público sem restrições" e "acesso e uso sem condições". Citar a IDEiA Açores na mesma.
+
+**Próximas horas (2026-12-25).** ✅ `hourly` com `forecast_hours=36` devolve 36 horas seguidas para os nove locais, em hora local com `utc_offset_seconds`, e inclui `uv_index`. Oito variáveis por hora e duas por dia: dentro das dez.

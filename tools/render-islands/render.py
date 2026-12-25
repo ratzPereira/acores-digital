@@ -26,8 +26,9 @@ OUT = HERE.parent.parent / "apps/site/public/ilhas"
 META = HERE.parent.parent / "apps/site/src/data/ilhas.json"
 FIELD_PAD, FIELD_REACH = 0.22, 0.20  # em larguras da imagem; iguais em cena.ts
 WIDTHS = (320, 640, 1280)
-WORK = 2560   # largura de trabalho máxima; reduzir no fim suaviza os contornos
-FINEST = 4.0  # metros por píxel: abaixo disto só se inventava detalhe
+WORK = 4096        # largura de trabalho máxima, que é também a da imagem de detalhe
+PIXELS = 7_000_000  # total de píxeis por ilha
+FINEST = 5.0       # metros por píxel: o satélite tem 10, abaixo disto só se inventava detalhe
 MARGIN = 0.05  # espaço para a orla de água
 
 # caixa (oeste, sul, este, norte) e quadrículas do relevo
@@ -104,7 +105,8 @@ def render(island: str) -> None:
     mx, my = (e - w) * MARGIN, (n - s) * MARGIN
     w, e, s, n = w - mx, e + mx, s - my, n + my
     lat = np.radians((s + n) / 2)
-    width = min(WORK, round((e - w) * 111_320 * np.cos(lat) / FINEST))
+    ratio = (e - w) * np.cos(lat) / (n - s)
+    width = round(min(WORK, (PIXELS * ratio) ** 0.5, (e - w) * 111_320 * np.cos(lat) / FINEST))
     height = round(width * (n - s) / ((e - w) * np.cos(lat)))
     metres = (e - w) * 111_320 * np.cos(lat) / width
 
@@ -192,6 +194,15 @@ def render(island: str) -> None:
         img.save(OUT / f"{island}-{target}.webp", quality=80, method=6)
         sizes_out[target] = {x: (OUT / f"{island}-{target}.{x}").stat().st_size for x in ("avif", "webp")}
 
+    # Detalhe: só se descarrega ao aproximar.
+    a = np.clip(rgba[..., 3:], 0, 1)
+    full = np.dstack([np.clip(rgba[..., :3] / np.maximum(a, 1e-4), 0, 1), a]).astype(np.float32)
+    for c in range(3):
+        full[..., c] = np.clip(full[..., c] + 0.55 * (full[..., c] - ndi.gaussian_filter(full[..., c], 1.6)) * land, 0, 1)
+    img = Image.fromarray((full * 255 + 0.5).astype(np.uint8), "RGBA")
+    img.save(OUT / f"{island}-detalhe.avif", quality=52, speed=4)
+    sizes_out["detalhe"] = (OUT / f"{island}-detalhe.avif").stat().st_size
+
     # Distância à costa, para a ondulação: 255 em terra, 0 a FIELD_REACH da costa.
     k = 256
     small = np.asarray(Image.fromarray(land.astype(np.float32)).resize((k, round(height * k / width)), Image.BOX)) > 0.5
@@ -214,4 +225,4 @@ if __name__ == "__main__":
         render(name)
     # Junta as coordenadas de todas as ilhas já geradas, para se poderem correr várias em paralelo.
     parts = {x: json.loads((CACHE / f"{x}.json").read_text()) for x in ISLANDS if (CACHE / f"{x}.json").exists()}
-    META.write_text(json.dumps(parts, indent=2) + "\n", "utf8", newline="\n")
+    META.write_text(json.dumps(parts, separators=(",", ":")) + "\n", "utf8", newline="\n")

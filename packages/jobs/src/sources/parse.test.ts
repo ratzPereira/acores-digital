@@ -5,6 +5,7 @@ import { parseJson } from "../lib/http.ts";
 import { parse as forecast } from "./ipma-forecast/parse.ts";
 import { parse as seismic } from "./ipma-seismic/parse.ts";
 import { parse as warnings } from "./ipma-warnings/parse.ts";
+import { parse as hours } from "./openmeteo-hours/parse.ts";
 import { parse as now } from "./openmeteo-now/parse.ts";
 import { parse as sea } from "./openmeteo-sea/parse.ts";
 
@@ -12,7 +13,7 @@ const real = (id: string) => JSON.parse(readFileSync(new URL(`./${id}/fixtures/r
 const terceira = ISLANDS.find((i) => i.id === "terceira")!;
 const parsers = {
   "ipma-warnings": warnings, "ipma-seismic": seismic, "ipma-forecast": (r: unknown) => forecast(r, terceira),
-  "openmeteo-now": now, "openmeteo-sea": sea,
+  "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea,
 };
 
 describe.each(Object.entries(parsers))("%s", (_id, parse) => {
@@ -108,5 +109,22 @@ describe("mar", () => {
     const nulls = (keep: number) => raw.map((r: any) => ({ ...r, hourly: { ...r.hourly, wave_height: r.hourly.wave_height.map((v: number, i: number) => (i < keep ? v : null)) } }));
     expect(sea(nulls(1))[0]!.hourly[5]!.waveHeight).toBeNull();
     expect(() => sea(nulls(0))).toThrow("sem ondulação");
+  });
+});
+
+describe("próximas horas", () => {
+  const raw = real("openmeteo-hours");
+  it("lê 36 horas seguidas por ilha, em UTC", () => {
+    const out = hours(raw);
+    expect(FILES["hours.json"].shape.data.parse(out)).toEqual(out);
+    expect(out.map((x) => x.island)).toEqual([...ISLAND_IDS]);
+    const t = out[0]!.hours.map((h) => Date.parse(h.time));
+    expect(t.every((v, i) => i === 0 || v - t[i - 1]! === 3_600_000)).toBe(true);
+    expect(t[0]).toBe(Date.parse(`${raw[0].hourly.time[0]}Z`) - raw[0].utc_offset_seconds * 1000);
+  });
+  it("uma hora em falta é erro", () => {
+    const cut = structuredClone(raw);
+    cut[3].hourly.temperature_2m.pop();
+    expect(() => hours(cut)).toThrow();
   });
 });

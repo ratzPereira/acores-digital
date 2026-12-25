@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lightAt, skyText, warningsFor, worstSea, type Warning } from "./index.ts";
+import { hourAt, lightAt, seaNow, skyText, sunAt, uvName, windName, warningsFor, worstSea, type Hours, type Warning } from "./index.ts";
 
 const now = Date.parse("2026-12-25T12:00:00Z");
 const w = (p: Partial<Warning> = {}): Warning => ({ area: "ACE", islands: ["terceira"], type: "Vento", level: "yellow", text: "",
@@ -14,6 +14,11 @@ describe("avisos", () => {
   });
   it("um 'sem avisos' antigo vem marcado como antigo", () => {
     expect(warningsFor(file([], "2026-12-25T11:59:00Z"), "terceira", now)).toMatchObject({ kind: "nenhum", stale: true });
+  });
+  it("olhar para amanhã não torna os dados antigos", () => {
+    const later = now + 6 * 3_600_000;
+    expect(warningsFor(file([w({ start: "2026-12-25T17:00:00Z" })]), "terceira", now, later)).toMatchObject({ kind: "ativos", stale: false });
+    expect(warningsFor(file([w({ end: "2026-12-25T17:00:00Z" })]), "terceira", now, later)).toMatchObject({ kind: "nenhum", stale: false });
   });
   it("mostra só os que estão a decorrer nesta ilha, o mais grave primeiro", () => {
     const view = warningsFor(file([w(), w({ level: "red" }), w({ islands: ["corvo"] }), w({ start: "2026-12-25T12:01:00Z" }), w({ end: "2026-12-25T12:00:00Z" })]), "terceira", now);
@@ -36,4 +41,30 @@ it("escolhe a costa com mais mar, e null se não houver a hora atual", () => {
   expect(worstSea(sea, "terceira", now)).toEqual({ height: 2.3, fromDeg: 340 });
   expect(worstSea(sea, "terceira", now + 7_200_000)).toBeNull();
   expect(worstSea(sea, "corvo", now)).toBeNull();
+});
+
+describe("régua das horas", () => {
+  const h = (time: string, temp: number) => ({ time, temp, rain: 0, cloud: 0, wind: 0, gust: 0, windDirDeg: 0, code: 0, uv: null });
+  const data: Hours[] = [{ island: "terceira", sun: [{ sunrise: "2026-12-25T09:00:00Z", sunset: "2026-12-25T18:30:00Z" }, { sunrise: "2026-12-26T09:01:00Z", sunset: "2026-12-26T18:31:00Z" }],
+    hours: [h("2026-12-25T12:00:00Z", 14), h("2026-12-25T13:00:00Z", 15)] }];
+  it("escolhe a hora que contém o instante e não inventa fora do alcance", () => {
+    expect(hourAt(data, "terceira", now + 59 * 60_000)?.temp).toBe(14);
+    expect(hourAt(data, "terceira", now + 60 * 60_000)?.temp).toBe(15);
+    expect(hourAt(data, "terceira", now + 2 * 3_600_000)).toBeNull();
+    expect(hourAt(data, "corvo", now)).toBeNull();
+  });
+  it("usa o sol do dia certo", () => {
+    expect(sunAt(data, "terceira", now)?.sunrise).toBe("2026-12-25T09:00:00Z");
+    expect(sunAt(data, "terceira", now + 20 * 3_600_000)?.sunrise).toBe("2026-12-26T09:01:00Z");
+  });
+  it("dá nome ao vento e ao UV", () => {
+    expect([0, 44, 200, 350, 360].map(windName)).toEqual(["norte", "nordeste", "sul", "norte", "norte"]);
+    expect([0.4, 3, 7.4, 8, 11].map(uvName)).toEqual(["baixo", "moderado", "alto", "muito alto", "extremo"]);
+  });
+  it("dá as duas costas à hora pedida, e nada fora dela", () => {
+    const hourly = [{ time: "2026-12-25T12:00:00Z", waveHeight: 2.3, waveDir: 1, wavePeriod: 9, seaTemp: 17, level: null }];
+    const sea = [{ island: "terceira" as const, coast: "norte" as const, hourly }];
+    expect(seaNow(sea, "terceira", now)).toEqual([{ coast: "norte", height: 2.3, seaTemp: 17 }]);
+    expect(seaNow(sea, "terceira", now + 3_600_000)).toEqual([]);
+  });
 });

@@ -3,12 +3,13 @@ export type View = { cx: number; cy: number; z: number };
 type Options = {
   map: HTMLElement; world: HTMLElement;
   onMove(): void;
+  /** Até onde se pode aproximar. */
+  limit(): number;
   /** Chamado quando o visitante aproxima ou afasta por gesto. */
   onGesture(direction: "aproximar" | "afastar"): void;
 };
-const MAX = 60;
 
-export function createCamera({ map, world, onMove, onGesture }: Options) {
+export function createCamera({ map, world, onMove, limit, onGesture }: Options) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let view: View = { cx: 0, cy: 0, z: 1 };
   let raf = 0;
@@ -55,7 +56,7 @@ export function createCamera({ map, world, onMove, onGesture }: Options) {
   function zoomAt(x: number, y: number, factor: number) {
     cancelAnimationFrame(raf);
     const p = toWorld(x, y);
-    apply(bounded(looking(p.x, p.y, x, y, Math.min(MAX, Math.max(1, view.z * factor)))));
+    apply(bounded(looking(p.x, p.y, x, y, Math.min(limit(), Math.max(1, view.z * factor)))));
     onGesture(factor > 1 ? "aproximar" : "afastar");
   }
 

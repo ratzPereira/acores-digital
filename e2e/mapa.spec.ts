@@ -11,7 +11,10 @@ const sea = file(IDS.flatMap((island) => ["norte", "sul"].map((coast) => ({ isla
 const warnings = file([{ area: "ACE", islands: CENTRAL, type: "Vento", level: "yellow", text: "Rajadas fortes.", start: iso(-60), end: iso(600) }]);
 const forecast = file(IDS.map((island) => ({ island, date: iso(0).slice(0, 10), tMin: 12, tMax: 16, rainProb: 80, windDir: "N", windClass: 2, weatherType: 9 })));
 const quakes = file([{ time: iso(-120), lat: 38.6, lon: -27.6, depthKm: 5, magnitude: 3.4, region: "W Terceira", nearest: "terceira", distanceKm: 33, felt: null }]);
-const ALL = { "now.json": now(), "sea.json": sea, "warnings.json": warnings, "forecast.json": forecast, "quakes.json": quakes };
+const from = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+const hours = file(IDS.map((island) => ({ island, sun: [{ sunrise: iso(-300), sunset: iso(300) }, { sunrise: iso(1140), sunset: iso(1740) }],
+  hours: Array.from({ length: 36 }, (_, i) => ({ time: new Date(from + i * 3_600_000).toISOString(), temp: 17 - 4 * Math.sin(i / 4), rain: i > 5 && i < 12 ? (i - 5) / 3 : 0, cloud: i * 2.5, wind: 20 + i, gust: 40 + i, windDirDeg: 200 + i * 5, code: 2, uv: 1 })) })));
+const ALL = { "now.json": now(), "hours.json": hours, "sea.json": sea, "warnings.json": warnings, "forecast.json": forecast, "quakes.json": quakes };
 const serve = (page: Page, files: Record<string, object>) => page.route("**/dados/*.json", (r) => {
   const body = files[r.request().url().split("/").pop()!];
   return body ? r.fulfill({ json: body }) : r.fulfill({ status: 500 });
@@ -47,7 +50,7 @@ for (const [name, width, height] of SCREENS)
     await page.locator(".ilha[data-id=terceira] a").click();
     await expect(page).toHaveURL(/\/terceira$/);
     await expect(page.locator("h2")).toHaveText("Terceira");
-    await expect(page.locator(".conteudo")).toContainText("ondas de 2,3 m");
+    await expect(page.locator(".conteudo")).toContainText("2,3 m");
     await expect(page.locator(".sismo")).toHaveCount(1);
     await page.waitForTimeout(900);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -71,6 +74,32 @@ test("a roda do rato mergulha numa ilha e volta a sair", async ({ page }) => {
   await page.mouse.move(1000, 400);
   await page.mouse.wheel(0, 120);
   await expect(page).toHaveURL(/:4329\/$/);
+});
+
+test("a régua das horas muda o painel e o mapa, e volta a agora", async ({ page }) => {
+  await serve(page, ALL);
+  await page.goto("/pico");
+  const ruler = page.locator(".conteudo").getByRole("slider", { name: "Hora a mostrar" });
+  await expect(page.locator(".temp")).toHaveText("17°");
+  await ruler.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".temp")).toHaveText("13°");
+  await expect(page.locator(".quando")).toHaveText(/^(Hoje|Amanhã) às \d\d:00$/);
+  await expect(page.locator(".lado.norte")).toContainText("sem dados"); // o mar do teste só tem a hora atual
+  await expect(page.locator("body")).not.toContainText("pode ter mudado"); // olhar para a frente não envelhece os dados
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".ilha[data-id=corvo] .agora")).toContainText("13°"); // a hora mantém-se no mapa
+  await page.locator("#hora").fill("0");
+  await expect(page.locator(".ilha[data-id=corvo] .agora")).toContainText("17°");
+});
+
+test("sem a previsão por horas, não há régua e o resto continua", async ({ page }) => {
+  await serve(page, { ...ALL, "hours.json": undefined as never });
+  await page.goto("/pico");
+  await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler a previsão das próximas horas");
+  await expect(page.locator(".temp")).toHaveText("17°");
+  await page.goto("/");
+  await expect(page.locator(".tempo")).toBeHidden();
 });
 
 test("teclado: Enter abre, Escape volta à mesma ilha", async ({ page }) => {

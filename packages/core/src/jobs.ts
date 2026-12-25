@@ -1,5 +1,5 @@
 /** Sem dependências: é usado no browser. */
-export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "openmeteo-now", "ipma-forecast", "openmeteo-sea"] as const;
+export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea"] as const;
 export type JobId = (typeof JOB_IDS)[number];
 export type JobInfo = {
   id: JobId; file: string; label: string; sourceName: string; sourceUrl: string; attribution: string;
@@ -19,6 +19,8 @@ export const JOBS: Record<JobId, JobInfo> = {
     sourceUrl: "https://www.ipma.pt/pt/geofisica/sismicidade/", everyMinutes: 30, staleMinutes: 180 },
   "openmeteo-now": { id: "openmeteo-now", file: "now.json", label: "O tempo agora", ...openMeteo,
     everyMinutes: 30, staleMinutes: 120 },
+  "openmeteo-hours": { id: "openmeteo-hours", file: "hours.json", label: "As próximas horas", ...openMeteo,
+    everyMinutes: 180, staleMinutes: 600 },
   "ipma-forecast": { id: "ipma-forecast", file: "forecast.json", label: "Próximos dias", ...ipma,
     sourceUrl: "https://www.ipma.pt/", everyMinutes: 180, staleMinutes: 720 },
   "openmeteo-sea": { id: "openmeteo-sea", file: "sea.json", label: "Estado do mar", ...openMeteo,
