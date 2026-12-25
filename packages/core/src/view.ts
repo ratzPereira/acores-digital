@@ -34,6 +34,14 @@ export function lightAt(n: Pick<Now, "sunrise" | "sunset">, now: number): Light 
   return now > rise && now < set ? "dia" : "noite";
 }
 
+/** As duas costas à hora atual. */
+export function seaNow(data: Sea[], island: IslandId, now: number) {
+  return data.filter((x) => x.island === island).flatMap((s) => {
+    const h = s.hourly.find((x) => now >= Date.parse(x.time) && now < Date.parse(x.time) + 3_600_000);
+    return h ? [{ coast: s.coast, height: h.waveHeight, seaTemp: h.seaTemp }] : [];
+  });
+}
+
 /** A costa com mais ondulação à hora atual. */
 export function worstSea(data: Sea[], island: IslandId, now: number): { height: number; fromDeg: number | null } | null {
   let worst: { height: number; fromDeg: number | null } | null = null;

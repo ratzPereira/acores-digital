@@ -1,12 +1,4 @@
 ---
-import { ISLANDS } from "@acores/core";
-import Base from "../layouts/Base.astro";
+import Arquipelago from "../components/Arquipelago.astro";
 ---
-<Base title="Açores Digital">
-  <main>
-    <h1>Açores Digital</h1>
-    <p>Em construção. O mapa das nove ilhas vem a seguir.</p>
-    <ul>{ISLANDS.map((i) => <li>{i.name}</li>)}</ul>
-    <p><a href="/estado">Estado das recolhas</a></p>
-  </main>
-</Base>
+<Arquipelago />

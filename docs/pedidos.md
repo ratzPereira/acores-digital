@@ -61,3 +61,16 @@ Gostava de mostrar as horas e alturas de preia-mar e baixa-mar dos portos dos A�
 
 Obrigado,
 [nome]
+
+## GelAvista, IPMA (plancton@ipma.pt)
+
+**Assunto:** Mostrar avistamentos de caravelas nos Açores num site público
+
+Boa tarde,
+
+Estou a criar o Na Ilha, um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar, em cada praia, os avistamentos recentes de caravela-portuguesa registados pelo GelAvista, com a data, a fonte e um link para participar. Existe um ficheiro ou serviço com esses dados que possamos consultar? Em que condições?
+
+Obrigado,
+[nome]

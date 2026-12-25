@@ -7,6 +7,8 @@
     ".": "./src/index.ts",
     "./jobs": "./src/jobs.ts",
     "./time": "./src/time.ts",
+    "./islands": "./src/islands.ts",
+    "./tables": "./src/ipma-tables.ts",
     "./view": "./src/view.ts"
   },
   "dependencies": {

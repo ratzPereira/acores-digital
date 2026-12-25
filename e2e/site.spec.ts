@@ -42,6 +42,4 @@ for (const [name, response] of [["erro 500", { status: 500 }], ["HTML", { body: 
     await page.goto("/estado");
     await expect(page.locator("#resumo")).toContainText("Não conseguimos ler");
     await expect(page.locator('[data-estado="sem-dados"]')).toHaveCount(5);
-    await page.goto("/");
-    await expect(page.locator("li")).toHaveCount(9);
   });

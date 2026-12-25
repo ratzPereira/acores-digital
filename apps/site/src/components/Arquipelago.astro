@@ -1,0 +1,83 @@
+---
+import "@fontsource-variable/schibsted-grotesk/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "../styles/arquipelago.css";
+import { ISLANDS, type IslandId } from "@acores/core/islands";
+import { JOBS } from "@acores/core/jobs";
+import boxes from "../data/ilhas.json";
+import { COLOURS, ROUTE, SEAS, SPOTS, TALL, WIDE } from "../data/mapa";
+import Base from "../layouts/Base.astro";
+
+interface Props { island?: IslandId }
+const { island } = Astro.props;
+const start = ISLANDS.find((i) => i.id === island);
+const ordered = ROUTE.map((id) => ISLANDS.find((i) => i.id === id)!);
+const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
+const xy = (wide: readonly number[], tall: readonly number[]) =>
+  `--x:${pct(wide[0]!, WIDE.w)};--y:${pct(wide[1]!, WIDE.h)};--tx:${pct(tall[0]!, TALL.w)};--ty:${pct(tall[1]!, TALL.h)}`;
+const place = (id: IslandId) => {
+  const { wide, tall } = SPOTS[id];
+  return `${xy(wide, tall)};--l:${pct(wide[2], WIDE.w)};--tl:${pct(tall[2], TALL.w)};--cor:${COLOURS[id]};aspect-ratio:${boxes[id].width}/${boxes[id].height}`;
+};
+const srcset = (id: string, ext: string) => [320, 640, 1280].map((w) => `/ilhas/${id}-${w}.${ext} ${w}w`).join(", ");
+const sizes = (id: IslandId) =>
+  `(max-aspect-ratio: 1/1) ${Math.round((SPOTS[id].tall[2] / TALL.w) * 100)}vw, ${Math.round((SPOTS[id].wide[2] / WIDE.w) * 100)}vw`;
+const at = (id: IslandId, lat: number, lon: number) =>
+  `left:${pct(lon - boxes[id].w, boxes[id].e - boxes[id].w)};top:${pct(boxes[id].n - lat, boxes[id].n - boxes[id].s)}`;
+---
+<Base title={start ? `${start.name} · Na Ilha` : "Na Ilha · As nove ilhas dos Açores, agora"}>
+  <div class="app" data-ilha={island ?? ""} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
+    <header class="topo">
+      <a class="marca" href="/" data-ir="">Na Ilha</a>
+      <p id="resumo" role="status"></p>
+      <a id="minha" href="/" hidden></a>
+    </header>
+    <main>
+      <h1 class="so-leitor">{start ? start.name : "As nove ilhas dos Açores, agora"}</h1>
+      <nav class="mapa" aria-label="Ilhas">
+        <div class="mundo">
+          {SEAS.map((s) => <span class="mar" aria-hidden="true" style={xy(s.wide, s.tall)}><b>{s.name}</b></span>)}
+          {ordered.map((i) => (
+            <div class="ilha" data-id={i.id} style={place(i.id)}>
+              <a href={`/${i.id}`} data-ir={i.id}>
+                <picture>
+                  <source type="image/avif" srcset={srcset(i.id, "avif")} sizes={sizes(i.id)} />
+                  <img src={`/ilhas/${i.id}-640.webp`} srcset={srcset(i.id, "webp")} sizes={sizes(i.id)}
+                    width={boxes[i.id].width} height={boxes[i.id].height} alt="" draggable="false" />
+                </picture>
+                <span class="nome"><strong>{i.name}</strong><span class="agora"></span></span>
+              </a>
+              {(["norte", "sul"] as const).map((c) => <span class="ponto" data-costa={c} style={at(i.id, i.sea[c].lat, i.sea[c].lon)}><b></b></span>)}
+            </div>
+          ))}
+        </div>
+        <canvas aria-hidden="true"></canvas>
+      </nav>
+      <section class="painel" aria-label="A ilha hoje" hidden={!start}>
+        <div class="conteudo" tabindex="0">
+          <p class="lugar">{start && `Grupo ${start.group}`}</p>
+          <h2>{start?.name}</h2>
+          <noscript><p>Sem JavaScript não conseguimos mostrar os dados do momento. Vê em <a href="https://www.ipma.pt/">ipma.pt</a>.</p></noscript>
+        </div>
+      </section>
+    </main>
+    <div class="controlos">
+      <button type="button" data-zoom="0.62" aria-label="Afastar">−</button>
+      <button type="button" data-zoom="1.6" aria-label="Aproximar">+</button>
+      <button type="button" id="todas">Ver as nove ilhas</button>
+    </div>
+    <footer>
+      <span class="escala">As distâncias e os tamanhos não estão à escala.</span>
+      <a href="/estado">De quando são os dados</a>
+      <details>
+        <summary>Créditos</summary>
+        <p>
+          <a href={JOBS["openmeteo-now"].sourceUrl}>Dados meteorológicos: Open-Meteo.com</a> (CC BY 4.0). Avisos, previsão e sismos: <a href="https://www.ipma.pt/">IPMA</a>.
+          Relevo: Copernicus DEM GLO-30, © DLR e Airbus, fornecido pela União Europeia e pela ESA. Imagem: <a href="https://cloudless.eox.at">Sentinel-2 cloudless</a> da EOX,
+          com dados Copernicus Sentinel de 2016 modificados (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Cor tratada e nuvens retiradas. Não é um site oficial.
+        </p>
+      </details>
+    </footer>
+  </div>
+</Base>
+<script src="../scripts/mapa.ts"></script>

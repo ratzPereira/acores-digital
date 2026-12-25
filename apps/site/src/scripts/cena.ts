@@ -1,4 +1,4 @@
-/** Camadas vivas por cima da imagem de uma ilha: ondulação, nuvens, vento e chuva. */
+/** Camadas vivas por cima das ilhas: ondulação, nuvens, vento e chuva. Uma tela para todas. */
 export type Weather = {
   cloud: number; rain: number; wind: number; windFromDeg: number;
   /** null quando não há dados do mar: não se desenha ondulação. */
@@ -7,6 +7,9 @@ export type Weather = {
 };
 
 /** Iguais a FIELD_PAD e FIELD_REACH em tools/render-islands/render.py. */
+export type Rect = { x: number; y: number; w: number; h: number };
+export type Item = { coastUrl: string; weather: Weather | null; rect: Rect };
+
 const PAD = 0.22;
 const REACH = 0.2;
 const FRAME_MS = 1000 / 30;
@@ -65,11 +68,11 @@ void main(){
   float k=cover(p);
   over(c,vec3(.01,.05,.08),cover(p+vec2(-.022,.026))*near*(1.-sea)*.34*cloud*(1.-.5*cloud));
   vec3 lit=mix(vec3(.78,.83,.86),vec3(.97,.97,.95),smoothstep(.0,.35,k-cover(p+vec2(-.012,.014))+.18));
-  over(c,mix(lit,vec3(.30,.38,.46),night),k*near*mix(.72,.66,cloud)*mix(.35,1.,smoothstep(.28,.66,fbm(p*7.-windTo*t*wind*.0018+3.)))*smoothstep(0.,.12,cloud));
+  over(c,mix(lit,vec3(.30,.38,.46),night),k*near*mix(.72,.66,cloud)*mix(.35,1.,smoothstep(.28,.66,fbm(p*7.-windTo*t*wind*.0018+3.)))*smoothstep(0.,.12,cloud)*(1.-.35*night));
 
   if(moving>.5){
     float w=clamp(wind/70.,0.,1.);
-    over(c,vec3(.93,.97,1.),streaks(p+.055*vec2(noise(p*3.5+7.),noise(p*3.5)),windTo,84.,2.1,.08+wind*.009,mix(.84,.62,w))*smoothstep(.17,.03,d)*(.14+.40*w)*step(1.,wind));
+    over(c,vec3(.93,.97,1.),streaks(p+.055*vec2(noise(p*3.5+7.),noise(p*3.5)),windTo,84.,2.1,.08+wind*.009,mix(.84,.62,w))*smoothstep(.17,.03,d)*(.14+.40*w)*(1.-.4*night)*step(1.,wind));
     if(rain>.1){
       float r=clamp(rain/3.,0.,1.);
       vec2 fall=normalize(vec2(windTo.x*.35,-1.));
@@ -85,8 +88,8 @@ const toward = (fromDeg: number): [number, number] => {
   return [-Math.sin(a), -Math.cos(a)];
 };
 
-/** Devolve null sem WebGL: a imagem e o texto continuam a dizer tudo. */
-export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
+/** Devolve null sem WebGL: as imagens e o texto continuam a dizer tudo. `rect` é a imagem da ilha, em píxeis da tela. */
+export async function createScene(canvas: HTMLCanvasElement, items: Item[]) {
   const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
   if (!gl) return null;
   const program = gl.createProgram();
@@ -109,19 +112,24 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
 
-  const image = new Image();
-  image.src = coastUrl;
-  await image.decode();
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
-  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const textures = await Promise.all(items.map(async (item) => {
+    const image = new Image();
+    image.src = item.coastUrl;
+    await image.decode();
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    return { texture, ratio: image.height / image.width };
+  }));
 
   const u = (name: string) => gl.getUniformLocation(program, name);
   const at = Object.fromEntries(["size", "t", "cloud", "rain", "wind", "wave", "night", "moving", "windTo", "waveFrom"].map((n) => [n, u(n)]));
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let weather: Weather | null = null;
   let visible = true, frame = 0, last = 0, time = 40;
   let level = 0, slow = 0;
 
@@ -130,13 +138,20 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
     const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
     if (!w || !h) return;
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    gl!.viewport(0, 0, w, h);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT);
-    if (!weather) return;
     const width = 1 + 2 * PAD;
-    gl!.uniform2f(at.size!, width, (width * image.height) / image.width);
+    const px = w / canvas.clientWidth;
     gl!.uniform1f(at.t!, time);
+    items.forEach(({ weather, rect }, i) => {
+    if (!weather) return;
+    const { texture, ratio } = textures[i]!;
+    const qw = rect.w * width, qh = qw * ratio;
+    const x0 = rect.x + rect.w / 2 - qw / 2, y0 = rect.y + rect.h / 2 - qh / 2;
+    if (x0 > canvas.clientWidth || y0 > canvas.clientHeight || x0 + qw < 0 || y0 + qh < 0) return;
+    gl!.viewport(Math.round(x0 * px), Math.round(h - (y0 + qh) * px), Math.round(qw * px), Math.round(qh * px));
+    gl!.bindTexture(gl!.TEXTURE_2D, texture);
+    gl!.uniform2f(at.size!, width, width * ratio);
     gl!.uniform1f(at.cloud!, weather.cloud / 100);
     gl!.uniform1f(at.rain!, weather.rain);
     gl!.uniform1f(at.wind!, weather.wind);
@@ -148,6 +163,7 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
     const [x, y] = from == null ? [0, 0] : toward(from);
     gl!.uniform2f(at.waveFrom!, -x, -y);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+    });
   }
   function loop(now: number) {
     frame = 0;
@@ -165,7 +181,7 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
   /** Só há animação com o separador à vista, a ilha no ecrã e movimento permitido. */
   function schedule() {
     canvas.dataset.nivel = String(level);
-    const run = visible && !document.hidden && !still.matches && level < SCALES.length && weather;
+    const run = visible && !document.hidden && !still.matches && level < SCALES.length && items.some((i) => i.weather);
     if (run && !frame) frame = requestAnimationFrame(loop);
     if (!run && frame) { cancelAnimationFrame(frame); frame = 0; }
   }
@@ -175,5 +191,6 @@ export async function createScene(canvas: HTMLCanvasElement, coastUrl: string) {
   document.addEventListener("visibilitychange", schedule);
   still.addEventListener("change", refresh);
 
-  return { set(next: Weather | null) { weather = next; refresh(); } };
+  /** Chamar depois de mudar `weather` ou `rect` de qualquer ilha. */
+  return { refresh };
 }

@@ -1,4 +1,4 @@
-# Açores Digital (nome provisório)
+# Na Ilha
 
 O dia a dia das nove ilhas dos Açores, num site gratuito e sem publicidade. Não é um site oficial.
 

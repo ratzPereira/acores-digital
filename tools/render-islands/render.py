@@ -26,7 +26,8 @@ OUT = HERE.parent.parent / "apps/site/public/ilhas"
 META = HERE.parent.parent / "apps/site/src/data/ilhas.json"
 FIELD_PAD, FIELD_REACH = 0.22, 0.20  # em larguras da imagem; iguais em cena.ts
 WIDTHS = (320, 640, 1280)
-WORK = 2560   # largura de trabalho; reduzir no fim suaviza os contornos
+WORK = 2560   # largura de trabalho máxima; reduzir no fim suaviza os contornos
+FINEST = 4.0  # metros por píxel: abaixo disto só se inventava detalhe
 MARGIN = 0.05  # espaço para a orla de água
 
 # caixa (oeste, sul, este, norte) e quadrículas do relevo
@@ -62,12 +63,17 @@ def smooth(edge0, edge1, x):
 def clear_clouds(colour, z, land, metres):
     """O mosaico de 2016 traz restos de nuvens nos cumes. No mapa, nuvem é tempo real: estas saem.
 
-    Só mexe acima dos 220 m, onde não há povoações claras que se confundam com nuvem.
+    Acima dos 220 m, tudo o que é claro é nuvem. Mais abaixo há povoações: aí só saem manchas
+    largas, contínuas e sem cor, porque as casas têm verde pelo meio e telhados avermelhados.
     """
     blue = ndi.gaussian_filter(colour[..., 2], 25 / metres)
     high = smooth(220, 330, ndi.gaussian_filter(z, 60 / metres)) * land
     typical = np.percentile(blue[land], 35)
-    cloud = smooth(typical + 0.035, typical + 0.13, blue) * high
+    size = max(3, round(110 / metres))
+    solid = ndi.maximum_filter(ndi.minimum_filter(blue, size), size)
+    grey = 1 - smooth(0.05, 0.12, ndi.gaussian_filter(colour[..., 0] - colour[..., 2], 40 / metres))
+    cloud = np.maximum(smooth(typical + 0.035, typical + 0.13, blue) * high,
+                       smooth(typical + 0.07, typical + 0.16, solid) * grey * land)
     cloud = np.clip(ndi.gaussian_filter(ndi.maximum_filter(cloud, round(70 / metres)), 45 / metres), 0, 1)
     clean = np.where(land, (1 - cloud) ** 3, 0)
     sigma = 420 / metres
@@ -98,7 +104,7 @@ def render(island: str) -> None:
     mx, my = (e - w) * MARGIN, (n - s) * MARGIN
     w, e, s, n = w - mx, e + mx, s - my, n + my
     lat = np.radians((s + n) / 2)
-    width = WORK
+    width = min(WORK, round((e - w) * 111_320 * np.cos(lat) / FINEST))
     height = round(width * (n - s) / ((e - w) * np.cos(lat)))
     metres = (e - w) * 111_320 * np.cos(lat) / width
 
@@ -124,6 +130,9 @@ def render(island: str) -> None:
     sizes = ndi.sum_labels(np.ones_like(z), labels, np.arange(count + 1))
     keep = sizes * metres**2 > 20_000
     keep[0] = False
+    # Terra cortada pela margem é de uma ilha vizinha (o Pico aparece na caixa de São Jorge).
+    edge = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    keep[edge[edge != np.argmax(np.where(np.arange(count + 1) == 0, 0, sizes))]] = False
     land = ndi.binary_fill_holes(keep[labels])
     land_a = np.clip(ndi.gaussian_filter(land.astype(np.float32), 1.6) * 2 - 0.5, 0, 1)
     z = ndi.gaussian_filter(np.where(land, z, 0), 28 / metres / 2)
@@ -158,7 +167,7 @@ def render(island: str) -> None:
     rgb = np.clip(lit, 0, 1) ** (1 / 2.2)
 
     # Espuma junto à costa e água clara que se perde no fundo.
-    out = ndi.distance_transform_edt(~land) * (1280 / WORK)
+    out = ndi.distance_transform_edt(~land) * (1280 / width)
     foam = 0.55 * np.exp(-((out / 1.7) ** 2))
     shoal = 0.30 * np.exp(-out / 11) * (1 - smooth(20, 34, out))
     water_a = np.clip(foam + shoal, 0, 1)
@@ -192,9 +201,8 @@ def render(island: str) -> None:
     Image.fromarray(field).convert("RGB").save(OUT / f"{island}-costa.webp", quality=85, method=6)
 
     META.parent.mkdir(exist_ok=True)
-    meta = json.loads(META.read_text("utf8")) if META.exists() else {}
-    meta[island] = {"w": round(w, 5), "s": round(s, 5), "e": round(e, 5), "n": round(n, 5), "width": width, "height": height}
-    META.write_text(json.dumps(meta, indent=2) + "\n", "utf8", newline="\n")
+    part = CACHE / f"{island}.json"
+    part.write_text(json.dumps( {"w": round(w, 5), "s": round(s, 5), "e": round(e, 5), "n": round(n, 5), "width": width, "height": height}))
     print(island, f"{width}x{height}", f"{metres:.1f} m/px", f"{land.sum() * metres**2 / 1e6:.0f} km2", f"max {z.max():.0f} m", json.dumps(sizes_out))
 
 
@@ -204,3 +212,6 @@ if __name__ == "__main__":
         sys.exit(f"ilhas: {', '.join(ISLANDS)}")
     for name in names:
         render(name)
+    # Junta as coordenadas de todas as ilhas já geradas, para se poderem correr várias em paralelo.
+    parts = {x: json.loads((CACHE / f"{x}.json").read_text()) for x in ISLANDS if (CACHE / f"{x}.json").exists()}
+    META.write_text(json.dumps(parts, indent=2) + "\n", "utf8", newline="\n")

@@ -1,0 +1,7 @@
+---
+import { ISLAND_IDS, type IslandId } from "@acores/core/islands";
+import Arquipelago from "../components/Arquipelago.astro";
+
+export const getStaticPaths = () => ISLAND_IDS.map((ilha) => ({ params: { ilha } }));
+---
+<Arquipelago island={Astro.params.ilha as IslandId} />
