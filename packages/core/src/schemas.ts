@@ -1,0 +1,106 @@
+import { z } from "zod";
+import { ISLAND_IDS, WARNING_AREAS, islandsInArea } from "./islands.ts";
+
+const island = z.enum(ISLAND_IDS);
+/** Só UTC com "Z": uma hora sem fuso é rejeitada. */
+const utc = z.iso.datetime();
+const num = z.number().nullable();
+const text = z.string().trim().min(1);
+const httpsUrl = z.url({ protocol: /^https$/ });
+const degrees = z.number().min(0).max(360);
+const percent = z.number().min(0).max(100);
+
+export const DailyForecast = z.strictObject({
+  island, date: z.iso.date(), tMin: num, tMax: num, rainProb: percent.nullable(),
+  windDir: z.string().nullable(), windClass: num, weatherType: num,
+});
+
+export const Now = z.strictObject({
+  island, temp: z.number(), rain: z.number().min(0), cloud: percent, wind: z.number().min(0),
+  gust: z.number().min(0), windDirDeg: degrees, code: z.number().int(), isDay: z.boolean(),
+  sunrise: utc, sunset: utc,
+});
+
+export const Warning = z
+  .strictObject({
+    area: z.enum(WARNING_AREAS), islands: z.array(island).min(1), type: text,
+    level: z.enum(["yellow", "orange", "red"]), text: z.string(), start: utc, end: utc,
+  })
+  .refine((w) => Date.parse(w.end) > Date.parse(w.start), "o aviso acaba antes de começar")
+  .refine(
+    (w) => [...w.islands].sort().join() === islandsInArea(w.area).sort().join(),
+    "o aviso tem de cobrir todas as ilhas do grupo",
+  );
+
+export const Sea = z.strictObject({
+  island, coast: z.enum(["norte", "sul"]),
+  hourly: z.array(z.strictObject({
+    time: utc, waveHeight: num, waveDir: degrees.nullable(), wavePeriod: num, seaTemp: num, level: num,
+  })),
+});
+
+export const Tide = z.strictObject({
+  island, kind: z.enum(["preia-mar", "baixa-mar"]), time: utc, heightM: z.number(),
+});
+
+export const Quake = z.strictObject({
+  time: utc, lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180),
+  depthKm: num, magnitude: z.number().min(0).nullable(), region: z.string(),
+  nearest: island.nullable(), distanceKm: num, felt: z.string().nullable(),
+});
+
+export const NewsItem = z.strictObject({
+  id: text, title: text, url: httpsUrl, outlet: text, firstSeenAt: utc, islands: z.array(island),
+});
+
+export const FuelPrice = z.strictObject({
+  product: text, priceEur: z.number().positive(), validFrom: z.iso.date(), actUrl: httpsUrl,
+});
+
+export const Trail = z.strictObject({
+  code: text, name: text, island, km: num, difficulty: z.string().nullable(),
+  duration: z.string().nullable(), url: httpsUrl,
+});
+
+export const Shortcut = z.strictObject({
+  id: text, islands: z.array(island).min(1), label: text, url: httpsUrl, kind: text, note: z.string().optional(),
+});
+
+export const JobStatus = z.strictObject({
+  lastSuccessAt: utc.nullable(),
+  lastError: z.strictObject({ at: utc, message: text }).nullable(),
+  consecutiveFailures: z.number().int().min(0),
+});
+export const Status = z.strictObject({ updatedAt: utc, jobs: z.record(z.string(), JobStatus) });
+
+export const envelope = <T extends z.ZodType>(data: T) =>
+  z
+    .strictObject({
+      source: text, sourceName: text, sourceUrl: httpsUrl, attribution: text,
+      fetchedAt: utc, staleAfter: utc, data,
+    })
+    .refine((e) => Date.parse(e.staleAfter) > Date.parse(e.fetchedAt), "staleAfter tem de ser depois de fetchedAt");
+
+/** Um esquema por ficheiro publicado em dados.<domínio>. */
+export const FILES = {
+  "now.json": envelope(z.array(Now)),
+  "forecast.json": envelope(z.array(DailyForecast)),
+  "warnings.json": envelope(z.array(Warning)),
+  "sea.json": envelope(z.array(Sea)),
+  "tides.json": envelope(z.array(Tide)),
+  "quakes.json": envelope(z.array(Quake)),
+  "news.json": envelope(z.array(NewsItem).max(40)),
+  "status.json": Status,
+} as const;
+
+export type DailyForecast = z.infer<typeof DailyForecast>;
+export type Now = z.infer<typeof Now>;
+export type Warning = z.infer<typeof Warning>;
+export type Sea = z.infer<typeof Sea>;
+export type Tide = z.infer<typeof Tide>;
+export type Quake = z.infer<typeof Quake>;
+export type NewsItem = z.infer<typeof NewsItem>;
+export type FuelPrice = z.infer<typeof FuelPrice>;
+export type Trail = z.infer<typeof Trail>;
+export type Shortcut = z.infer<typeof Shortcut>;
+export type Status = z.infer<typeof Status>;

@@ -1,0 +1,72 @@
+# Confirmações
+
+Todas verificadas a **2026-12-25**, salvo indicação. Estados: ✅ confirmado, ⚠️ confirmado mas muda o plano, ❓ a documentação não responde.
+
+## Secção 2: infraestrutura
+
+| Ponto | Estado | Resultado |
+| --- | --- | --- |
+| R2 exige método de pagamento? | ❓ | É obrigatório "complete the checkout flow to add an R2 subscription" ([docs](https://developers.cloudflare.com/r2/get-started/)). A documentação não diz se o checkout pede cartão. A página comercial diz "no credit card required"; um guia de terceiros diz que pode ser pedido. Só se sabe ao ativar na conta. Gratuito: 10 GB, 1 M de escritas e 10 M de leituras por mês. |
+| Alternativa Workers KV | ✅ | 1 000 escritas e **100 000 leituras** por dia ([limites](https://developers.cloudflare.com/kv/platform/limits/)). |
+| Limite do Cloudflare Pages | ✅ | 500 builds por mês, 20 000 ficheiros ([limites](https://developers.cloudflare.com/pages/platform/limits/)). O deploy usa Direct Upload a partir do GitHub Actions; a documentação não diz se conta para os 500 (uma resposta informal antiga diz que não). |
+| Agendamentos do GitHub e 60 dias | ❓ | A regra confirma-se ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). O que conta como "atividade", e se commits do `GITHUB_TOKEN` contam, não está documentado. O heartbeat está escrito, mas não provado. |
+
+## Secção 3: ilhas e pontos de mar
+
+✅ Ids, coordenadas e áreas iguais a `distrits-islands.json`.
+
+✅ Os 18 pontos estão no mar, a 2,5 a 3,5 km da costa (medido contra a linha de costa do OpenStreetMap). O Open-Meteo devolve ondulação, temperatura da água e nível do mar não nulos em todos.
+
+Limitação: o modelo tem uma grelha de cerca de 8 km e usa a célula mais próxima. Em São Miguel norte, a célula fica a cerca de 11 km do ponto pedido.
+
+## Secção 5: consumo do Open-Meteo
+
+⚠️ Um pedido conta como mais do que um acima de **10 variáveis** ou **2 semanas** ([preços](https://open-meteo.com/en/pricing)). Ficamos em 10 (8 `current` + 2 `daily`) e em 5 no mar. Não há regra escrita para vários locais num só pedido; mesmo contando cada local como um, são cerca de 504 por dia em 10 000. Não acrescentar variáveis ao pedido "agora" sem rever isto.
+
+## Secção 6: fontes
+
+### 6.2 Avisos do IPMA: fuso ✅ UTC
+
+A [página pública](https://www.ipma.pt/pt/otempo/prev-sam/) declara "Toda a Informação em horas UTC". Comparados dois avisos reais de precipitação com a API:
+
+| Grupo | API | Página pública |
+| --- | --- | --- |
+| Central | `2026-12-24T20:30` a `2026-12-26T00:00` | 24 Dez 20:30 a 26 Dez 00:00 |
+| Oriental | `2026-12-25T00:00` a `2026-12-26T06:00` | 25 Dez 00:00 a 26 Dez 06:00 |
+
+### 6.3 Sismos do IPMA: fuso ✅ UTC
+
+A documentação diz "data hora (TU)". Os sismos da área 3 que também constam do catálogo EMSC (em UTC) coincidem ao segundo.
+
+### 6.4 Open-Meteo, `timezone` ✅
+
+Um único `timezone=Atlantic/Azores` serve para as nove ilhas. A resposta é uma lista de nove, pela ordem pedida.
+
+**Atenção:** com esse `timezone`, `current.time`, `sunrise` e `sunset` vêm em hora local sem indicação de fuso. Converter com `utc_offset_seconds`.
+
+### 6.5 Mar ✅, marés ⚠️ não publicar
+
+O endereço `https://marine-api.open-meteo.com/v1/marine` está certo.
+
+Comparação com a [Tabela de Marés 2026 do Instituto Hidrográfico](https://loja.hidrografico.pt/ln/web/wp-content/uploads/2023/11/TabelaMare_I_2026_signed.pdf) (págs. 174 e 180 do PDF), 25 a 27 de dezembro, em UTC. O modelo adianta-se sempre:
+
+| Porto | Marés comparadas | Diferença |
+| --- | --- | --- |
+| Angra do Heroísmo | 12 | 27 a 37 min |
+| Ponta Delgada | 12 | 33 a 38 min |
+
+Passa dos 30 minutos. O interruptor `tides` fica desligado. A diferença é quase constante, mas três dias não chegam para justificar uma correção.
+
+### 6.6 Notícias ⚠️ precisa de autorização
+
+| | Açoriano Oriental | RTP Açores |
+| --- | --- | --- |
+| robots.txt | Não proíbe `/noticia/` nem o feed | Não proíbe nada |
+| RSS | **Existe**: `https://www.acorianooriental.pt/feed/rss.xml`, 25 notícias com data | Não: `/feed/` devolve HTML |
+| Termos | [Proíbem](https://www.acorianooriental.pt/pagina/termos-e-condicoes-de-utilizacao) qualquer reprodução, total ou parcial, sem autorização, salvo usos livres como a citação | [Proíbem](https://media.rtp.pt/rgpd/termos-e-condicoes/) o mesmo e só permitem links para a **página principal**, salvo autorização escrita |
+
+Pela regra da secção 6.6, ficam só atalhos: a página principal de cada jornal. Os interruptores `newsAcorianoOriental` e `newsRtpAcores` estão desligados.
+
+### 6.7 Trilhos ✅
+
+O [registo dos Percursos Pedestres Homologados](https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc) e o do serviço WFS dizem "Acesso público sem restrições" e "acesso e uso sem condições". Citar a IDEiA Açores na mesma.
