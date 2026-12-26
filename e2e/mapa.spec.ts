@@ -217,6 +217,7 @@ for (const [name, width, height] of SCREENS)
     await expect(some).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".relatos")).toContainText("segundo 3 pessoas");
     await expect(page.locator(".resposta")).toContainText("Obrigado");
+    await expect.poll(() => page.locator(".sinais").evaluate((n) => getComputedStyle(n).opacity)).toBe("1"); // as etiquetas entram aos poucos
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await some.scrollIntoViewIfNeeded();
     await shot(page, `participar-${name}`);
