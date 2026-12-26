@@ -20,6 +20,9 @@ const REACH = 0.2;
 const FRAME_MS = 1000 / 30;
 /** Resolução por nível; depois do último, a cena fica parada. */
 const SCALES = [1.25, 0.75, 0.4];
+/** Sem placa gráfica, cada imagem é feita pelo processador: fica um desenho parado e mais leve. */
+const STILL_SCALE = 0.3;
+const weak = () => !document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
 const SLOW_MS = 55;
 
 const VERTEX = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
@@ -215,7 +218,7 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
   }));
 
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let visible = true, frame = 0, last = 0, time = 40, level = 0, slow = 0, flash = 0;
+  let visible = true, frame = 0, last = 0, time = 40, level = weak() ? SCALES.length : 0, slow = 0, flash = 0;
   /** O que a cena mostra vai atrás do que foi pedido, para a régua das horas deslizar em vez de saltar. */
   const shown = items.map(() => ({ cloud: 0, rain: 0 }));
   const air0 = { wx: 0, wy: -1, wind: 0, sx: 0, sy: -1, height: 0, night: 1, gold: 0, cloud: 0 };
@@ -243,7 +246,7 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
   const unit = (x: number, y: number): [number, number] => { const l = Math.hypot(x, y) || 1; return [x / l, y / l]; };
 
   function draw() {
-    const scale = Math.min(devicePixelRatio, SCALES[Math.min(level, SCALES.length - 1)]!);
+    const scale = Math.min(devicePixelRatio, SCALES[level] ?? STILL_SCALE);
     if (!low!.fit(scale) || !high!.fit(scale)) return;
     const W = sky.clientWidth, H = sky.clientHeight, at = view(), px = sky.width / W;
     const centre = (r: Rect) => [at.x + (r.x + r.w / 2) * at.per, -(at.y + (r.y + r.h / 2) * at.per)];
@@ -336,8 +339,8 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
     if (now - last >= FRAME_MS - 2) {
       // Em aparelhos fracos, a página responder vale mais do que a animação.
       const gap = now - last, dt = Math.min(gap, 100) / 1000;
-      if (gap < 2000) slow = gap > SLOW_MS ? slow + 1 : Math.max(0, slow - 0.25);
-      if (slow >= 4) { level++; slow = 0; }
+      if (last) slow = gap > 400 ? slow + 2 : gap > SLOW_MS ? slow + 1 : Math.max(0, slow - 0.25);
+      if (slow >= 4) { level = Math.min(SCALES.length, level + (gap > 400 ? 2 : 1)); slow = 0; }
       time += dt;
       last = now;
       const only = focus(), storm = items.some((i, k) => i.weather?.thunder && (only === null || only === k));
@@ -353,7 +356,7 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
     sky.dataset.nivel = String(level);
     const run = visible && !document.hidden && !still.matches && level < SCALES.length && items.some((i) => i.weather);
     if (run && !frame) frame = requestAnimationFrame(loop);
-    if (!run && frame) { cancelAnimationFrame(frame); frame = 0; }
+    if (!run) { cancelAnimationFrame(frame); frame = 0; last = 0; } // uma pausa não conta como atraso
     if (!run) wind.getContext("2d")!.clearRect(0, 0, wind.width, wind.height);
     return run;
   }
