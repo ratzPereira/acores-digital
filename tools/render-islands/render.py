@@ -20,6 +20,8 @@ from rasterio.transform import from_bounds
 from rasterio.warp import Resampling, reproject
 from scipy import ndimage as ndi
 
+from lagoas import lakes
+
 HERE = Path(__file__).parent
 CACHE = HERE / ".cache"
 OUT = HERE.parent.parent / "apps/site/public/ilhas"
@@ -167,6 +169,18 @@ def render(island: str) -> None:
     lit = np.clip(linear * 1.25, 0, None)
     lit = lit * (1 + lit / 1.4) / (1 + lit)
     rgb = np.clip(lit, 0, 1) ** (1 / 2.2)
+
+    # Lagoas: o satélite dá-lhes a cor da erva. Fundo escuro no meio, margem clara, e o céu a refletir de um lado.
+    lake, tint = lakes(CACHE, (w, s, e, n), width, height, metres)
+    lake &= land
+    if lake.any():
+        depth = 1 - np.exp(-ndi.distance_transform_edt(lake) * metres / 55)
+        soft = np.clip(ndi.gaussian_filter(lake.astype(np.float32), 1.1) * 2 - 0.5, 0, 1)[..., None]
+        near, k = ndi.distance_transform_edt(~lake, return_indices=True)
+        tint = np.where((near < 6)[..., None], tint[k[0], k[1]], tint)
+        gleam = ndi.gaussian_filter(shadow, 90 / metres)[..., None]
+        surface = tint * (1.75 - 0.85 * depth[..., None]) * (0.72 + 0.38 * gleam) + np.array([0.03, 0.05, 0.06]) * gleam
+        rgb = rgb * (1 - soft) + np.clip(surface, 0, 1) * soft
 
     # Espuma junto à costa e água clara que se perde no fundo.
     out = ndi.distance_transform_edt(~land) * (1280 / width)

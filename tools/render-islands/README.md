@@ -19,3 +19,5 @@ Escreve as imagens em `apps/site/public/ilhas/` e as coordenadas em `apps/site/s
 `python trilhos.py` gera `apps/site/src/data/trilhos.json` e `apps/site/public/trilhos/<ilha>.json` a partir de `trilhos-oficiais.json` e do WFS oficial. Para atualizar os traçados, apaga `.cache/trilhos-*.geojson`.
 
 `python viagens.py` gera `apps/site/src/data/viagens.json` e `apps/site/public/paragens/<ilha>.json` a partir do OpenStreetMap. Corre-o sempre que mudares as posições em `mapa.ts`. Para atualizar, apaga `.cache/viagens-*.json`.
+
+`lagoas.py` dá ao `render.py` os contornos das lagoas do OpenStreetMap. Para os atualizar, apaga `.cache/osm-lagoas.json`.

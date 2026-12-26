@@ -35,12 +35,18 @@ export function beachList(data: Data, id: IslandId, beaches: Beach[]) {
         const some = rows.filter((r) => r.at.level === level);
         if (!some.length) return [];
         // o mesmo ponto que está no mapa: o título serve de legenda
-        return [el("h3", {}, el("i", { class: "sinal", "data-nivel": String(level ?? ""), "aria-hidden": "true" }), level === null ? "Sem dados do mar" : reachName(some[0]!.at.reach!).short),
+        return [el("h3", {}, el("i", { class: "sinal", "data-nivel": String(level ?? ""), "aria-hidden": "true" }), level === null ? "Sem dados do mar" : reachName(some[0]!.at.reach!).short, level === null ? null : swellLine(level)),
           el("ul", { class: "praias" }, ...some.map(({ b, at }) => el("li", {}, el("a", { href: `/${id}/${b.id}`, "data-ir": id, "data-praia": b.id },
-            el("strong", {}, b.nome), el("span", {}, !at.level ? "" : metres(at.reach!)), reportTag(`${id}/${b.id}`, now)))))];
+            el("strong", {}, b.nome), el("small", { class: "tipo-praia" }, beachKind(b)), el("span", {}, !at.level ? "" : metres(at.reach!)), reportTag(`${id}/${b.id}`, now)))))];
       }));
     },
   };
+}
+/** Uma linha de mar tão agitada como o grupo que abre. */
+function swellLine(level: number): SVGElement {
+  const h = [0.6, 3, 6.5, 10][level]!, t = document.createElement("template");
+  t.innerHTML = `<svg class="agitado" viewBox="0 0 400 24" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 12${Array.from({ length: 10 }, () => `q10 ${-h * 2} 20 0t20 0`).join("")}"/></svg>`;
+  return t.content.firstChild as SVGElement;
 }
 const metres = (m: number) => (m < 0.1 ? "menos de 0,1 m" : `${decimal(m)}\u00a0m`);
 

@@ -83,3 +83,11 @@
 - **Farmácia de serviço:** não há lista pública. Encaminhamos para a Linha de Saúde Açores.
 - **Combustíveis à mão, em `content/combustiveis.json`.** Quando muda o mês, a página e o painel dizem sozinhos que o preço é antigo, e a construção do site avisa. Preços de meses misturados travam a publicação.
 - **`/sobre` não diz quem faz o site** até o João decidir. O contacto aparece quando `PUBLIC_CONTACTO` tiver um email.
+
+## Ronda gráfica (2026-12-26)
+
+- **Mar novo.** Nove vagas somadas, com o rumo e a altura da ondulação e a força do vento reais. Calmo, vento e temporal distinguem-se à vista. Substitui a textura em blocos.
+- **Lagoas com cor de água.** O satélite dava-lhes a cor da erva. Os contornos vêm do OpenStreetMap (`tools/render-islands/lagoas.py`) e a cor é escolhida por nós: verde na Lagoa Verde, azul nas outras. As fontes dizem-no.
+- **Subidas na lista dos trilhos.** Todas na mesma escala dentro da ilha, para se compararem. As Grandes Rotas não contam para a escala.
+- **Lista das praias:** cada uma diz se é areia, piscina de mar ou zona balnear, e cada grupo tem uma linha de mar mais ou menos agitada.
+- **"Privacidade" e "De quando são os dados"** passaram a ter o aspeto das páginas novas.

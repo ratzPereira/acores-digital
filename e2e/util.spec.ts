@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/util", "/util/sao-miguel", "/util/santa-maria", "/util/graciosa", "/fontes", "/sobre"];
+const PAGES = ["/util", "/util/sao-miguel", "/util/santa-maria", "/util/graciosa", "/fontes", "/sobre", "/privacidade"];
 for (const path of PAGES)
   test(`${path} lê-se no telemóvel e passa na acessibilidade`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });

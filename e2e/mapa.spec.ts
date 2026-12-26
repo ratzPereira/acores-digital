@@ -250,6 +250,7 @@ for (const [name, width, height] of SCREENS)
     await expect(page.locator(".tracados .traco")).toHaveCount(32);
     await expect(page.locator(".tracados .fechado")).toHaveCount(1);
     await expect(page.locator(".resumo-trilhos")).toHaveText("Um trilho está fechado nesta ilha.");
+    await expect(page.locator(".mini svg")).toHaveCount(32);
     await page.waitForTimeout(700);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await shot(page, `trilhos-${name}`);

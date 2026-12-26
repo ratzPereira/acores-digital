@@ -9,7 +9,7 @@ import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
 import { createScene, type Item } from "./cena.ts";
 import { loadReports } from "./participar.ts";
 import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
-import { TRAIL, clearTrails, createTrail, drawTrails, trailList, type Lines, type Trails } from "./trilho.ts";
+import { TRAIL, clearTrails, createTrail, drawMinis, drawTrails, trailList, type Lines, type Trails } from "./trilho.ts";
 import { TRAVEL, boundsOf, clearPlaces, createCrossing, crossingOf, drawCrossings, drawPlaces, from as leaving, islandsOf, shown, travelList } from "./viagem.ts";
 import { clearFeast, drawFeast, feastList, todayLine } from "./festa.ts";
 import type { Slice } from "./corte.ts";
@@ -248,6 +248,7 @@ async function paintTrails(id: IslandId) {
     if (open !== id || tab !== "trilhos") return;
     if (first && trailOf(id, beach)) render(); // a ficha já pode mostrar as subidas
   }
+  if (trails?.[id] && !beach) drawMinis(content, trails[id], lines.get(id)!);
   if (trails?.[id]) drawTrails(n, data, trails[id], lines.get(id)!, trailOf(id, beach)?.id ?? null, Date.now());
 }
 /** As linhas de barco, as ilhas vizinhas e as paragens: só no separador Viajar. */

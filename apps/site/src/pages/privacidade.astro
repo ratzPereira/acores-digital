@@ -1,9 +1,8 @@
 ---
-import Base from "../layouts/Base.astro";
+import Pagina from "../layouts/Pagina.astro";
 const joining = !!import.meta.env.PUBLIC_RELATOS_URL;
 ---
-<Base title="Privacidade · Na Ilha">
-  <main>
+<Pagina title="Privacidade · Na Ilha">
     <h1>O que sabemos sobre ti</h1>
     <p class="entrada">Quase nada. Não há contas, publicidade, cookies nem contagem de visitas.</p>
 
@@ -22,11 +21,4 @@ const joining = !!import.meta.env.PUBLIC_RELATOS_URL;
 
     <h2>Os teus direitos</h2>
     <p>Podes pedir para ver ou apagar dados teus, e apresentar queixa à <a href="https://www.cnpd.pt/">Comissão Nacional de Proteção de Dados</a>. {joining && "Como não sabemos quem és, só conseguimos encontrar uma resposta se for feita a partir do mesmo aparelho."}</p>
-    <p><a href="/">Voltar às ilhas</a></p>
-  </main>
-</Base>
-<style>
-  .entrada { font-size: 1.25rem; max-width: 34ch; margin: 0 0 2rem; }
-  h2 { font-size: 1.25rem; margin: 2rem 0 0.25rem; }
-  p { max-width: 65ch; margin: 0 0 0.75rem; }
-</style>
+</Pagina>

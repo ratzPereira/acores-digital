@@ -55,34 +55,54 @@ const OCEAN = `${NOISE}${WORLD}
 uniform vec2 waveTo, sun;
 uniform float height, wind, night, gold, cloud;
 uniform vec3 shoal[9];
-float swell(vec2 p,float f){
-  vec2 s=vec2(-waveTo.y,waveTo.x);
-  p+=.10/f*vec2(noise(p*f*.55),noise(p*f*.55+9.));
-  vec2 q=vec2(dot(p,waveTo)*f*1.5-t*.20,dot(p,s)*f*.42);
-  float big=noise(q)+.5*noise(q*vec2(2.1,1.7)+vec2(-t*.12,4.));
-  vec2 d=normalize(waveTo+s*.55);vec2 r=vec2(dot(p,d)*f*4.6-t*.55,dot(p,vec2(-d.y,d.x))*f*2.1);
-  return big*(.35+height*.16)+.24*noise(r)+.13*noise(p*f*11.+t*.35);
+// Vagas de vários rumos à volta do principal, com crista afiada e cava larga. Devolve o declive e a altura.
+vec3 waves(vec2 p,float f){
+  vec2 q=p*f;
+  float swell=clamp(height/4.,.12,1.),chop=clamp(wind/45.,.10,1.);
+  // as vagas andam em grupos: umas zonas mais cavadas do que outras
+  float group=mix(.55,1.35,smoothstep(.25,.75,noise(q*.36+vec2(-t*.02,3.))));
+  q+=.42*vec2(noise(q*.5+7.),noise(q*.5+21.));
+  float w=2.9,amp=1.,sum=0.;vec3 s=vec3(0.);
+  for(int i=0;i<9;i++){
+    float k=float(i),turn=(fract(k*.618+.31)-.5)*(.55+k*.16);
+    vec2 d=vec2(waveTo.x*cos(turn)-waveTo.y*sin(turn),waveTo.x*sin(turn)+waveTo.y*cos(turn));
+    float a=amp*mix(swell,chop,clamp(k/5.,0.,1.));
+    float x=dot(q,d)*w-t*sqrt(w)*.62+k*1.7,c=exp(sin(x)-1.);
+    float slope=c*cos(x)*w*a;
+    s+=vec3(d*slope,c*a);
+    q-=d*slope*.022;
+    // cada vaga ondula ao longo da crista, para não formar grelha
+    q+=.10/sqrt(w)*vec2(noise(q*w*.33+k*5.),noise(q*w*.33+k*9.+3.));
+    sum+=amp;amp*=.70;w*=1.43;
+  }
+  return vec3(s.xy*group*.16,s.z/sum*group);
 }
 void main(){
   vec2 p=world();
-  float f,k;octaves(95.,f,k);
-  vec2 e=vec2(1.6*per,0.);
-  float a=mix(swell(p,f),swell(p,f*2.),k),b=mix(swell(p+e,f),swell(p+e,f*2.),k),c=mix(swell(p+e.yx,f),swell(p+e.yx,f*2.),k);
-  vec2 g=vec2(a-b,a-c)*26.;
-  vec3 n=normalize(vec3(g,1.));
-  vec3 deep=mix(vec3(.030,.225,.300),vec3(.022,.105,.150),night),lit=mix(vec3(.110,.460,.520),vec3(.060,.215,.280),night);
-  deep=mix(deep,vec3(.085,.180,.240),gold);lit=mix(lit,vec3(.30,.33,.37),gold*.7);
+  float f,k;octaves(120.,f,k);
+  vec3 s=mix(waves(p,f),waves(p,f*2.),k);
+  vec3 n=normalize(vec3(-s.xy,1.));
+  vec3 deep=mix(vec3(.020,.165,.235),vec3(.014,.080,.122),night),mid=mix(vec3(.040,.290,.365),vec3(.026,.130,.182),night),lit=mix(vec3(.130,.520,.560),vec3(.060,.225,.290),night);
+  deep=mix(deep,vec3(.075,.150,.215),gold);mid=mix(mid,vec3(.13,.23,.30),gold);lit=mix(lit,vec3(.34,.35,.38),gold*.7);
   float near=0.;
-  for(int i=0;i<9;i++){vec2 q=(p-shoal[i].xy)/shoal[i].z;near=max(near,exp(-dot(q,q)*1.1));}
-  vec3 col=mix(deep,lit,.10+.30*near+.35*clamp(dot(n.xy,sun)*.8+.2,0.,1.));
-  float glint=pow(max(dot(n,normalize(vec3(sun*.62,.78))),0.),42.);
-  col+=mix(vec3(.55,.75,.78),vec3(1.,.72,.46),gold)*glint*mix(.30,.10,night)*(1.-.55*cloud);
-  // carneirinhos: riscos finos na crista, só com vento
-  vec2 s=vec2(-waveTo.y,waveTo.x),q=vec2(dot(p,waveTo)*f*16.-t*.35,dot(p,s)*f*5.);
-  float crest=smoothstep(.10,.34,dot(g,waveTo));
-  float cap=crest*smoothstep(.70,.86,noise(q)*.7+noise(q*2.7+5.)*.3)*smoothstep(15.,60.,wind);
-  col=mix(col,mix(vec3(.86,.95,.95),vec3(.42,.54,.60),night),cap*.6);
-  col*=1.-.20*length(v-.5);
+  for(int i=0;i<9;i++){vec2 q=(p-shoal[i].xy)/shoal[i].z;near=max(near,exp(-dot(q,q)*1.3));}
+  // manchas largas, como correntes e fundos vistos do ar
+  float field=fbm(p*5.5+vec2(t*.002,1.7));
+  vec3 col=mix(deep,mid,clamp(smoothstep(.22,.72,field)*.75+near*.55,0.,1.));
+  float facing=dot(n.xy,sun);
+  col=mix(col,lit,clamp(facing*.62+.05,0.,.6)+smoothstep(.35,.9,s.z)*.16);
+  col*=1.+clamp(facing,-.5,0.)*.45;
+  float glint=pow(max(dot(n,normalize(vec3(sun*.62,.78))),0.),64.);
+  col+=mix(vec3(.62,.80,.82),vec3(1.,.72,.46),gold)*glint*mix(.36,.12,night)*(1.-.6*cloud);
+  // carneirinhos: espuma rendada nas cristas mais altas, só com vento
+  float blow=smoothstep(14.,55.,wind);
+  if(blow>0.){
+    vec2 c=vec2(dot(p,waveTo),dot(p,vec2(-waveTo.y,waveTo.x)))*f*(1.+k);
+    float lace=fbm(vec2(c.x*34.-t*.9,c.y*15.)),patch_=smoothstep(.62-.14*blow,.80,noise(c*3.6+vec2(-t*.30,2.)));
+    float cap=smoothstep(.34,.60,s.z)*smoothstep(.45,.68,lace)*patch_*blow;
+    col=mix(col,mix(vec3(.88,.96,.96),vec3(.42,.54,.60),night),cap*.8);
+  }
+  col*=1.-.22*length(v-.5);
   gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/200.,1.);
 }`;
 

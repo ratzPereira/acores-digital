@@ -55,15 +55,30 @@ export function trailList(data: Data, id: IslandId, trails: Trail[], now: number
   const rows = trails.map((t) => ({ t, s: stateOf(data, t, now) }));
   const item = ({ t, s }: (typeof rows)[number]) => el("li", {}, el("a", { href: `/${id}/${TRAIL}${t.id}`, "data-ir": id, "data-praia": TRAIL + t.id },
     el("strong", {}, t.nome), el("span", {}, [`${decimal(t.km)}\u00a0km`, t.minutos && lasts(t.minutos)].filter(Boolean).join(", ")),
-    s.kind === "parcial" ? el("small", { class: "dito" }, s.note) : s.kind === "manutencao" ? el("small", { class: "dito" }, "Em manutenção") : null));
+    s.kind === "parcial" ? el("small", { class: "dito" }, s.note) : s.kind === "manutencao" ? el("small", { class: "dito" }, "Em manutenção") : null, t.caixa ? el("i", { class: "mini", "data-mini": t.id, "aria-hidden": "true" }) : null));
   const group = (title: string, list: typeof rows) => (list.length ? [el("h3", {}, title), el("ul", { class: "praias" }, ...list.map(item))] : []);
   const closed = rows.filter((r) => shut(r.s)), open = rows.filter((r) => !shut(r.s));
   return [
     data.trails ? el("p", { class: "resumo-trilhos" }, closed.length ? `${closed.length === 1 ? "Um trilho está fechado" : `${closed.length} trilhos estão fechados`} nesta ilha.` : "Nenhum trilho desta ilha está na lista oficial de fechados.")
       : el("p", { class: "aviso ilegivel" }, el("span", {}, "Não conseguimos ler que trilhos estão fechados. ", el("a", { href: SOURCE }, "Vê na página oficial"), " antes de sair.")),
+    trails.some((t) => t.caixa) && el("p", { class: "dica" }, "O desenho de cada trilho mostra as subidas. Quanto mais comprido e mais alto, mais custa."),
     el("div", { class: "grupos" }, ...GROUPS.flatMap(([g, title]) => group(title, open.filter((r) => r.t.grau === g))), ...group("Fechados", closed)),
     el("p", { class: "nota" }, `Percursos homologados, com o tempo médio oficial. ${data.trails ? `Trilhos fechados: Turismo dos Açores, ${collected(data.trails, now)}. ` : ""}Traçados: Direção Regional do Turismo.${trails.some((t) => !t.caixa) ? " O traçado destes trilhos ainda não está nos dados abertos: o mapa mostra só onde começam." : ""}`),
-  ];
+  ].filter((n): n is HTMLElement => !!n);
+}
+
+/** As subidas de todos os trilhos da lista, na mesma escala, para se compararem à vista. */
+export function drawMinis(content: HTMLElement, trails: Trail[], lines: Lines) {
+  const some = trails.flatMap((t) => { const z = lines.trilhos[t.id]?.perfil; return z ? [{ t, z, lo: Math.min(...z), hi: Math.max(...z) }] : []; });
+  // as Grandes Rotas fazem-se por etapas: não servem de medida para as outras
+  const day = some.filter((x) => !x.t.etapas), km = Math.max(1, ...day.map((x) => x.t.km)), climb = Math.max(150, ...day.map((x) => x.hi - x.lo));
+  for (const { t, z, lo } of some) {
+    const slot = content.querySelector<HTMLElement>(`[data-mini="${t.id}"]`);
+    if (!slot || slot.firstChild) continue;
+    const line = z.map((v, i) => `${i ? "L" : "M"}${((i / (z.length - 1)) * 100).toFixed(1)} ${(96 - Math.min(1, (v - lo) / climb) * 90).toFixed(1)}`).join("");
+    slot.style.width = `${Math.min(100, Math.max(6, (t.km / km) * 100))}%`;
+    slot.append(svg(`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="monte" d="${line}L100 100L0 100Z"/><path class="crista" d="${line}" vector-effect="non-scaling-stroke"/></svg>`));
+  }
 }
 
 /** O perfil de altitude, para percorrer com o dedo. O ponto anda ao mesmo tempo no mapa. */

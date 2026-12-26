@@ -261,6 +261,17 @@ details p a { display: inline; padding: 0; }
 /* A ficha do trilho */
 .resumo-trilhos { padding-top: 1rem !important; font-size: 1.0625rem; }
 .aviso.trilho-fechado { background: var(--texto); }
+.mini { grid-column: 1 / -1; display: block; height: 2rem; margin: -0.35rem 0 0.35rem; }
+.mini svg { display: block; width: 100%; height: 100%; overflow: visible; animation: cresce 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: bottom; }
+.mini .monte { fill: var(--trilho); fill-opacity: 0.22; }
+.mini .crista { fill: none; stroke: var(--trilho); stroke-width: 1.75; stroke-linejoin: round; }
+.praias a:hover .mini .monte { fill-opacity: 0.45; }
+@keyframes cresce { from { transform: scaleY(0); } }
+.praias a:has(.tipo-praia) { row-gap: 0; padding-block: 0.4rem; }
+.tipo-praia { grid-column: 1; font-size: 0.875rem; color: #D5DEE0; }
+.praias .tipo-praia + span { grid-column: 2; grid-row: 1 / span 2; }
+.agitado { flex: 1; min-width: 0; height: 1.5rem; }
+.agitado path { fill: none; stroke: #9BDCF5; stroke-width: 2; stroke-linecap: round; opacity: 0.75; }
 .praias small.dito { font-size: 0.9375rem; color: #D5DEE0; }
 .perfil { position: relative; height: 8.5rem; margin-top: 0.5rem; --h: 0%; }
 .perfil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
