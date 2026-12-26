@@ -1,0 +1,7 @@
+---
+import type { IslandId } from "@acores/core/islands";
+import Arquipelago from "../../components/Arquipelago.astro";
+import beaches from "../../data/praias.json";
+export const getStaticPaths = () => Object.entries(beaches).flatMap(([ilha, list]) => list.map((b) => ({ params: { ilha, praia: b.id }, props: { nome: b.nome } })));
+---
+<Arquipelago island={Astro.params.ilha as IslandId} beach={{ id: Astro.params.praia!, nome: Astro.props.nome }} />

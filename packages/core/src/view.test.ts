@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hourAt, lightAt, seaNow, skyText, sunAt, uvName, windName, warningsFor, worstSea, type Hours, type Warning } from "./index.ts";
+import { exposure, hourAt, lightAt, reachName, seaNow, skyText, sunAt, uvName, windName, windSide, warningsFor, worstSea, type Hours, type Warning } from "./index.ts";
 
 const now = Date.parse("2026-12-25T12:00:00Z");
 const w = (p: Partial<Warning> = {}): Warning => ({ area: "ACE", islands: ["terceira"], type: "Vento", level: "yellow", text: "",
@@ -64,7 +64,24 @@ describe("régua das horas", () => {
   it("dá as duas costas à hora pedida, e nada fora dela", () => {
     const hourly = [{ time: "2026-12-25T12:00:00Z", waveHeight: 2.3, waveDir: 1, wavePeriod: 9, seaTemp: 17, level: null }];
     const sea = [{ island: "terceira" as const, coast: "norte" as const, hourly }];
-    expect(seaNow(sea, "terceira", now)).toEqual([{ coast: "norte", height: 2.3, seaTemp: 17 }]);
+    expect(seaNow(sea, "terceira", now)).toEqual([{ coast: "norte", height: 2.3, seaTemp: 17, waveDir: 1 }]);
     expect(seaNow(sea, "terceira", now + 3_600_000)).toEqual([]);
+  });
+});
+
+describe("praias", () => {
+  const north = "9".repeat(10) + "0".repeat(17) + "9".repeat(9); // mar aberto de 270 a 90 graus
+  it("uma praia virada a norte apanha a ondulação de norte e não a de sul", () => {
+    expect(exposure(north, 0)).toBeGreaterThan(0.98);
+    expect(exposure(north, 180)).toBeLessThan(0.02);
+    expect(exposure(north, 90)).toBeGreaterThan(0.3);
+    expect(exposure(north, 90)).toBeLessThan(0.7);
+    expect([exposure("9".repeat(36), 123), exposure("0".repeat(36), 123)].map((v) => Math.round(v * 100))).toEqual([100, 0]);
+  });
+  it("diz em palavras o que chega, com fronteiras fixas", () => {
+    expect([0, 0.39, 0.4, 1, 1.99, 2, 7].map((m) => reachName(m).level)).toEqual([0, 0, 1, 2, 2, 3, 3]);
+  });
+  it("distingue vento do mar, de terra e de lado, também a passar pelo norte", () => {
+    expect([windSide(350, 20), windSide(10, 190), windSide(0, 270), windSide(180, 181)]).toEqual(["mar", "terra", "lado", "mar"]);
   });
 });

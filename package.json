@@ -7,7 +7,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run packages",
+    "test": "vitest run packages apps",
     "e2e": "playwright test"
   },
   "devDependencies": {

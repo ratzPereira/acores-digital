@@ -1,5 +1,8 @@
 /** Câmara do mapa: voar, arrastar, roda do rato e dois dedos. Não sabe nada de ilhas nem de dados. */
 export type View = { cx: number; cy: number; z: number };
+/** O mundo é desenhado oito vezes maior e reduzido: o browser arredonda as imagens ao píxel antes de ampliar, e assim o erro não se vê. */
+export const HOME = 1 / 8;
+export const WHOLE: View = { cx: 0, cy: 0, z: HOME };
 type Options = {
   map: HTMLElement; world: HTMLElement;
   onMove(): void;
@@ -11,7 +14,7 @@ type Options = {
 
 export function createCamera({ map, world, onMove, limit, onGesture }: Options) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  let view: View = { cx: 0, cy: 0, z: 1 };
+  let view: View = WHOLE;
   let raf = 0;
 
   /** Ponto do mundo (sem zoom) que está no píxel dado do mapa. */
@@ -22,14 +25,14 @@ export function createCamera({ map, world, onMove, limit, onGesture }: Options) 
 
   function apply(v: View) {
     view = v;
-    world.style.setProperty("--cx", `${v.cx}px`);
-    world.style.setProperty("--cy", `${v.cy}px`);
-    world.style.setProperty("--z", String(v.z));
+    map.style.setProperty("--cx", `${v.cx}px`);
+    map.style.setProperty("--cy", `${v.cy}px`);
+    map.style.setProperty("--z", String(v.z));
     onMove();
   }
   /** Não deixa perder o arquipélago de vista. */
   function bounded(v: View): View {
-    if (v.z <= 1) return { cx: 0, cy: 0, z: 1 };
+    if (v.z <= HOME) return WHOLE;
     const { x, y } = toWorld(map.clientWidth / 2, map.clientHeight / 2, v);
     return looking(Math.min(world.offsetWidth, Math.max(0, x)), Math.min(world.offsetHeight, Math.max(0, y)), map.clientWidth / 2, map.clientHeight / 2, v.z);
   }
@@ -39,13 +42,13 @@ export function createCamera({ map, world, onMove, limit, onGesture }: Options) 
     const from = view, t0 = performance.now();
     const sx = map.clientWidth / 2, sy = map.clientHeight / 2;
     const a = toWorld(sx, sy, from), b = toWorld(sx, sy, to);
-    const near = from.z > 1.5 && to.z > 1.5;
+    const near = from.z > 1.5 * HOME && to.z > 1.5 * HOME;
     const ratio = to.z / from.z;
     const step = (now: number) => {
       const t = Math.min(1, (now - t0) / ms);
       const s = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       // entre duas ilhas, a câmara sobe e volta a descer
-      const lift = near ? 1 - (1 - 1.6 / Math.min(from.z, to.z)) * 0.85 * Math.sin(Math.PI * s) : 1;
+      const lift = near ? 1 - (1 - (1.6 * HOME) / Math.min(from.z, to.z)) * 0.85 * Math.sin(Math.PI * s) : 1;
       const z = from.z * ratio ** s * lift;
       const k = near || Math.abs(ratio - 1) < 0.01 ? s : (1 - from.z / z) / (1 - 1 / ratio);
       if (t < 1) { apply(looking(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, sx, sy, z)); raf = requestAnimationFrame(step); }
@@ -56,7 +59,7 @@ export function createCamera({ map, world, onMove, limit, onGesture }: Options) 
   function zoomAt(x: number, y: number, factor: number) {
     cancelAnimationFrame(raf);
     const p = toWorld(x, y);
-    apply(bounded(looking(p.x, p.y, x, y, Math.min(limit(), Math.max(1, view.z * factor)))));
+    apply(bounded(looking(p.x, p.y, x, y, Math.min(limit(), Math.max(HOME, view.z * factor)))));
     onGesture(factor > 1 ? "aproximar" : "afastar");
   }
 
@@ -83,7 +86,7 @@ export function createCamera({ map, world, onMove, limit, onGesture }: Options) 
     if (other) {
       const before = Math.hypot(last.x - other.x, last.y - other.y), after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
       if (before > 10) zoomAt((e.clientX + other.x) / 2 - r.left, (e.clientY + other.y) / 2 - r.top, after / before);
-    } else if (dragged > 6 && view.z > 1) {
+    } else if (dragged > 6 && view.z > HOME) {
       cancelAnimationFrame(raf);
       map.classList.add("arrasta");
       apply(bounded({ ...view, cx: view.cx + e.clientX - last.x, cy: view.cy + e.clientY - last.y }));

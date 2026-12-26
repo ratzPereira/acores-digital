@@ -38,7 +38,7 @@ for (const [name, width, height] of SCREENS)
       expect(box.y + box.height, id).toBeLessThanOrEqual(height);
     }
     const controls = (await page.locator(".controlos").boundingBox())!;
-    for (const id of IDS) for (const part of [`.ilha[data-id=${id}] img`, `.ilha[data-id=${id}] .nome`]) {
+    for (const id of IDS) for (const part of [`.foto[data-foto=${id}] picture img`, `.ilha[data-id=${id}] .nome`]) {
       const b = (await page.locator(part).boundingBox())!;
       const apart = b.x > controls.x + controls.width || b.x + b.width < controls.x || b.y > controls.y + controls.height || b.y + b.height < controls.y;
       expect(apart, part).toBe(true);
@@ -47,7 +47,7 @@ for (const [name, width, height] of SCREENS)
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await shot(page, `mapa-${name}`);
 
-    await page.locator(".ilha[data-id=terceira] a").click();
+    await page.locator(".ilha[data-id=terceira] > a").first().click();
     await expect(page).toHaveURL(/\/terceira$/);
     await expect(page.locator("h2")).toHaveText("Terceira");
     await expect(page.locator(".conteudo")).toContainText("2,3 m");
@@ -93,6 +93,37 @@ test("a régua das horas muda o painel e o mapa, e volta a agora", async ({ page
   await expect(page.locator(".ilha[data-id=corvo] .agora")).toContainText("17°");
 });
 
+for (const [name, width, height] of SCREENS)
+  test(`${name}: da ilha à praia e de volta`, async ({ page }) => {
+    await serve(page, ALL);
+    await page.setViewportSize({ width, height });
+    await page.goto("/terceira");
+    await page.getByRole("button", { name: /^Praias \(\d+\)$/ }).click();
+    // no teste a ondulação vem de noroeste: a costa sul fica abrigada e os Biscoitos não
+    const names = await page.locator(".praias strong").allTextContents();
+    expect(names.indexOf("Silveira")).toBeLessThan(names.indexOf("Biscoitos"));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `praias-${name}`);
+    await page.locator(".praias a", { hasText: "Biscoitos" }).click();
+    await expect(page).toHaveURL(/\/terceira\/biscoitos$/);
+    await expect(page.locator("h2")).toHaveText("Biscoitos");
+    await expect(page.locator(".veredito")).toHaveText("Chega aqui ondulação forte.");
+    await expect(page.locator(".conteudo")).toContainText("Não temos informação sobre caravelas");
+    await expect(page.locator(".rosa.mapa")).toHaveCount(1);
+    await page.waitForTimeout(1500);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `praia-${name}`);
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(/\/terceira$/);
+  });
+
+test("sem dados do mar, a praia di-lo em vez de parecer calma", async ({ page }) => {
+  await serve(page, { ...ALL, "sea.json": undefined as never });
+  await page.goto("/faial/porto-pim");
+  await expect(page.locator(".veredito")).toHaveText("Sem dados do mar para esta hora.");
+  await expect(page.locator(".conteudo")).not.toContainText("quase não chega");
+});
+
 test("sem a previsão por horas, não há régua e o resto continua", async ({ page }) => {
   await serve(page, { ...ALL, "hours.json": undefined as never });
   await page.goto("/pico");
@@ -105,11 +136,11 @@ test("sem a previsão por horas, não há régua e o resto continua", async ({ p
 test("teclado: Enter abre, Escape volta à mesma ilha", async ({ page }) => {
   await serve(page, ALL);
   await page.goto("/");
-  await page.locator(".ilha[data-id=corvo] a").focus();
+  await page.locator(".ilha[data-id=corvo] > a").first().focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("h2")).toHaveText("Corvo");
   await page.keyboard.press("Escape");
-  await expect(page.locator(".ilha[data-id=corvo] a")).toBeFocused();
+  await expect(page.locator(".ilha[data-id=corvo] > a").first()).toBeFocused();
 });
 
 test("a minha ilha fica guardada como atalho e nunca redireciona", async ({ page }) => {
@@ -125,7 +156,7 @@ test("com tudo em baixo, mostra as nove ilhas e diz o que falta, sem fingir que 
   await serve(page, {});
   await page.goto("/");
   await expect(page.locator("#resumo")).toHaveText("Não conseguimos ler os avisos do IPMA.");
-  await expect(page.locator(".ilha")).toHaveCount(9);
+  await expect(page.locator(".ilha[data-id]")).toHaveCount(9);
   await page.goto("/corvo");
   await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler o tempo");
   await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler os avisos");
@@ -142,8 +173,25 @@ test.describe("sem JavaScript", () => {
   test.use({ javaScriptEnabled: false });
   test("as ilhas são links normais", async ({ page }) => {
     await page.goto("/");
-    await page.locator(".ilha[data-id=faial] a").click();
+    await page.locator(".ilha[data-id=faial] > a").first().click();
     await expect(page).toHaveURL(/\/faial\/?$/);
     await expect(page.locator("h2")).toHaveText("Faial");
   });
+});
+
+test("no telemóvel, a praia fica no sítio certo da fotografia mesmo com zoom máximo", async ({ page }) => {
+  await serve(page, ALL);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/faial/porto-pim");
+  await expect(page.locator(".veredito")).not.toBeEmpty();
+  await page.waitForTimeout(400);
+  const off = await page.evaluate(() => {
+    const photo = document.querySelector('.foto[data-foto="faial"] picture img')!.getBoundingClientRect(), pin = document.querySelector(".praia-ponto.aqui")!;
+    const p = pin.getBoundingClientRect(), s = (pin as HTMLElement).style;
+    const layout = document.querySelector<HTMLElement>('.foto[data-foto="faial"]')!;
+    return { x: Math.abs(p.x - photo.x - (parseFloat(s.left) / 100) * photo.width), y: Math.abs(p.y - photo.y - (parseFloat(s.top) / 100) * photo.height), snap: photo.width / layout.offsetWidth };
+  });
+  expect(off.x).toBeLessThan(6);
+  expect(off.y).toBeLessThan(6);
+  expect(off.snap).toBeLessThan(6); // um píxel de arredondamento nunca chega a 6 no ecrã
 });

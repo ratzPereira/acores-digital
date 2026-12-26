@@ -72,3 +72,15 @@ Pela regra da secção 6.6, ficam só atalhos: a página principal de cada jorna
 O [registo dos Percursos Pedestres Homologados](https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc) e o do serviço WFS dizem "Acesso público sem restrições" e "acesso e uso sem condições". Citar a IDEiA Açores na mesma.
 
 **Próximas horas (2026-12-25).** ✅ `hourly` com `forecast_hours=36` devolve 36 horas seguidas para os nove locais, em hora local com `utc_offset_seconds`, e inclui `uv_index`. Oito variáveis por hora e duas por dia: dentro das dez.
+
+### Praias (2026-12-25)
+
+| Fonte | Resultado |
+| --- | --- |
+| [Jornal Oficial, I série, n.º 46, 7 de abril de 2026](https://jo.azores.gov.pt/pdf/jornais/I-2026-046-S0.pdf) | ✅ 88 águas balneares com ilha, concelho, nome, código e época. O robots.txt não proíbe nada. **Muda todos os anos**: rever em abril |
+| [APA, serviço INSPIRE "AM_BathingWaters"](https://inspire.apambiente.pt/getogc/services/INSPIRE/AM_BathingWaters/MapServer/WFSServer?request=GetCapabilities&service=WFS) | ✅ Os mesmos 88 códigos e nomes, com coordenadas. O serviço declara taxas e acesso "Sem restrições". Muitas coordenadas estão arredondadas e algumas erram mais de 1 km (Formosa, 5 km) |
+| [Perfis das águas balneares](https://portal.azores.gov.pt/web/drpm/perfis-aguas-balneares), Governo Regional | ⛔ A página abre, os PDFs respondem 403 a programas. Parado aí |
+| Agência Europeia do Ambiente, estado das águas balneares | ⛔ Licença CC BY 4.0, mas o serviço de dados está em baixo (503) e o de mapas responde 403 |
+| APA, classificação da qualidade da água (SNIRH) | Existe e responde, mas sem licença declarada. **Falta autorização** para a mostrar |
+| OpenStreetMap | ✅ ODbL. Só para a localização |
+| NASA Black Marble 2016 | ✅ Domínio público, com crédito |

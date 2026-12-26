@@ -26,3 +26,12 @@
 - **Uma hora futura não envelhece os dados.** `warningsFor` recebe a hora a mostrar à parte da hora atual. Para a frente diz "sem avisos emitidos para esta hora".
 - **Sem nuvens por freguesia.** Testado sobre a Terceira: o Open-Meteo tem ali quatro células. O Noctua usa a mesma fonte, arredondada a 0,1°. Mostrar mais pormenor seria inventá-lo.
 - **Detalhe ao aproximar.** Uma fotografia por ilha até 4096 px (48 a 428 KB), só descarregada quando o zoom a pede. O satélite tem 10 m por píxel; mais do que isto exige outra fonte.
+
+## Praias, oceano e noite (2026-12-25)
+
+- **Só praias da lista oficial.** A primeira versão usava 107 nomes do OpenStreetMap: faltavam praias oficiais, sobravam nomes sem confirmação e nove tinham nome posto por nós, a partir do lugar. Agora são as 88 águas balneares de 2026, com nome, ilha, concelho e época do Jornal Oficial. Um teste falha se alguma deixar de bater certo.
+- **Onde fica cada uma.** O código liga a lista à coordenada da APA. Como muitas dessas estão arredondadas, o ponto vem do OpenStreetMap quando o local é o mesmo, escolhido à mão e visto na fotografia. Cinco ficam marcadas como aproximadas, na ficha e em `praias-por-confirmar.md`.
+- **Ondulação que chega.** Cálculo nosso: a altura ao largo, descontada da terra que tapa a direção de onde vem (relevo Copernicus, 36 direções, até 20 km). Não conta com rebentação, correntes nem marés. A página di-lo e nunca diz se é seguro nadar.
+- **Cor dos pontos.** Azul-claro cheio quer dizer mais ondulação. Verde, amarelo e vermelho ficam reservados para as bandeiras.
+- **Oceano, nuvens, chuva e vento** cobrem o mapa todo. Entre ilhas os valores são interpolados, e o crédito di-lo. O céu abre um pouco por cima da terra e fica por baixo dos nomes. O detalhe baixa sozinho em aparelhos lentos.
+- **Noite.** Luzes da NASA Black Marble de 2016. São Jorge e Corvo quase não têm luz porque o satélite quase não a regista.

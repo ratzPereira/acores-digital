@@ -20,10 +20,10 @@ export function warningIcon(level: keyof typeof LEVEL, fill: string = LEVEL[leve
   return t.content.firstChild as SVGElement;
 }
 const ipma = () => el("a", { href: "https://www.ipma.pt/" }, "ipma.pt");
-const collected = (f: File<unknown>, now: number) =>
+export const collected = (f: File<unknown>, now: number) =>
   now > Date.parse(f.staleAfter) ? `dados das ${azoresTime(f.fetchedAt)}, pode ter mudado` : `recolhido às ${azoresTime(f.fetchedAt)}`;
 const day = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: AZORES_TZ }).format(d);
-const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+export const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** O estado do tempo na hora escolhida. Na hora atual conta o valor de agora; nas outras, a previsão. */
 export function weatherAt(data: Data, id: IslandId, offset: number, now: number) {
@@ -34,11 +34,11 @@ export function weatherAt(data: Data, id: IslandId, offset: number, now: number)
   return { t, w, sun, light: sun ? lightAt(sun, t) : ("noite" as const), sea: data.sea ? seaNow(data.sea.data, id, t) : [] };
 }
 
-function warningBlocks(file: Data["warnings"], id: IslandId, name: string, t: number, offset: number, now: number): HTMLElement[] {
+export function warningBlocks(file: Data["warnings"], id: IslandId, t: number, offset: number, now: number): HTMLElement[] {
   const view = warningsFor(file, id, now, t);
   if (view.kind === "ilegivel") return [el("p", { class: "aviso ilegivel" }, el("span", {}, "Não conseguimos ler os avisos do IPMA. Vê em ", ipma(), "."))];
   const stale = view.stale ? ` Avisos das ${azoresTime(view.fetchedAt)}, pode ter mudado.` : "";
-  if (!view.active.length) return [el("p", { class: "calmo" }, `Sem avisos ${offset ? "emitidos para esta hora" : `para ${name}`}.${stale}`)];
+  if (!view.active.length) return [el("p", { class: "calmo" }, `Sem avisos ${offset ? "emitidos para esta hora" : "para esta ilha"}.${stale}`)];
   return view.active.map((w) => el("p", { class: "aviso", "data-nivel": w.level }, warningIcon(w.level, "#0B2530", LEVEL[w.level][1]),
     el("span", {}, el("strong", {}, `Aviso ${LEVEL[w.level][0]}: ${w.type.toLowerCase()}`),
       [w.text, `Até às ${azoresTime(w.end)} de ${new Intl.DateTimeFormat("pt-PT", { timeZone: AZORES_TZ, day: "numeric", month: "long" }).format(new Date(w.end))}.`].filter(Boolean).join(" ") + stale)));
@@ -100,8 +100,8 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
   function set(offset: number) {
     const { t, w, sun, light, sea } = weatherAt(data, id, offset, now);
     temp.textContent = w ? `${Math.round(w.temp)}°` : "";
-    phrase.replaceChildren(...(w ? [`${capital(skyText(w))}, com vento de ${windName(w.windDirDeg)} a ${Math.round(w.wind)} km/h.`] : offset ? ["Sem previsão para esta hora."] : ["Não conseguimos ler o tempo. Vê em ", ipma(), "."]));
-    alerts.replaceChildren(...warningBlocks(data.warnings, id, island.name, t, offset, now));
+    phrase.replaceChildren(...(w ? [`${capital(skyText(w))}, com vento de ${windName(w.windDirDeg)} a ${Math.round(w.wind)}\u00a0km/h.`] : offset ? ["Sem previsão para esta hora."] : ["Não conseguimos ler o tempo. Vê em ", ipma(), "."]));
+    alerts.replaceChildren(...warningBlocks(data.warnings, id, t, offset, now));
     const coast = (side: "norte" | "sul") => sea.find((c) => c.coast === side);
     for (const [node, side] of [[north, "norte"], [south, "sul"]] as const) {
       const c = coast(side);

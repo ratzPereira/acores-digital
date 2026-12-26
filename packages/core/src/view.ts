@@ -54,8 +54,35 @@ export const uvName = (uv: number) => { const n = Math.round(uv); return n < 3 ?
 export function seaNow(data: Sea[], island: IslandId, now: number) {
   return data.filter((x) => x.island === island).flatMap((s) => {
     const h = s.hourly.find((x) => now >= Date.parse(x.time) && now < Date.parse(x.time) + 3_600_000);
-    return h ? [{ coast: s.coast, height: h.waveHeight, seaTemp: h.seaTemp }] : [];
+    return h ? [{ coast: s.coast, height: h.waveHeight, seaTemp: h.seaTemp, waveDir: h.waveDir }] : [];
   });
+}
+
+/**
+ * Parte da energia da ondulação que chega a uma praia, de 0 a 1.
+ * `open` traz um algarismo por cada 10 graus, de 0 (terra em frente) a 9 (mar aberto).
+ * A ondulação nunca vem de uma só direção: espalha-se à volta da principal, com peso cos⁶.
+ */
+export function exposure(open: string, fromDeg: number): number {
+  let sum = 0, all = 0;
+  for (let i = 0; i < open.length; i++) {
+    const w = Math.max(0, Math.cos(((i * 10 - fromDeg) * Math.PI) / 180)) ** 6;
+    all += w;
+    sum += (w * Number(open[i])) / 9;
+  }
+  return all ? sum / all : 0;
+}
+/** Em palavras, a altura que chega. Nunca é um conselho para nadar. */
+export function reachName(m: number): { level: 0 | 1 | 2 | 3; short: string; long: string } {
+  if (m < 0.4) return { level: 0, short: "quase sem ondulação", long: "A ondulação quase não chega aqui." };
+  if (m < 1) return { level: 1, short: "pouca ondulação", long: "Chega aqui pouca ondulação." };
+  if (m < 2) return { level: 2, short: "ondulação moderada", long: "Chega aqui ondulação moderada." };
+  return { level: 3, short: "ondulação forte", long: "Chega aqui ondulação forte." };
+}
+/** De onde vem o vento, para quem está na praia virado para o mar. */
+export function windSide(faces: number, fromDeg: number): "mar" | "terra" | "lado" {
+  const d = Math.abs(((fromDeg - faces + 540) % 360) - 180);
+  return d < 60 ? "mar" : d > 120 ? "terra" : "lado";
 }
 
 /** A costa com mais ondulação à hora atual. */
