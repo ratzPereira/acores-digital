@@ -18,7 +18,12 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 - [ ] **Atlânticoline, SATA, ANA, AzoresBus e MobiAzores:** autorização para mostrar horários e cancelamentos no próprio site. Até lá, ligamos às páginas deles.
 
+- [ ] **Viral Agenda** (viral@viralagenda.com): pedir a chave da API, para mostrar concertos, teatro e cinema. É a única fonte de eventos com API que encontrei.
+
 ## Para confirmar com quem conhece
+
+- [ ] **Festas:** falta alguma festa grande na tua ilha? E a altura do ano está certa? A lista está em `packages/core/src/calendar.ts`.
+- [ ] **Feriado da Povoação:** duas listas dão o dia a seguir ao Corpo de Deus (28 de maio de 2027). Chamam-lhe "Oitava", que seria uma semana depois. Confirmar com a câmara.
 
 - [ ] **Barcos:** as linhas, as durações e as épocas estão certas? Vêm do OpenStreetMap.
 - [ ] **Autocarros:** São Jorge, Santa Maria e Flores têm muito poucas paragens marcadas no OpenStreetMap. Qualquer pessoa as pode acrescentar.

@@ -147,3 +147,18 @@ Gostava de mostrar as vossas paragens, linhas e horários, com o vosso nome e a 
 
 Obrigado,
 [nome]
+
+## Viral Agenda (viral@viralagenda.com)
+
+**Assunto:** Chave da Viral API para um site público sobre os Açores
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar os próximos eventos de cada ilha através da Viral API: título, data, local e ligação para a página do evento no vosso site, com o vosso nome. Os nossos servidores fariam poucas consultas por dia; os visitantes nunca chamam a vossa API.
+
+Podem dar-nos uma chave? Em que condições?
+
+Obrigado,
+[nome]

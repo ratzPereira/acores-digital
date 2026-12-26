@@ -9,6 +9,7 @@ import { loadReports } from "./participar.ts";
 import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
 import { TRAIL, clearTrails, createTrail, drawTrails, trailList, type Lines, type Trails } from "./trilho.ts";
 import { TRAVEL, boundsOf, clearPlaces, createCrossing, crossingOf, drawCrossings, drawPlaces, from as leaving, islandsOf, shown, travelList } from "./viagem.ts";
+import { clearFeast, drawFeast, feastList, todayLine } from "./festa.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { SPAN, daylight, hourLabel, hourStart, upcoming } from "./horas.ts";
@@ -33,7 +34,7 @@ let trails: Trails | null = null;
 const lines = new Map<IslandId, Lines>();
 /** O sítio aberto dentro da ilha aberta: uma praia ("biscoitos"), um trilho ("trilhos/prc01ter") ou uma travessia ("viajar/horta-madalena"). */
 let beach: string | null = null;
-const TABS = ["tempo", "praias", "trilhos", "viajar"] as const;
+const TABS = ["tempo", "praias", "trilhos", "viajar", "festas"] as const;
 let tab: (typeof TABS)[number] = "tempo";
 const trailOf = (id: IslandId, b: string | null) => (b?.startsWith(TRAIL) ? trails?.[id]?.find((t) => TRAIL + t.id === b) ?? null : null);
 let scene: Awaited<ReturnType<typeof createScene>> = null;
@@ -150,7 +151,7 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   for (const [k, n] of nodes) {
     n.classList.toggle("aberta", k === id);
     photos.get(k)!.classList.toggle("aberta", k === id);
-    if (k !== id) { clearTrails(n); clearPlaces(n); }
+    if (k !== id) { clearTrails(n); clearPlaces(n); clearFeast(n); }
     n.querySelector("a")!.tabIndex = id === null ? 0 : -1;
     for (const p of n.querySelectorAll<HTMLElement>(".praia-ponto")) p.classList.toggle("aqui", k === id && p.dataset.praia === beach);
   }
@@ -255,6 +256,8 @@ function paintTravel() {
   if (!open) return;
   if (on) void drawPlaces(nodes.get(on)!, on, () => open === on && tab === "viajar");
   else clearPlaces(nodes.get(open)!);
+  if (tab === "festas") drawFeast(nodes.get(open)!, open, Date.now());
+  else clearFeast(nodes.get(open)!);
 }
 const time = $<HTMLInputElement>("#hora"), timeText = $("#hora-texto"), timeBox = $(".tempo");
 function setupTime(now: number) {
@@ -314,7 +317,7 @@ function render() {
     board = { nodes: main.nodes, stop: main.stop, set(o) { main.set(o); list.set(o, Date.now()); } };
     // cabeçalho e avisos ficam sempre; por baixo, uma vista de cada vez
     const [title, phrase, alerts, ...rest] = main.nodes as [HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]];
-    const views = { tempo: el("div", {}, ...rest), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)) };
+    const views = { tempo: el("div", {}, ...rest), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)), festas: el("div", {}, ...feastList(id, now)) };
     const pick = (t: typeof tab) => {
       tab = t;
       app.dataset.vista = t;
@@ -322,10 +325,11 @@ function render() {
       void paintTrails(id);
       paintTravel();
     };
-    const buttons = { tempo: el("button", { type: "button" }, "Tempo e mar"), praias: el("button", { type: "button" }, "Praias"), trilhos: el("button", { type: "button" }, "Trilhos"), viajar: el("button", { type: "button" }, "Viajar") };
+    const buttons = { tempo: el("button", { type: "button" }, "Tempo"), praias: el("button", { type: "button" }, "Praias"), trilhos: el("button", { type: "button" }, "Trilhos"), viajar: el("button", { type: "button" }, "Viajar"), festas: el("button", { type: "button" }, "Festas") };
     for (const t of TABS) buttons[t].addEventListener("click", () => { const wide = (tab === "viajar") !== (t === "viajar"); pick(t); if (wide) camera.fly(aim(), 900); });
     pick(tab);
-    content.replaceChildren(title, phrase, alerts, el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar), views.tempo, views.praias, views.trilhos, views.viajar, el("div", { class: "acoes" }, save, next(-1), next(1)));
+    const feast = todayLine(id, now);
+    content.replaceChildren(title, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, el("div", { class: "acoes" }, save, next(-1), next(1)));
     board.set(offset);
   }
 }

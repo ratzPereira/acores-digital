@@ -118,3 +118,14 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 | [dados.gov.pt](https://dados.gov.pt/datasets/?q=gtfs) | ❌ Nenhum GTFS dos Açores. No NAP Portugal também não apareceu nenhum nas pesquisas; o catálogo não foi percorrido |
 | [AzoresBus](https://azoresbus.pt/), [MobiAzores](https://www.mobiazores.pt/) | ✅ Respondem. Só ligação |
 | [Portal dos Transportes](https://transportes.azores.gov.pt/index.php/mobilidade/land-travel) | ⚠️ Não respondeu a partir daqui; está indexado nos motores de busca. Confirmar à mão que a ligação abre |
+
+### Festas e feriados (2026-12-26)
+
+| O quê | Resultado |
+| --- | --- |
+| Feriados nacionais e Dia dos Açores | ✅ 13 nacionais, mais a segunda-feira do Espírito Santo (Decreto Legislativo Regional 19/2006/A, citado por [zavo.pt](https://zavo.pt/feriados-municipais/distrito/acores)) |
+| Feriados municipais | ✅ 18 dos 19 iguais em [zavo.pt](https://zavo.pt/feriados-municipais/distrito/acores) e [icalendario.pt](https://icalendario.pt/feriados/municipais/). Podem ter bebido uma da outra. A tabela oficial da Região não apareceu |
+| Praia da Vitória | ✅ 11 de agosto, desde 2004 ([Praia Expresso](https://praiaexpresso.com/2020/08/11/feriado-municipal-da-praia-da-vitoria-homenagem-aos-antigos-combatentes/)). O icalendario.pt ainda dá 20 de junho |
+| Povoação | ⚠️ As duas listas dão o dia a seguir ao Corpo de Deus. Por confirmar com a câmara |
+| Festas com data marcada todos os anos | ⚠️ Só a altura do ano, pelas edições anteriores: Semana do Mar ([2026](https://radiolumena.com/semana-do-mar-2026-decorre-de-31-de-julho-a-9-de-agosto/)), Semana dos Baleeiros ([2026](https://jornalacores9.pt/2026/08/17/semana-dos-baleeiros-nas-lajes-do-pico-de-24-e-30-de-agosto/)), Velas, Calheta, Madalena, São Roque, Graciosa, Flores e Maré de Agosto em guias que nem sempre concordam |
+| Agenda de eventos aberta | ❌ Nenhuma encontrada para os Açores. A Viral Agenda tem API, com chave |

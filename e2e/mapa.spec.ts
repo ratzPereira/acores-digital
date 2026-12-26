@@ -330,7 +330,7 @@ for (const [name, width, height] of SCREENS)
     await shot(page, `travessia-${name}`);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Viajar", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Tempo e mar" }).click();
+    await page.getByRole("button", { name: "Tempo", exact: true }).click();
     await expect(page.locator(".rotas, .paragens, .aeroporto, .vizinha")).toHaveCount(0);
   });
 
@@ -354,4 +354,46 @@ test("nada consegue deslocar a página para fora do sítio", async ({ page }) =>
   await serve(page, ALL);
   await page.goto("/faial");
   expect(await page.locator(".app").evaluate((n) => { n.scrollLeft = 200; n.scrollTop = 200; return [n.scrollLeft, n.scrollTop]; })).toEqual([0, 0]);
+});
+
+for (const [name, width, height] of SCREENS)
+  test(`${name}: as festas da Terceira`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-06-20T12:00:00Z"));
+    await serve(page, ALL);
+    await page.setViewportSize({ width, height });
+    await page.goto("/terceira");
+    await page.getByRole("button", { name: "Festas", exact: true }).click();
+    await expect(page.locator(".conta")).toHaveText("Faltam 4 dias");
+    await expect(page.locator(".proxima h3")).toHaveText("São João");
+    const fair = page.locator(".festas li", { hasText: "Sanjoaninas" }).first();
+    await expect(fair).toContainText("data por marcar");
+    await expect(fair).toContainText("Costuma ser à volta de 24 de junho.");
+    await expect(page.locator(".vila")).toHaveText(["Angra do Heroísmo24 jun", "Praia da Vitória11 ago"]);
+    // os cinco separadores cabem numa linha
+    const tabs = page.locator(".modos"), box = (await tabs.boundingBox())!;
+    expect(await tabs.evaluate((n) => n.scrollWidth <= n.clientWidth)).toBe(true);
+    expect(box.height).toBeLessThan(60);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `festas-${name}`);
+    await page.getByRole("button", { name: "Tempo", exact: true }).click();
+    await expect(page.locator(".arraial, .vila")).toHaveCount(0);
+  });
+
+test("no dia do feriado, a ilha di-lo logo no início", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-06-24T12:00:00Z"));
+  await serve(page, ALL);
+  await page.goto("/faial");
+  await expect(page.locator(".hoje")).toHaveText("Hoje: São João, feriado na Horta.");
+  await page.goto("/sao-jorge");
+  await expect(page.locator(".modos")).toBeVisible();
+  await expect(page.locator(".hoje")).toHaveCount(0);
+});
+
+test("o calendário descarrega-se num formato válido", async ({ request }) => {
+  const text = await (await request.get("/calendario/terceira.ics")).text();
+  expect(text.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
+  expect(text.match(/BEGIN:VEVENT/g)!.length).toBe(text.match(/END:VEVENT/g)!.length);
+  expect(text).toContain("SUMMARY:Batalha da Praia (feriado na Praia da Vitória)");
+  expect(text).not.toContain("Sanjoaninas");
+  expect(Math.max(...text.split("\r\n").map((l) => Buffer.byteLength(l)))).toBeLessThanOrEqual(75);
 });

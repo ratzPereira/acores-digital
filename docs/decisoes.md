@@ -67,3 +67,10 @@
 - **Ondas da travessia:** o mar aberto das duas ilhas, porque a grelha de 8 km não descreve os canais. A ficha di-lo.
 - **Traçado das linhas:** parte do real e é esticado para caber no mapa composto, que não está à escala. Quem mudar `mapa.ts` tem de correr `viagens.py`; um teste avisa.
 - **Paragens:** "o mapa mostra N", nunca "há N". Nas praias e nos trilhos aparece a que estiver a menos de 1,5 km.
+
+## Festas (2026-12-26)
+
+- **Data certa só quando é fixa ou se conta a partir da Páscoa.** As outras aparecem com "data por marcar" e a altura em que costumam ser. Nunca contam para "Hoje" nem entram no ficheiro de calendário.
+- **Sem recolha automática:** as regras estão em `packages/core/src/calendar.ts` e servem para qualquer ano.
+- **Agenda de concertos, teatro e cinema:** só ligação, até haver chave da Viral Agenda.
+- **Separadores:** "Tempo e mar" passou a "Tempo", para os cinco caberem numa linha no telemóvel.

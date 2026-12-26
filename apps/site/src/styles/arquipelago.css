@@ -70,7 +70,7 @@
 .app[data-vista="tempo"]:not(.na-praia, .de-perto) .praia-ponto::before { transform: scale(0.72); }
 .app.na-praia .ponto b { opacity: 0 !important; }
 /* Trilhos: a linha de cada um, com a mesma grossura em qualquer zoom */
-.trilho-ponto, .app[data-vista="viajar"] .praia-ponto, .app[data-vista="trilhos"] .praia-ponto:not(.trilho-ponto) { display: none; }
+.trilho-ponto, .app:is([data-vista="viajar"], [data-vista="festas"]) .praia-ponto, .app[data-vista="trilhos"] .praia-ponto:not(.trilho-ponto) { display: none; }
 .app[data-vista="trilhos"] .trilho-ponto { display: block; }
 .trilho-ponto::before { inset: -0.375rem; border: 2px solid var(--tinta); background: var(--trilho); }
 .app.na-praia .trilho-ponto:not(.aqui)::before { opacity: 0.6; }
@@ -87,7 +87,7 @@
 
 /* Viajar: as linhas de barco, o aeroporto e as paragens */
 .app.perto .ilha.vizinha { opacity: 1; }
-.app[data-vista="viajar"] .ponto b { opacity: 0 !important; }
+.app:is([data-vista="viajar"], [data-vista="festas"]) .ponto b { opacity: 0 !important; }
 .app[data-vista="viajar"].perto:not(.na-praia) .aberta .nome, .app[data-vista="viajar"].perto:not(.na-praia) .vizinha .nome { opacity: 1; }
 .rotas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; --fio: calc(1px * var(--u) / var(--z, 0.125)); }
 .rotas .fundo { stroke: #F6F3EC; stroke-opacity: 0.22; stroke-width: calc(var(--fio) * 7); }
@@ -108,6 +108,35 @@
 .app h4 { margin: 1rem 0 0; font-size: 0.9375rem; font-weight: 500; color: #D5DEE0; }
 .factos.dois { grid-template-columns: repeat(2, 1fr); }
 .paragem { padding-top: 0.6rem !important; }
+
+/* Festas: um arraial de luzes por cima da ilha */
+.arraial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; --fio: calc(1px * var(--u) / var(--z, 0.125)); }
+.cordao { --fio: 1px; }
+.fio { stroke: #04151D; stroke-opacity: 0.75; stroke-width: calc(var(--fio) * 1.6); fill: none; }
+.lampadas { fill: none; stroke-linecap: round; stroke-width: calc(var(--fio) * 7); stroke-dasharray: 0 calc(var(--fio) * 56); stroke-dashoffset: calc(var(--fio) * -14 * var(--i)); filter: drop-shadow(0 0 calc(var(--fio) * 5) #FFD36B); animation: pisca 3.2s calc(var(--i) * -0.8s) ease-in-out infinite; }
+@keyframes pisca { 50% { stroke-opacity: 0.45; } }
+.vila { position: absolute; z-index: 4; }
+.vila::before { content: ""; position: absolute; inset: -0.3rem; border-radius: 50%; background: #FFD36B; border: 2px solid var(--tinta); transform: scale(calc(1 / var(--z, 0.125))); }
+.vila b { position: absolute; transform: scale(calc(1 / var(--z, 0.125))) translate(-50%, 0.55rem); transform-origin: 0 0; padding: 0.15rem 0.6rem; border-radius: 0.6rem; background: #0B2530E6; font-size: 0.875rem; font-weight: 650; line-height: 1.2; white-space: nowrap; text-align: center; }
+.vila small { display: block; font-size: 0.8125rem; font-weight: 500; color: #FFE2A0; }
+.hoje { margin-top: 0.75rem !important; font-weight: 640; color: #FFE2A0; }
+.proxima { position: relative; margin-top: 1.25rem; padding: 4rem 0 0.25rem; }
+.cordao { position: absolute; top: 0; left: 0; width: 100%; height: 3.75rem; }
+.proxima .conta { font-size: 2.5rem; font-weight: 340; line-height: 1.1; letter-spacing: -0.03em; }
+.proxima h3 { margin-top: 0.4rem; }
+.app .mes { margin-top: 2rem; padding-bottom: 0.35rem; border-bottom: 1px solid #F6F3EC40; font-weight: 640; color: var(--texto); }
+.festas { list-style: none; margin: 0; padding: 0; }
+.festas li { display: grid; grid-template-columns: 4.25rem 1fr; gap: 1rem; align-items: start; padding: 0.75rem 0; border-top: 1px solid #F6F3EC24; }
+.festas li:first-child { border-top: 0; }
+.festas .data { display: grid; justify-items: center; padding: 0.35rem 0.2rem; border-radius: 0.5rem; background: #04151D80; font-size: 0.8125rem; line-height: 1.2; text-align: center; }
+.festas .feriado .data { background: var(--texto); color: var(--tinta); }
+.festas .data b { font-size: 1.5rem; font-weight: 600; line-height: 1.1; }
+.festas .data small { font-size: 0.8125rem; }
+.festas .data.vaga { border: 1px dashed #F6F3EC80; background: none; padding: 0.5rem 0.2rem; }
+.festas div { display: grid; gap: 0.1rem; }
+.festas div strong { font-weight: 640; line-height: 1.3; }
+.festas div span { font-size: 0.9375rem; color: #D5DEE0; }
+.festas div small { font-size: 0.9375rem; line-height: 1.4; color: #D5DEE0; }
 
 /* Na praia aberta: ondas e vento no sítio, com o nome escrito */
 .sinais { position: absolute; pointer-events: none; animation: surge 0.6s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
