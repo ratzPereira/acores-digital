@@ -177,3 +177,21 @@ Podem autorizar, ou indicar outra forma de receber esses despachos?
 
 Obrigado,
 [nome]
+
+## combustivel.com.pt
+
+**Para:** info@combustivel.com.pt
+**Assunto:** Preços dos Açores num site gratuito
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar a gasolina 95 e o gasóleo da vossa página dos Açores (combustivel.com.pt/precos-combustiveis-acores), com o vosso nome, a ligação para a página e a ligação para o despacho no Jornal Oficial. O programa lê uma só página, uma vez por dia, entre os dias 29 e 5 de cada mês, e para assim que tiver os preços novos.
+
+As vossas condições pedem que vos escreva antes de usar os dados num produto. Concordam com este uso?
+
+Também me ajudava muito se juntassem à página o gasóleo agrícola, o gasóleo da pesca e o gás em garrafa, que vêm nos mesmos despachos.
+
+Obrigado,
+[nome]

@@ -1,12 +1,12 @@
 import type { DailyForecast, Felt, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { skyText, warningsFor, worstSea } from "@acores/core/view";
-import { euros, fuelIsCurrent, monthName } from "@acores/core/useful";
+import { euros, fuelAt, fuelIsCurrent, monthName } from "@acores/core/useful";
 import fuel from "../../../../content/combustiveis.json";
 import boxes from "../data/ilhas.json";
 import { ROUTE } from "../data/mapa";
 import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
-import { createScene, type Item } from "./cena.ts";
+import type { createScene, Item } from "./cena.ts";
 import { clearMosaic, drawMosaic, metresAcross } from "./mosaico.ts";
 import { loadReports } from "./participar.ts";
 import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
@@ -238,7 +238,7 @@ function paint(now: number) {
 }
 /** As luzes das povoações só se descarregam quando anoitece no mapa. */
 function lights() {
-  for (const [id, n] of photos) if (!n.querySelector(".luzes")) n.querySelector("picture")!.after(el("img", { class: "luzes", alt: "", draggable: "false", src: `/ilhas/${id}-noite.avif` }));
+  for (const [id, n] of photos) if ((!open || id === open) && !n.querySelector(".luzes")) n.querySelector("picture")!.after(el("img", { class: "luzes", alt: "", draggable: "false", src: `/ilhas/${id}-noite.avif` }));
 }
 function paintBeaches(id: IslandId, now: number) {
   const n = nodes.get(id)!;
@@ -353,7 +353,7 @@ function render() {
 
 /** Ao fundo do painel, em todos os separadores. */
 function usefulLinks(id: IslandId, now: number) {
-  const [petrol, diesel] = fuel as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? "Preço máximo" : `Preço máximo de ${monthName(petrol.validFrom)}, já antigo`;
+  const [petrol, diesel] = fuelAt(fuel, now).map((f) => f.now) as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? "Preço máximo" : `Preço máximo de ${monthName(petrol.validFrom)}, já antigo`;
   return el("div", { class: "util" },
     el("a", { href: `/util/${id}` }, el("strong", {}, "Telefones úteis"), el("span", {}, "Saúde, bombeiros, polícia e farmácias")),
     el("a", { href: `/util/${id}#combustiveis` }, el("strong", {}, `${petrol.product} a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`), el("span", {}, `${when}, por litro`)));
@@ -367,8 +367,11 @@ async function load() {
       return res.ok && Array.isArray(body?.data) ? body : null;
     } catch { return null; }
   };
+  // Na primeira abertura do mapa, o tempo e os avisos aparecem logo, sem esperar pelo resto.
+  const first = [read<Now>("now.json"), read<Warning>("warnings.json")] as const;
+  if (!loaded && !open) void Promise.all(first).then(([now, warnings]) => { if (!loaded && !open && now && warnings) { data = { ...data, now, warnings }; paint(Date.now()); } });
   const [now, hours, sea, warnings, forecast, quakes, felt, closed] = await Promise.all([
-    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), read<Felt>("felt.json"), read<TrailStatus>("trails.json"), loadReports()]);
+    first[0], read<Hours>("hours.json"), read<Sea>("sea.json"), first[1], read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), read<Felt>("felt.json"), read<TrailStatus>("trails.json"), loadReports()]);
   // Se uma leitura falhar, fica a anterior: a hora continua à vista e passa sozinha a "pode ter mudado".
   data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes, felt: felt ?? data.felt, trails: closed ?? data.trails };
   const early = trails === null;
@@ -393,13 +396,15 @@ for (const b of document.querySelectorAll<HTMLElement>("[data-zoom]")) b.addEven
 new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open) { paintBeaches(open, Date.now()); void paintTrails(open); paintTravel(); } }).observe(map);
 
 { const [i, b] = fromUrl(); show(i, 0, b); }
-void load();
+const ready = load();
 setInterval(() => { if (!document.hidden) void load(); }, 5 * 60_000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) void load(); });
-scene = await createScene({
+// o mar e as nuvens são o mais pesado da página: vêm depois do tempo e dos avisos
+await ready;
+scene = await import("./cena.ts").then((m) => m.createScene({
   ocean: $<HTMLCanvasElement>(".oceano"), sky, wind: windy, items,
   view: () => { const o = camera.toWorld(0, 0), w = world.offsetWidth; return { x: o.x / w, y: o.y / w, per: 1 / (camera.z * w) }; },
   focus: () => (open ? ROUTE.indexOf(open) : null),
-}).catch(() => null);
+})).catch(() => null);
 app.classList.toggle("com-mar", scene !== null);
 scene?.refresh();

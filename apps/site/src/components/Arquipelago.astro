@@ -1,6 +1,5 @@
 ---
 import "@fontsource-variable/schibsted-grotesk/wght.css";
-import "@fontsource-variable/newsreader/wght-italic.css";
 import "../styles/arquipelago.css";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { JOBS } from "@acores/core/jobs";
@@ -12,6 +11,7 @@ import Base from "../layouts/Base.astro";
 
 interface Props { island?: IslandId; beach?: { id: string; nome: string } }
 const { island, beach } = Astro.props;
+const DADOS = import.meta.env.PUBLIC_DADOS_URL || "/dados";
 const start = ISLANDS.find((i) => i.id === island);
 const ordered = ROUTE.map((id) => ISLANDS.find((i) => i.id === id)!);
 const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(3)}%`;
@@ -22,13 +22,14 @@ const place = (id: IslandId) => {
   return `${xy(wide, tall)};--l:${pct(wide[2], WIDE.w)};--tl:${pct(tall[2], TALL.w)};--cor:${COLOURS[id]};aspect-ratio:${boxes[id].width}/${boxes[id].height}`;
 };
 const srcset = (id: string, ext: string) => [320, 640, 1280].map((w) => `/ilhas/${id}-${w}.${ext} ${w}w`).join(", ");
-const sizes = (id: IslandId) =>
+const sizes = (id: IslandId) => id === island ? "(max-aspect-ratio: 1/1) 80vw, 48vw" :
   `(max-aspect-ratio: 1/1) ${Math.round((SPOTS[id].tall[2] / TALL.w) * 100)}vw, ${Math.round((SPOTS[id].wide[2] / WIDE.w) * 100)}vw`;
 const at = (id: IslandId, lat: number, lon: number) =>
   `left:${pct(lon - boxes[id].w, boxes[id].e - boxes[id].w)};top:${pct(boxes[id].n - lat, boxes[id].n - boxes[id].s)}`;
 ---
 <Base title={beach ? `${beach.nome}, ${start!.name} · Na Ilha` : start ? `${start.name} · Na Ilha` : "Na Ilha · As nove ilhas dos Açores, agora"}>
-  <div class="app" data-ilha={island ?? ""} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"} data-relatos={import.meta.env.PUBLIC_RELATOS_URL || ""}>
+  {["now.json", "warnings.json"].map((f) => <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={`${DADOS}/${f}`} />)}
+  <div class="app" data-ilha={island ?? ""} data-url={DADOS} data-relatos={import.meta.env.PUBLIC_RELATOS_URL || ""}>
     <header class="topo">
       <a class="marca" href="/" data-ir="">Na Ilha</a>
       <p id="resumo" role="status"></p>
@@ -45,7 +46,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
             <picture>
               <source type="image/avif" srcset={srcset(i.id, "avif")} sizes={sizes(i.id)} />
               <img src={`/ilhas/${i.id}-640.webp`} srcset={srcset(i.id, "webp")} sizes={sizes(i.id)}
-                width={boxes[i.id].width} height={boxes[i.id].height} alt="" draggable="false" />
+                width={boxes[i.id].width} height={boxes[i.id].height} alt="" draggable="false" fetchpriority={i.id === island ? "high" : "low"} loading={island && i.id !== island ? "lazy" : "eager"} />
             </picture>
             </div>
           ))}

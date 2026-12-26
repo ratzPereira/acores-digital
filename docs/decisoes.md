@@ -81,7 +81,7 @@
 - **112 primeiro**, em grande. Cada número é uma ligação que marca.
 - **Número com fontes em desacordo não aparece.** No lugar dos Bombeiros de Santa Maria, o site manda ligar 112.
 - **Farmácia de serviço:** não há lista pública. Encaminhamos para a Linha de Saúde Açores.
-- **Combustíveis à mão, em `content/combustiveis.json`.** Quando muda o mês, a página e o painel dizem sozinhos que o preço é antigo, e a construção do site avisa. Preços de meses misturados travam a publicação.
+- **Combustíveis em `content/combustiveis.json`, escritos por um formulário do GitHub.** O programa recusa preços sem sentido, meses errados e mudanças acima de 25%. O ficheiro pode ter o mês atual e o seguinte, e a página escolhe pela data. Um produto que fique para trás diz de que mês é o preço.
 - **`/sobre` não diz quem faz o site** até o João decidir. O contacto aparece quando `PUBLIC_CONTACTO` tiver um email.
 
 ## Ronda gráfica (2026-12-26)
@@ -98,3 +98,4 @@
 - **Sismos sentidos à parte dos sismos registados.** A força diz-se por palavras ("Fraco a moderado"), com o grau mais alto a contar para as barras.
 - **O mundo do mapa é desenhado 8 vezes maior, não mais.** Com 32 vezes, o Chrome desfocava a fotografia nalguns tamanhos, sem erro nenhum. O filtro neutro `brightness(1)` nas fotografias evita o mesmo a 8 vezes; um teste mede a nitidez das nove ilhas.
 - **O arraial do separador Festas é um desenho igual em todas as ilhas.** Não mostra uma igreja nem uma festa em concreto. Os foguetes abrem de 2,6 em 2,6 segundos, sem piscar depressa, e param para quem pede menos movimento.
+- **Telemóvel, a pensar em quem vê pior (2026-12-26).** Texto de 15 píxeis ou mais, com 14 só nas marcas do gráfico, e alvos de toque de 44 píxeis. Numa rede de 400 kbit/s, o tempo e os avisos carregam antes das fotografias, e a página de uma ilha não descarrega as outras oito.

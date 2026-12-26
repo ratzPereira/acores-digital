@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { euros, fuelIsCurrent, monthName, phone, spelledOut, strength } from "./useful.ts";
+import { euros, fuelAt, fuelChange, fuelIsCurrent, monthName, phone, spelledOut, strength } from "./useful.ts";
 
 describe("combustíveis e telefones", () => {
+  it("mostra o preço de hoje e o do mês seguinte, e troca à meia-noite dos Açores", () => {
+    const rows = [{ product: "Gasolina 95", priceEur: 1.834, validFrom: "2026-12-01" }, { product: "Gasolina 95", priceEur: 1.812, validFrom: "2027-01-01" }];
+    const see = (t: string) => fuelAt(rows, Date.parse(t)).map((f) => [f.now.priceEur, f.next?.priceEur]);
+    expect(see("2026-12-30T12:00:00Z")).toEqual([[1.834, 1.812]]);
+    expect(see("2027-01-01T00:30:00Z")).toEqual([[1.834, 1.812]]);
+    expect(see("2027-01-01T01:30:00Z")).toEqual([[1.812, undefined]]);
+    expect([fuelChange(1.834, 1.812), fuelChange(1.8, 1.81), fuelChange(1.8, 1.8)]).toEqual(["desce 2,2 cêntimos", "sobe 1 cêntimo", "fica igual"]);
+  });
   it("o preço vale até ao fim do mês nos Açores, não em Lisboa", () => {
     expect(fuelIsCurrent("2026-12-01", Date.parse("2026-12-26T12:00:00Z"))).toBe(true);
     expect(fuelIsCurrent("2026-12-01", Date.parse("2027-01-01T00:30:00Z"))).toBe(true); // 23:30 de 31 de dezembro nos Açores

@@ -12,7 +12,7 @@
 .pagina .entrada { font-size: 1.3125rem; line-height: 1.4; max-width: 40ch; margin-bottom: 2rem; }
 .pagina .nota { color: #C3D0D4; font-size: 1rem; }
 .pagina > footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; max-width: 60rem; margin: 0 auto; padding: 1.5rem 1.25rem 2.5rem; border-top: 1px solid var(--linha); font-size: 1rem; }
-.pagina > footer a { padding: 0.5rem 0; }
+.pagina > footer a, .pagina > header a, .toque { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .pagina [aria-current] { text-decoration: none; font-weight: 700; }
 
 .socorro { margin-top: 1.75rem; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.5rem clamp(1.25rem, 4vw, 2.5rem); padding: clamp(1.1rem, 3vw, 1.75rem) clamp(1.25rem, 4vw, 2.25rem); border-radius: 1.25rem;
@@ -30,6 +30,8 @@
 .precos div { display: flex; flex-direction: column-reverse; }
 .precos dt { font-size: 1.0625rem; }
 .precos dd { margin: 0; font-size: clamp(2.75rem, 10vw, 4.5rem); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+.precos small, .outros small { display: block; font-size: 1rem; font-weight: 600; color: #FFE2A0; }
+.precos small:empty, .outros small:empty { display: none; }
 .outros { border-collapse: collapse; margin: 1rem 0; width: 100%; max-width: 34rem; }
 .outros th, .outros td { border-top: 1px solid var(--linha); padding: 0.65rem 0; text-align: left; font-weight: 400; }
 .outros td { text-align: right; font-weight: 700; }

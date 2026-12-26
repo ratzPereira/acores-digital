@@ -3,6 +3,22 @@ import { azoresDay } from "./calendar.ts";
 /** O preço fixa-se para um mês. Passado esse mês, já não sabemos se ainda vale. */
 export const fuelIsCurrent = (validFrom: string, now: number) => azoresDay(now).slice(0, 7) === validFrom.slice(0, 7);
 
+type Priced = { product: string; priceEur: number; validFrom: string };
+/** De cada produto, o preço que vale hoje e, se já se souber, o do mês seguinte. */
+export function fuelAt<T extends Priced>(rows: T[], now: number): { now: T; next: T | null }[] {
+  const today = azoresDay(now);
+  return [...new Set(rows.map((r) => r.product))].flatMap((product) => {
+    const all = rows.filter((r) => r.product === product).sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+    const current = all.filter((r) => r.validFrom <= today).at(-1);
+    return current ? [{ now: current, next: all.find((r) => r.validFrom > today) ?? null }] : [];
+  });
+}
+/** "desce 4,3 cêntimos" */
+export function fuelChange(from: number, to: number): string {
+  const c = Math.round((to - from) * 1000) / 10, n = Math.abs(c);
+  return c ? `${c > 0 ? "sobe" : "desce"} ${String(n).replace(".", ",")} ${n === 1 ? "cêntimo" : "cêntimos"}` : "fica igual";
+}
+
 /** "dezembro de 2026" */
 export const monthName = (day: string) => new Intl.DateTimeFormat("pt-PT", { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.parse(`${day}T00:00:00Z`));
 

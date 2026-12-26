@@ -26,8 +26,7 @@ export async function syncIssues(status: Status, tracker: Tracker): Promise<void
   }
 }
 
-export function githubTracker(repo: string, token: string): Tracker {
-  const label = "fonte-em-baixo";
+export function githubTracker(repo: string, token: string, label = "fonte-em-baixo"): Tracker {
   const call = async (method: string, path: string, body?: object) => {
     const res = await fetch(`https://api.github.com/repos/${repo}/issues${path}`, {
       method, signal: AbortSignal.timeout(20_000),

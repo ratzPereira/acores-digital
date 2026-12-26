@@ -13,11 +13,12 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 ## Todos os meses, no dia 1
 
-- [ ] **Preço dos combustíveis.** Abre o [Jornal Oficial](https://jo.azores.gov.pt/) dos últimos dias do mês, I Série, procura "preços máximos de venda ao público" e muda `content/combustiveis.json`: os preços, a data `validFrom` e a ligação `actUrl` em todas as linhas. Os próximos são os de janeiro de 2027.
+- [ ] **Preço dos combustíveis.** A partir do dia 29, o GitHub abre uma issue a lembrar o que falta. Vês os preços no [Jornal Oficial](https://jo.azores.gov.pt/), I Série, e escreve-los [neste formulário](https://github.com/ratzPereira/acores-digital/actions/workflows/combustiveis.yml), no botão "Run workflow". Podes pô-los antes do dia 1: o site troca-os sozinho à meia-noite. Enquanto o site não tiver publicação automática, é preciso correr também o "Deploy".
 
 ## Pedidos para enviar (rascunhos em `pedidos.md`)
 
 - [ ] IPMA, jornais e Instituto Hidrográfico.
+- [ ] **combustivel.com.pt:** pedir licença para ler a gasolina e o gasóleo. A recolha já está pronta. Quando disserem que sim, cria no GitHub a variável `COMBUSTIVEIS_AUTO` com o valor `true` (Settings, Secrets and variables, Actions, Variables).
 - [ ] **Jornal Oficial:** recusou o nosso programa. Com autorização, os preços dos combustíveis passam a atualizar-se sozinhos.
 - [ ] **Direção Regional do Turismo:** falta a camada do Pico nos dados abertos. Os 14 trilhos aparecem só com o ponto de início.
 - [ ] **Turismo dos Açores:** avisar que lemos a lista de trilhos fechados de 6 em 6 horas. O site não proíbe, mas também não declara licença.

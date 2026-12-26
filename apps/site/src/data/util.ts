@@ -1,14 +1,15 @@
 import { Contact, FuelPrice } from "@acores/core";
 import { ISLAND_IDS, type IslandId } from "@acores/core/islands";
-import { fuelIsCurrent } from "@acores/core/useful";
+import { fuelAt, fuelIsCurrent } from "@acores/core/useful";
 import rawFuel from "../../../../content/combustiveis.json";
 import rawPhones from "../../../../content/telefones.json";
 
 /* Só para a construção do site: valida o que é mantido à mão. Um erro aqui trava a publicação. */
 export const FUEL = FuelPrice.array().min(1).parse(rawFuel);
-export const FUEL_FROM = FUEL[0]!.validFrom;
-if (FUEL.some((f) => f.validFrom !== FUEL_FROM)) throw new Error("content/combustiveis.json: há preços de meses diferentes");
-if (!fuelIsCurrent(FUEL_FROM, Date.now())) console.warn(`AVISO: content/combustiveis.json tem preços de ${FUEL_FROM}. Falta pôr os deste mês.`);
+const valid = fuelAt(FUEL, Date.now()).map((f) => f.now);
+if (valid.length !== 6) throw new Error(`content/combustiveis.json: há ${valid.length} preços em vigor, deviam ser 6`);
+if (valid[0]!.validFrom !== valid[1]!.validFrom) throw new Error("content/combustiveis.json: a gasolina e o gasóleo são de meses diferentes");
+for (const f of valid) if (!fuelIsCurrent(f.validFrom, Date.now())) console.warn(`AVISO: ${f.product} tem o preço de ${f.validFrom}. Falta pôr o deste mês.`);
 
 export const PHONES = Object.fromEntries(ISLAND_IDS.map((id) => [id, Contact.array().parse(rawPhones[id])])) as Record<IslandId, Contact[]>;
 

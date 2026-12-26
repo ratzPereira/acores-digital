@@ -1,15 +1,21 @@
 ---
-import { euros, monthName } from "@acores/core/useful";
-import { FUEL, FUEL_FROM } from "../data/util";
-const main = FUEL.slice(0, 2), rest = FUEL.slice(2);
+import { fuelAt } from "@acores/core/useful";
+import { FUEL } from "../data/util";
+import { fuelText } from "../scripts/combustiveis";
+const now = Date.now(), text = fuelText(FUEL, now), products = fuelAt(FUEL, now).map((f) => f.now);
+const main = products.slice(0, 2), rest = products.slice(2);
 ---
-<h2 id="combustiveis">Combustíveis em {monthName(FUEL_FROM)}</h2>
-<p class="passou" id="passou" data-desde={FUEL_FROM} hidden>Estes preços são de {monthName(FUEL_FROM)}. Já houve mudança de mês e ainda não temos os novos.</p>
-<dl class="precos">{main.map((f) => <div><dt>{f.product}, por {f.unit}</dt><dd>{euros(f.priceEur)}</dd></div>)}</dl>
-<table class="outros"><tbody>{rest.map((f) => <tr><th scope="row">{f.product}</th><td>{euros(f.priceEur)} por {f.unit}</td></tr>)}</tbody></table>
-<p class="nota">São os preços máximos nas nove ilhas. Uma bomba pode vender mais barato. O Governo Regional muda-os no dia 1 de cada mês. <a href={FUEL[0]!.actUrl}>Ver no Jornal Oficial</a>.</p>
+<div id="combustiveis-caixa" data-precos={JSON.stringify(FUEL)}>
+<h2 id="combustiveis" data-t="titulo">{text.titulo}</h2>
+<p class="passou" id="passou" data-t="passou" hidden={!text.passou}>{text.passou}</p>
+<dl class="precos">{main.map((f) => <div><dt>{f.product}, por {f.unit}<small data-t={`muda:${f.product}`}>{text[`muda:${f.product}`]}</small></dt><dd data-t={f.product}>{text[f.product]}</dd></div>)}</dl>
+<table class="outros"><tbody>{rest.map((f) => <tr><th scope="row">{f.product}<small data-t={`muda:${f.product}`}>{text[`muda:${f.product}`]}</small></th><td><span data-t={f.product}>{text[f.product]}</span> por {f.unit}</td></tr>)}</tbody></table>
+<p class="nota">São os preços máximos nas nove ilhas. Uma bomba pode vender mais barato. O Governo Regional muda-os no dia 1 de cada mês. <a href={products[0]!.actUrl}>Ver no Jornal Oficial</a>.{products[0]!.via && <> Gasolina e gasóleo lidos em <a href={products[0]!.via}>combustivel.com.pt</a>.</>}</p>
+</div>
 <script>
-  import { fuelIsCurrent } from "@acores/core/useful";
-  const box = document.querySelector<HTMLElement>("#passou")!;
-  box.hidden = fuelIsCurrent(box.dataset.desde!, Date.now());
+  import { fuelText } from "../scripts/combustiveis";
+  // o mês pode ter mudado desde que o site foi construído
+  const box = document.querySelector<HTMLElement>("#combustiveis-caixa")!, text = fuelText(JSON.parse(box.dataset.precos!), Date.now());
+  for (const n of box.querySelectorAll<HTMLElement>("[data-t]")) n.textContent = text[n.dataset.t!] ?? "";
+  box.querySelector<HTMLElement>("#passou")!.hidden = !text.passou;
 </script>

@@ -46,5 +46,5 @@ O João aprovou o aspeto atual e quer, no fim, mais beleza e mais detalhe em tod
 
 ## Fontes novas, por aprovar (2026-12-26)
 
-- **Preços dos combustíveis automáticos.** O João aprovou a 2026-12-26, mas o Jornal Oficial respondeu 403 ao programa que ia fazer a recolha. Parámos. Só avança com autorização deles (pedido em `pedidos.md`). Até lá, os preços mudam-se à mão.
+- **Preços dos combustíveis automáticos.** O Jornal Oficial e o Fundo Regional recusam programas. O combustivel.com.pt tem a gasolina e o gasóleo e pede um contacto antes: a recolha está pronta e desligada (`pedidos.md`).
 - **Comunicados da Proteção Civil.** Aprovado e feito: sismos sentidos no painel da ilha e em `/sismos`. Os avisos do tempo que lá vêm são os do IPMA, que já temos.

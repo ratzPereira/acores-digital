@@ -1,0 +1,48 @@
+# Preços dos combustíveis. Lembra quando faltam os do mês seguinte e recebe-os num formulário (botão "Run workflow").
+name: Combustíveis
+on:
+  schedule: [{ cron: "23 9 29-31,1-5 * *" }]
+  workflow_dispatch:
+    inputs:
+      mes: { description: "Mês dos preços, por exemplo 01/2027", required: true }
+      ligacao: { description: "Ligação do despacho no Jornal Oficial", required: true }
+      gasolina: { description: "Gasolina 95, por litro (exemplo: 1,834)" }
+      gasoleo: { description: "Gasóleo, por litro" }
+      agricola: { description: "Gasóleo agrícola, por litro" }
+      pesca: { description: "Gasóleo da pesca, por litro" }
+      gas: { description: "Gás em garrafa, por quilo" }
+      gas_leve: { description: "Gás em garrafa leve, por quilo" }
+permissions: { contents: write, issues: write }
+concurrency: { group: combustiveis, cancel-in-progress: false }
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile --filter @acores/jobs...
+      - id: precos
+        run: node packages/jobs/src/combustiveis/run.ts
+        env:
+          MES: ${{ inputs.mes }}
+          LIGACAO: ${{ inputs.ligacao }}
+          GASOLINA: ${{ inputs.gasolina }}
+          GASOLEO: ${{ inputs.gasoleo }}
+          AGRICOLA: ${{ inputs.agricola }}
+          PESCA: ${{ inputs.pesca }}
+          GAS: ${{ inputs.gas }}
+          GAS_LEVE: ${{ inputs.gas_leve }}
+          COMBUSTIVEIS_AUTO: ${{ vars.COMBUSTIVEIS_AUTO }}
+          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - if: steps.precos.outputs.mudou == 'sim'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/combustiveis.json
+          git commit -m "chore: preços dos combustíveis"
+          git push

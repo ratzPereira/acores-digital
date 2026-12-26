@@ -157,3 +157,5 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 | "Notas à população" | ⚠️ Nos últimos 150 registos só há avisos do tempo e sismos. Outros tipos são ignorados até haver um exemplo real |
 | Nomes dos graus de Mercalli | ✅ [IPMA](https://www.ipma.pt/pt/enciclopedia/geofisica/escalas.macro/index.html) |
 | Pesquisa do Jornal Oficial (`/api/public/search/ato`) | ❌ 403 ao terceiro tipo de pedido, a 2026-12-26. Parámos, sem contornar. O robots.txt não proíbe |
+| Jornal Oficial e página de preços do Fundo Regional (`portal.azores.gov.pt/web/fracde`), segunda tentativa | ❌ Um pedido a cada, a 2026-12-26, a pedido do João. Os dois respondem com a verificação "Just a moment..." da Cloudflare, que é um CAPTCHA. Parámos |
+| [combustivel.com.pt, Açores](https://combustivel.com.pt/precos-combustiveis-acores/) | 🟡 O robots.txt permite e há versão em Markdown. Os valores de dezembro são iguais aos que lemos no Jornal Oficial. Só tem gasolina 95 e gasóleo. As [condições](https://combustivel.com.pt/desenvolvedores/) pedem um contacto antes de usar os dados num produto: recolha pronta, desligada até haver resposta |

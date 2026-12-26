@@ -1,0 +1,16 @@
+[
+  {
+    "product": "Gasolina 95",
+    "unit": "litro",
+    "priceEur": 1.834,
+    "validFrom": "2026-12-01",
+    "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf"
+  },
+  {
+    "product": "Gasóleo",
+    "unit": "litro",
+    "priceEur": 1.943,
+    "validFrom": "2026-12-01",
+    "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf"
+  }
+]

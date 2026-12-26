@@ -1,5 +1,6 @@
 @import "./sentidos.css";
-.app { --letra: "Schibsted Grotesk Variable", system-ui, sans-serif; --nautica: "Newsreader Variable", Georgia, serif;
+@font-face { font-family: "Nautica"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/nautica.woff2") format("woff2"); }
+.app { --letra: "Schibsted Grotesk Variable", system-ui, sans-serif; --nautica: "Nautica", Georgia, serif;
   --vento: #FFD36B; --trilho: #FFB547; --fundo: #0E4152; --raso: #17596A; --tinta: #0B2530;
   position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--fundo); color: var(--texto); font-family: var(--letra); transition: background-color 1.2s; }
 .app[data-luz="crepusculo"] { --fundo: #1C3145; --raso: #2A4258; }
@@ -31,12 +32,12 @@
 .ilha > a:first-child:focus-visible .nome { outline: 3px solid var(--texto); outline-offset: 4px; }
 .nome { position: absolute; z-index: 2; left: 50%; top: 100%; display: grid; justify-items: center; white-space: nowrap; line-height: 1.2;
   transform: translateX(-50%) scale(calc(1 / var(--z, 0.125))); transform-origin: 50% 0; transition: opacity 0.25s; text-shadow: 0 1px 2px #04151D, 0 0 7px #04151DD9, 0 0 16px #04151DB3; }
-.nome strong { font-size: clamp(0.8125rem, 1.25cqw, 1.1875rem); font-weight: 680; letter-spacing: -0.01em; }
+.nome strong { font-size: clamp(0.9375rem, 1.25cqw, 1.1875rem); font-weight: 680; letter-spacing: -0.01em; }
 .nome strong::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.4em; border-radius: 50%; background: var(--cor); box-shadow: 0 0 0 1px #F6F3EC88; }
-.agora { display: flex; align-items: center; gap: 0.3em; font-size: clamp(0.8125rem, 1.15cqw, 1.0625rem); }
+.agora { display: flex; align-items: center; gap: 0.3em; font-size: clamp(0.9375rem, 1.15cqw, 1.0625rem); }
 .agora svg { width: 1.05em; height: 1.05em; }
 .mar { position: absolute; left: var(--x); top: var(--y); }
-.mar b { display: block; transform: translate(-50%, -50%) scale(calc(1 / var(--z, 0.125))); white-space: nowrap; font: italic 400 clamp(0.8125rem, 1.35cqw, 1.25rem)/1 var(--nautica); letter-spacing: 0.06em; color: #DCE8EA; text-shadow: 0 0 8px #04151DB3; transition: opacity 0.25s; }
+.mar b { display: block; transform: translate(-50%, -50%) scale(calc(1 / var(--z, 0.125))); white-space: nowrap; font: italic 400 clamp(0.9375rem, 1.35cqw, 1.25rem)/1 var(--nautica); letter-spacing: 0.06em; color: #DCE8EA; text-shadow: 0 0 8px #04151DB3; transition: opacity 0.25s; }
 .app.perto .mar b, .app.perto .ilha:not(.aberta) .nome { opacity: 0; pointer-events: none; }
 .app.perto .aberta .nome { opacity: 0; }
 /* As vizinhas saem de trás do texto */
@@ -53,7 +54,7 @@
 
 /* Medições no sítio onde são feitas */
 .ponto { position: absolute; z-index: 3; }
-.ponto b { position: absolute; display: grid; transform: translate(-50%, -50%) scale(calc(1 / var(--z, 0.125))); white-space: nowrap; text-align: center; font-size: 0.875rem; font-weight: 500; line-height: 1.25; text-shadow: 0 1px 2px #04151D, 0 0 7px #04151DD9, 0 0 16px #04151DB3; opacity: 0; transition: opacity 0.3s 0.25s; }
+.ponto b { position: absolute; display: grid; transform: translate(-50%, -50%) scale(calc(1 / var(--z, 0.125))); white-space: nowrap; text-align: center; font-size: 0.9375rem; font-weight: 500; line-height: 1.25; text-shadow: 0 1px 2px #04151D, 0 0 7px #04151DD9, 0 0 16px #04151DB3; opacity: 0; transition: opacity 0.3s 0.25s; }
 .ponto b em { font: italic 400 0.9375rem/1.2 var(--nautica); color: #D5DEE0; }
 /* a etiqueta fica do lado do mar, nunca por cima da ilha */
 .ponto[data-costa="norte"] b { transform: translate(-50%, 0) scale(calc(1 / var(--z, 0.125))) translateY(-100%); transform-origin: 50% 0; }
@@ -70,7 +71,7 @@
 .praia-ponto.aqui::before { inset: -0.6rem; border-width: 4px; }
 .praia-ponto::after { content: ""; position: absolute; inset: -0.9rem; }
 [data-nivel="1"] { --cheio: 30%; } [data-nivel="2"] { --cheio: 48%; } [data-nivel="3"] { --cheio: 100%; }
-.praia-ponto span { position: absolute; z-index: 1; left: 0.9rem; top: -0.8rem; padding: 0.15rem 0.55rem; border-radius: 1rem; background: #0B2530E6; font-size: 0.875rem; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.praia-ponto span { position: absolute; z-index: 1; left: 0.9rem; top: -0.8rem; padding: 0.15rem 0.55rem; border-radius: 1rem; background: #0B2530E6; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
 .praia-ponto:is(:hover, :focus-visible) { z-index: 5; outline: 0; }
 .praia-ponto:is(:hover, :focus-visible)::before { transform: scale(1.35); }
 .praia-ponto:is(:hover, :focus-visible) span, .app.de-perto:not(.na-praia) .praia-ponto span { opacity: 1; }
@@ -106,13 +107,13 @@
 .barco .esteira { fill: #fff; fill-opacity: 0.4; stroke: none; }
 .porto { position: absolute; z-index: 4; opacity: 0; transition: opacity 0.3s; }
 .app.na-praia .porto { opacity: 1; }
-.porto b { position: absolute; transform: scale(calc(1 / var(--z, 0.125))) translate(-50%, 0.7rem); transform-origin: 0 0; padding: 0.15rem 0.6rem; border-radius: 1rem; background: #0B2530E6; font-size: 0.9375rem; font-weight: 650; white-space: nowrap; }
+.porto b { position: absolute; transform: scale(calc(1 / var(--z, 0.125))) translate(-50%, 0.7rem); transform-origin: 0 0; padding: 0.15rem 0.6rem; border-radius: 1rem; background: #0B2530E6; font-size: 1rem; font-weight: 650; white-space: nowrap; }
 .porto::before { content: ""; position: absolute; inset: -0.4rem; border-radius: 50%; border: 3px solid #fff; background: var(--tinta); transform: scale(calc(1 / var(--z, 0.125))); }
 .paragens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: #BFF0FF; stroke-linecap: round; stroke-width: calc(var(--ponto, 2px) * var(--u) / var(--z, 0.125)); }
 .app.de-perto .paragens { --ponto: 5px; }
 .aeroporto { position: absolute; z-index: 3; width: 1.75rem; height: 1.75rem; margin: -0.875rem; border-radius: 50%; background: var(--texto); transform: scale(calc(1 / var(--z, 0.125))); box-shadow: 0 1px 5px #04151dcc; }
 .aeroporto svg { width: 100%; height: 100%; padding: 0.25rem; box-sizing: border-box; fill: var(--tinta); }
-.app h4 { margin: 1rem 0 0; font-size: 0.9375rem; font-weight: 500; color: #D5DEE0; }
+.app h4 { margin: 1rem 0 0; font-size: 1rem; font-weight: 500; color: #D5DEE0; }
 .factos.dois { grid-template-columns: repeat(2, 1fr); }
 .paragem { padding-top: 0.6rem !important; }
 
@@ -123,13 +124,13 @@
 @keyframes pisca { 50% { stroke-opacity: 0.45; } }
 .vila { position: absolute; z-index: calc(9 - var(--fila, 0)); }
 .vila::before { content: ""; position: absolute; inset: -0.3rem; border-radius: 50%; background: #FFD36B; border: 2px solid var(--tinta); transform: scale(calc(1 / var(--z, 0.125))); }
-.vila b { position: absolute; transform: none; transform-origin: 0 0; padding: 0.15rem 0.6rem; border-radius: 0.6rem; background: #0B2530E6; font-size: 0.875rem; font-weight: 650; line-height: 1.2; white-space: nowrap; text-align: center; }
+.vila b { position: absolute; transform: none; transform-origin: 0 0; padding: 0.15rem 0.6rem; border-radius: 0.6rem; background: #0B2530E6; font-size: 0.9375rem; font-weight: 650; line-height: 1.2; white-space: nowrap; text-align: center; }
 .vila b { --longe: calc(0.55rem + var(--fila, 0) * 2.75rem); }
 .vila b { transform: scale(calc(1 / var(--z, 0.125))) translate(-50%, var(--longe)); }
 .vila.norte b { transform: scale(calc(1 / var(--z, 0.125))) translate(-50%, calc(-100% - var(--longe))); }
 .vila::after { content: ""; position: absolute; z-index: -1; width: 2px; margin-left: -1px; height: calc(0.55rem + var(--fila, 0) * 2.75rem); background: var(--tinta); transform: scale(calc(1 / var(--z, 0.125))); transform-origin: 50% 0; }
 .vila.norte::after { transform: scale(calc(1 / var(--z, 0.125))) translateY(-100%); }
-.vila small { display: block; font-size: 0.8125rem; font-weight: 500; color: #FFE2A0; }
+.vila small { display: block; font-size: 0.9375rem; font-weight: 500; color: #FFE2A0; }
 .hoje { margin-top: 0.75rem !important; font-weight: 640; color: #FFE2A0; }
 .proxima { margin-top: 1rem; }
 .proxima .conta { font-size: 2.5rem; font-weight: 340; line-height: 1.1; letter-spacing: -0.03em; }
@@ -138,15 +139,15 @@
 .festas { list-style: none; margin: 0; padding: 0; }
 .festas li { display: grid; grid-template-columns: 4.25rem 1fr; gap: 1rem; align-items: start; padding: 0.75rem 0; border-top: 1px solid #F6F3EC24; }
 .festas li:first-child { border-top: 0; }
-.festas .data { display: grid; justify-items: center; padding: 0.35rem 0.2rem; border-radius: 0.5rem; background: #04151D80; font-size: 0.8125rem; line-height: 1.2; text-align: center; }
+.festas .data { display: grid; justify-items: center; padding: 0.35rem 0.2rem; border-radius: 0.5rem; background: #04151D80; font-size: 0.9375rem; line-height: 1.2; text-align: center; }
 .festas .feriado .data { background: var(--texto); color: var(--tinta); }
 .festas .data b { font-size: 1.5rem; font-weight: 600; line-height: 1.1; }
-.festas .data small { font-size: 0.8125rem; }
+.festas .data small { font-size: 0.9375rem; }
 .festas .data.vaga { border: 1px dashed #F6F3EC80; background: none; padding: 0.5rem 0.2rem; }
 .festas div { display: grid; gap: 0.1rem; }
 .festas div strong { font-weight: 640; line-height: 1.3; }
-.festas div span { font-size: 0.9375rem; color: #D5DEE0; }
-.festas div small { font-size: 0.9375rem; line-height: 1.4; color: #D5DEE0; }
+.festas div span { font-size: 1rem; color: #D5DEE0; }
+.festas div small { font-size: 1rem; line-height: 1.4; color: #D5DEE0; }
 
 /* Na praia aberta: ondas e vento no sítio, com o nome escrito */
 .sinais { position: absolute; pointer-events: none; animation: surge 0.6s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
@@ -158,8 +159,8 @@
 @keyframes chega { from { transform: translateY(var(--longe)); opacity: 0; } 35%, 65% { opacity: 0.9; } to { transform: translateY(calc(var(--longe) * 0.14)); opacity: 0; } }
 @keyframes surge { from { opacity: 0; } }
 .sinal-nome { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem 0.4rem 0.45rem; border-radius: 2rem; background: var(--texto); color: var(--tinta); white-space: nowrap; box-shadow: 0 3px 12px #04151D99; }
-.sinal-nome b { display: grid; font-size: 0.9375rem; font-weight: 680; line-height: 1.15; }
-.sinal-nome small { font-size: 0.875rem; font-weight: 500; }
+.sinal-nome b { display: grid; font-size: 1rem; font-weight: 680; line-height: 1.15; }
+.sinal-nome small { font-size: 0.9375rem; font-weight: 500; }
 .sinal-nome svg { width: 2rem; height: 2rem; border-radius: 50%; background: #17677F; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .sinal-nome.vento svg { background: var(--vento); stroke: var(--tinta); }
 .sinal-nome:not(:has(svg)) { padding-left: 0.9rem; }
@@ -172,27 +173,27 @@
 .topo { position: absolute; z-index: 5; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1.25rem; padding: clamp(0.9rem, 2vw, 1.6rem) clamp(1rem, 2.6vw, 2.25rem); pointer-events: none; }
 .topo > * { pointer-events: auto; margin: 0; }
 .marca { font-size: clamp(1.375rem, 2.4vw, 2rem); font-weight: 760; letter-spacing: -0.04em; text-decoration: none; }
-#resumo { font-size: 0.9375rem; color: #D5DEE0; }
+#resumo { font-size: 1rem; color: #D5DEE0; }
 .app.perto #resumo { display: none; }
-#util { margin-left: auto; font-size: 0.9375rem; }
-#minha { font-size: 0.9375rem; }
+#util { margin-left: auto; font-size: 1rem; }
+#minha { font-size: 1rem; }
 .app.perto #util { display: none; }
 .app.perto #minha { margin-left: auto; }
 .util { display: grid; margin-top: 2.25rem; }
 .util a { display: grid; gap: 0.1rem; padding: 0.8rem 0; border-top: 1px solid #FFFFFF2B; text-decoration: none; }
 .util strong { font-size: 1.0625rem; text-decoration: underline; text-underline-offset: 0.2em; }
 .controlos { position: absolute; z-index: 5; right: clamp(1rem, 2.6vw, 2.25rem); top: clamp(3.6rem, 6vw, 5rem); display: flex; gap: 0.4rem; }
-.app button { font: 600 0.9375rem/1 var(--letra); min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid #F6F3EC55; border-radius: 2rem; background: var(--tinta); color: var(--texto); cursor: pointer; }
+.app button { font: 600 1rem/1 var(--letra); min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid #F6F3EC55; border-radius: 2rem; background: var(--tinta); color: var(--texto); cursor: pointer; }
 .app button:hover { background: var(--texto); color: var(--tinta); }
 #todas { display: none; }
 .app.perto #todas { display: block; }
-.app > footer { position: absolute; z-index: 4; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 1.25rem; padding: 0.4rem clamp(1rem, 2.6vw, 2.25rem) 0.6rem; font-size: 0.8125rem; color: #D5DEE0; pointer-events: none; }
+.app > footer { position: absolute; z-index: 4; inset: auto 0 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 1.25rem; padding: 0.4rem clamp(1rem, 2.6vw, 2.25rem) 0.6rem; font-size: 0.9375rem; color: #D5DEE0; pointer-events: none; }
 .app > footer > * { pointer-events: auto; }
 .app.perto > footer > :not(a, details) { display: none; }
 .app.perto > footer { left: auto; border-radius: 1rem 0 0; background: #0B2530D9; }
 .escala { margin-right: auto; }
 .app.perto .escala { visibility: hidden; }
-.app > footer a, summary { display: inline-block; padding: 0.35rem 0; }
+.app > footer a, .app summary { display: inline-flex; align-items: center; min-height: 2.75rem; }
 summary { cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
 details p { position: absolute; right: clamp(1rem, 2.6vw, 2.25rem); bottom: 2.6rem; width: min(34rem, 100vw - 2rem); margin: 0; padding: 1rem 1.15rem; background: var(--tinta); border-radius: 0.6rem; line-height: 1.5; }
 details p a { display: inline; padding: 0; }
@@ -200,7 +201,7 @@ details p a { display: inline; padding: 0; }
 /* A hora manda no mapa todo */
 .tempo { position: absolute; z-index: 5; left: 50%; bottom: 2.6rem; width: min(30rem, 40vw); transform: translateX(-50%); display: grid; gap: 0.1rem; justify-items: center; }
 .tempo[hidden], .app.perto .tempo { display: none; }
-.tempo label { font-size: 0.9375rem; color: #D5DEE0; }
+.tempo label { font-size: 1rem; color: #D5DEE0; }
 .tempo strong { color: var(--texto); font-weight: 680; }
 .tempo input { width: 100%; height: 2.75rem; margin: 0; background: none; appearance: none; cursor: ew-resize; }
 .tempo input::-webkit-slider-runnable-track { height: 0.625rem; border-radius: 1rem; background: var(--dia); box-shadow: 0 0 0 1px #F6F3EC40; }
@@ -224,8 +225,8 @@ details p a { display: inline; padding: 0; }
 .painel h2 { font-size: clamp(2.5rem, 4.6vw, 4.5rem); font-weight: 740; line-height: 1; letter-spacing: -0.04em; margin: 0 0 0 -0.04em; white-space: nowrap; }
 .temp { font-size: clamp(2.5rem, 4.6vw, 4.5rem); font-weight: 340; line-height: 1; letter-spacing: -0.04em; }
 .frase { font-size: 1.1875rem; line-height: 1.35; padding-top: 0.5rem !important; text-wrap: balance; }
-.calmo { padding-top: 0.35rem !important; color: #D5DEE0; font-size: 0.9375rem; }
-.aviso { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.9rem !important; padding: 0.7rem 0.95rem !important; border-radius: 0.75rem; font-size: 0.9375rem; line-height: 1.35; background: var(--nivel); color: #0B2530; }
+.calmo { padding-top: 0.35rem !important; color: #D5DEE0; font-size: 1rem; }
+.aviso { display: flex; gap: 0.75rem; align-items: center; margin-top: 0.9rem !important; padding: 0.7rem 0.95rem !important; border-radius: 0.75rem; font-size: 1rem; line-height: 1.35; background: var(--nivel); color: #0B2530; }
 .aviso[data-nivel="yellow"] { --nivel: #F7D038; }
 .aviso[data-nivel="orange"] { --nivel: #FF9A3C; }
 .aviso[data-nivel="red"] { --nivel: #FF6B5E; }
@@ -241,13 +242,13 @@ details p a { display: inline; padding: 0; }
 .lado { position: relative; display: grid; line-height: 1.2; }
 .lado.vento { text-align: center; }
 .lado.sul { text-align: right; }
-.lado span, .lado small { font-size: 0.875rem; color: #D5DEE0; }
+.lado span, .lado small { font-size: 0.9375rem; color: #D5DEE0; }
 .lado strong { font-size: 1.625rem; font-weight: 660; letter-spacing: -0.02em; }
 .painel h3 { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
-.nota { font-size: 0.8125rem; line-height: 1.45; color: #C3D0D4; padding-top: 0.6rem !important; }
+.nota { font-size: 0.9375rem; line-height: 1.45; color: #C3D0D4; padding-top: 0.6rem !important; }
 
 .modos { display: flex; gap: 0.25rem; margin-top: 1rem; padding: 0.25rem; border-radius: 2rem; background: #04151D80; }
-.app .modos button { flex: 1 1 auto; padding: 0 0.5rem; border: 0; background: none; min-height: 2.5rem; }
+.app .modos button { flex: 1 1 auto; padding: 0 0.5rem; border: 0; background: none; min-height: 2.875rem; }
 .app .modos button[aria-pressed="true"] { background: var(--texto); color: var(--tinta); }
 .grupos h3 { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem; }
 .sinal { flex: none; width: 1rem; height: 1rem; box-sizing: border-box; }
@@ -256,8 +257,8 @@ details p a { display: inline; padding: 0; }
 .praias li:first-child a { border-top: 0; }
 .praias a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
 .praias strong { font-weight: 640; line-height: 1.25; }
-.praias a > span { font-size: 0.875rem; color: #D5DEE0; text-align: right; }
-.caminho a { display: inline-block; padding: 0.3rem 0; }
+.praias a > span { font-size: 0.9375rem; color: #D5DEE0; text-align: right; }
+.caminho a, .acoes a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .painel h2.praia { font-size: clamp(2.25rem, 3.7vw, 3.5rem); white-space: normal; text-wrap: balance; }
 .tipo { color: #D5DEE0; padding-top: 0.5rem !important; }
 .postal { margin: 1.1rem 0 0 calc(var(--borda) * -1); }
@@ -265,9 +266,9 @@ details p a { display: inline; padding: 0; }
 .veredito { font-size: clamp(1.5rem, 2.1vw, 1.9rem); font-weight: 640; line-height: 1.2; letter-spacing: -0.02em; padding-top: 1.1rem !important; text-wrap: balance; }
 .porque { font-size: 1.0625rem; padding-top: 0.5rem !important; }
 .factos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0 0; }
-.factos dt { font-size: 0.875rem; color: #D5DEE0; }
+.factos dt { font-size: 0.9375rem; color: #D5DEE0; }
 .factos dd { margin: 0; font-size: 2rem; font-weight: 340; line-height: 1.1; letter-spacing: -0.03em; }
-.factos small { display: block; font-size: 0.875rem; font-weight: 400; letter-spacing: 0; line-height: 1.3; color: #D5DEE0; }
+.factos small { display: block; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; line-height: 1.3; color: #D5DEE0; }
 .bloco h3 + p { padding-top: 0.4rem; }
 
 /* A ficha do trilho */
@@ -280,11 +281,11 @@ details p a { display: inline; padding: 0; }
 .praias a:hover .mini .monte { fill-opacity: 0.45; }
 @keyframes cresce { from { transform: scaleY(0); } }
 .praias a:has(.tipo-praia) { row-gap: 0; padding-block: 0.4rem; }
-.tipo-praia { grid-column: 1; font-size: 0.875rem; color: #D5DEE0; }
+.tipo-praia { grid-column: 1; font-size: 0.9375rem; color: #D5DEE0; }
 .praias .tipo-praia + span { grid-column: 2; grid-row: 1 / span 2; }
 .agitado { flex: 1; min-width: 0; height: 1.5rem; }
 .agitado path { fill: none; stroke: #9BDCF5; stroke-width: 2; stroke-linecap: round; opacity: 0.75; }
-.praias small.dito { font-size: 0.9375rem; color: #D5DEE0; }
+.praias small.dito { font-size: 1rem; color: #D5DEE0; }
 .perfil { position: relative; height: 8.5rem; margin-top: 0.5rem; --h: 0%; }
 .perfil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .perfil .monte { fill: #6E9A62; fill-opacity: 0.55; }
@@ -296,14 +297,14 @@ details p a { display: inline; padding: 0; }
 .leitura { padding-top: 0.6rem !important; font-size: 1.0625rem; }
 .bloco .veredito { padding-top: 0.5rem !important; font-size: 1.375rem; }
 .ligacoes { display: grid; justify-items: start; padding-top: 0.75rem !important; }
-.ligacoes a { padding: 0.5rem 0; }
+.ligacoes a { padding: 0.65rem 0; }
 
 /* O que diz quem está na praia */
 [data-valor="verde"] { --bandeira: #4FB477; } [data-valor="amarela"] { --bandeira: #F7D038; } [data-valor="vermelha"] { --bandeira: #FF6B5E; }
 .relatos { padding-top: 0.6rem !important; }
 .relatos li { display: flex; gap: 0.75rem; align-items: center; padding: 0.4rem 0; }
 .relatos strong { display: block; font-size: 1.1875rem; font-weight: 660; line-height: 1.25; }
-.relatos small { font-size: 0.9375rem; color: #D5DEE0; }
+.relatos small { font-size: 1rem; color: #D5DEE0; }
 .relatos .icone { flex: none; }
 .app .dizer { min-height: 3.25rem; margin-top: 0.75rem; padding: 0 1.4rem; font-size: 1.0625rem; background: var(--texto); color: var(--tinta); }
 .app .dizer:hover { background: #fff; }
@@ -315,19 +316,19 @@ details p a { display: inline; padding: 0; }
 .perguntas .icone { width: 1.5rem; height: 1.5rem; }
 /* à vista, seja qual for a pergunta em que se tocou */
 .resposta:not(:empty) { position: sticky; bottom: 0.5rem; margin-top: 0.75rem !important; padding: 0.75rem 1rem !important; border-radius: 0.75rem; background: var(--tinta); }
-.praias .dito { grid-column: 1 / -1; display: grid; gap: 0.15rem; padding-bottom: 0.4rem; font-size: 0.9375rem; }
+.praias .dito { grid-column: 1 / -1; display: grid; gap: 0.15rem; padding-bottom: 0.4rem; font-size: 1rem; }
 .dito span { display: flex; align-items: center; gap: 0.4rem; }
 .dito .icone { flex: none; width: 1.25rem; height: 1.25rem; }
 
 /* Régua das horas */
-.dica { font-size: 0.9375rem; color: #D5DEE0; }
+.dica { font-size: 1rem; color: #D5DEE0; }
 .horas, .bloco:not(:empty) { margin-top: 2.25rem; }
 .cabeca { display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
-.app .voltar { min-height: 2.25rem; font-size: 0.875rem; }
+.app .voltar { min-height: 2.75rem; font-size: 0.9375rem; }
 .grafico { position: relative; margin: 0.35rem 1rem 0; padding-bottom: 1.6rem; --h: 0%; }
 .grafico::before { content: ""; position: absolute; inset: 0 0 1.6rem; background: var(--sol-e-noite); border-radius: 0.5rem; }
 .faixa { position: relative; padding: 0.35rem 0 0; }
-.faixa p { font-size: 0.8125rem; line-height: 1.3; color: #D5DEE0; padding-left: 0.5rem !important; }
+.faixa p { font-size: 0.875rem; line-height: 1.3; color: #D5DEE0; padding-left: 0.5rem !important; }
 .faixa b { font-weight: 660; color: var(--texto); }
 .linha { position: relative; height: 3.5rem; }
 .curva { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -337,14 +338,14 @@ details p a { display: inline; padding: 0; }
 .barras { position: relative; height: 2.25rem; }
 .barras i { position: absolute; bottom: 0; width: min(2.8%, 0.75rem); transform: translateX(-50%); border-radius: 4px 4px 0 0; background: var(--agua); }
 .ventos { position: relative; height: 2.6rem; }
-.ventos span { position: absolute; top: 0.2rem; display: grid; justify-items: center; transform: translateX(-50%); font-size: 0.8125rem; line-height: 1.3; }
+.ventos span { position: absolute; top: 0.2rem; display: grid; justify-items: center; transform: translateX(-50%); font-size: 0.875rem; line-height: 1.3; }
 .seta { width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--texto); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.marcas span { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 0.8125rem; color: #D5DEE0; }
+.marcas span { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 0.875rem; color: #D5DEE0; }
 .cursor { position: absolute; z-index: 1; left: var(--h); inset-block: 0 5.6rem; width: 2px; margin-left: -1px; background: var(--texto); border-radius: 2px; }
 .grafico input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .grafico input::-webkit-slider-thumb { width: 2px; height: 10rem; }
 .grafico:has(input:focus-visible) { outline: 3px solid var(--texto); outline-offset: 0.8rem; border-radius: 0.1rem; }
-.tabela { padding-top: 0.5rem; font-size: 0.875rem; }
+.tabela { padding-top: 0.5rem; font-size: 0.9375rem; }
 .painel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .painel th, .painel td { padding: 0.35rem 0.5rem 0.35rem 0; border-top: 1px solid #F6F3EC2E; text-align: left; font-weight: 400; }
 .painel thead th { border: 0; font-weight: 640; }
@@ -354,8 +355,8 @@ details p a { display: inline; padding: 0; }
 .dias li { display: grid; grid-template-columns: 4.9rem 2.25rem minmax(0, 1fr) 10.5rem; gap: 0 0.7rem; align-items: center; padding: 0.55rem 0; }
 .dias li + li { border-top: 1px solid #F6F3EC24; }
 .dias strong { font-weight: 660; }
-.ceu { font-size: 0.9375rem; line-height: 1.25; }
-.ceu small, .sismos small { display: block; font-size: 0.8125rem; color: #C3D0D4; }
+.ceu { font-size: 1rem; line-height: 1.25; }
+.ceu small, .sismos small { display: block; font-size: 0.9375rem; color: #C3D0D4; }
 .amplitude { display: grid; grid-template-columns: 2rem 1fr 2rem; gap: 0.4rem; align-items: center; font-variant-numeric: tabular-nums; }
 .amplitude :last-child { text-align: right; }
 .amplitude i { position: relative; height: 0.4rem; border-radius: 1rem; background: #F6F3EC24; }
@@ -382,12 +383,12 @@ details p a { display: inline; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .travessia .barquinho { animation: none; } .destino img { transition: none; } }
 
 @media (max-aspect-ratio: 1/1) {
-  .mundo { top: 46.5%; width: calc(8 * min(100cqw, 78cqh * 390 / 740)); aspect-ratio: 390 / 740; margin-left: calc(min(100cqw, 78cqh * 390 / 740) / -2); margin-top: calc(min(100cqw * 740 / 390, 78cqh) / -2); }
-  .tempo { width: calc(100vw - 2rem); bottom: 2.7rem; gap: 0; }
+  .mundo { top: 48.5%; width: calc(8 * min(100cqw, 78cqh * 390 / 740)); aspect-ratio: 390 / 740; margin-left: calc(min(100cqw, 78cqh * 390 / 740) / -2); margin-top: calc(min(100cqw * 740 / 390, 78cqh) / -2); }
+  .tempo { width: calc(100vw - 2rem); bottom: 3.2rem; gap: 0; }
   .mundo::before { background: radial-gradient(24% 14% at 34% 36%, var(--raso), transparent), radial-gradient(34% 18% at 50% 47%, var(--raso), transparent), radial-gradient(30% 14% at 60% 65%, var(--raso), transparent); }
   .ilha { left: var(--tx); top: var(--ty); width: var(--tl); }
   .mar { left: var(--tx); top: var(--ty); }
-  .nome strong, .agora { font-size: 0.8125rem; }
+  .nome strong, .agora { font-size: 0.9375rem; }
   .conteudo { -webkit-mask-image: none; mask-image: none; }
   .painel { inset: 46% 0 0; width: auto; padding: 0; background: linear-gradient(transparent, var(--fundo) 1.5rem); }
   .conteudo { padding: 1.5rem 1rem 3rem; }
@@ -397,7 +398,7 @@ details p a { display: inline; padding: 0; }
   .postal { margin-right: -1rem; }
   .postal canvas { border-radius: 0; height: 12.5rem; }
   .sinal-nome { padding: 0.25rem 0.75rem 0.25rem 0.3rem; gap: 0.35rem; }
-  .sinal-nome b, .sinal-nome small { font-size: 0.8125rem; }
+  .sinal-nome b, .sinal-nome small { font-size: 0.9375rem; }
   .sinal-nome svg { width: 1.75rem; height: 1.75rem; }
   .dias li { grid-template-columns: 4.6rem 2.25rem minmax(0, 1fr); row-gap: 0.35rem; }
   .amplitude { grid-column: 3; }
@@ -407,14 +408,17 @@ details p a { display: inline; padding: 0; }
   .escala { display: none; }
 }
 @media (max-aspect-ratio: 1/1) {
-  /* a segunda linha do topo é das ligações; os botões do mapa descem */
-  #util { flex-basis: auto; margin-left: 0; padding: 0.4rem 0; }
-  #minha { padding: 0.4rem 0; }
-  .topo:has(#minha:not([hidden])) #util span, .so-largo { display: none !important; }
-  .app:not(.perto) .topo::after { content: ""; flex-basis: 100%; order: 1; }
-  .app:not(.perto) #util, .app:not(.perto) #minha { order: 2; }
-  .app:not(.perto) #minha { margin-left: auto; }
+  /* primeira linha: o nome e os telefones; por baixo, os avisos; a minha ilha encosta à direita, longe do Corvo */
+  .topo { gap: 0 1rem; padding-top: 0.5rem; }
+  .marca, #util, #minha { display: inline-block; line-height: 2.75rem; }
+  #minha[hidden], .so-largo { display: none !important; }
+  .app:not(.perto) #resumo { order: 1; flex-basis: 100%; }
+  .app:not(.perto) #minha { order: 2; margin-left: auto; line-height: 2.25rem; }
   .app:not(.perto) .controlos { top: 8.75rem; }
+  /* com uma ilha aberta, o botão sobe para a linha do nome e deixa o mapa livre */
+  .app.perto .controlos { top: 0.5rem; }
+  .app.perto #minha { display: none; }
+  .tempo { justify-items: start; }
   .app > footer { padding-block: 0.1rem 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { .app *, .app { transition: none !important; animation: none !important; } }

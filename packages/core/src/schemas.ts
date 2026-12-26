@@ -69,7 +69,9 @@ export const NewsItem = z.strictObject({
 });
 
 export const FuelPrice = z.strictObject({
-  product: text, unit: z.enum(["litro", "quilo"]), priceEur: z.number().positive(), validFrom: z.iso.date(), actUrl: httpsUrl,
+  product: text, unit: z.enum(["litro", "quilo"]), priceEur: z.number().positive(), validFrom: z.iso.date().regex(/-01$/), actUrl: httpsUrl,
+  /** Onde foi lido, quando não foi diretamente no Jornal Oficial. */
+  via: httpsUrl.optional(),
 });
 
 /** Um número fixo dos Açores, já confirmado em duas fontes ou numa oficial. */
