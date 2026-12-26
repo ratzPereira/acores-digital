@@ -22,7 +22,15 @@ const FRAME_MS = 1000 / 30;
 const SCALES = [1.25, 0.75, 0.4];
 /** Sem placa gráfica, cada imagem é feita pelo processador: fica um desenho parado e mais leve. */
 const STILL_SCALE = 0.3;
-const weak = () => !document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
+const weak = () => {
+  const gl = document.createElement("canvas").getContext("webgl", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return true;
+  // No Linux o Chrome desenha por software sem o assinalar: só o nome o denuncia.
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+};
 const SLOW_MS = 55;
 
 const VERTEX = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
@@ -376,6 +384,14 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
   new ResizeObserver(refresh).observe(sky);
   document.addEventListener("visibilitychange", schedule);
   still.addEventListener("change", refresh);
-  /** Durante o movimento da câmara desenha-se logo, para as camadas não andarem atrás do mapa. */
-  return { refresh, moved: () => { if (!first) draw(); else refresh(); } };
+  let rest = 0;
+  /** Durante o movimento da câmara desenha-se logo, para as camadas não andarem atrás do mapa. No modo parado, o céu esconde-se e volta no fim. */
+  const moved = () => {
+    if (first) return refresh();
+    if (level < SCALES.length) return draw();
+    sky.style.visibility = "hidden";
+    clearTimeout(rest);
+    rest = window.setTimeout(() => { sky.style.visibility = ""; refresh(); }, 140);
+  };
+  return { refresh, moved };
 }
