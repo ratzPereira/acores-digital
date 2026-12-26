@@ -4,6 +4,7 @@ import { azoresTime } from "@acores/core/time";
 import { EFFORT, RISK, daylightFor, lasts, trailState, walkWeather, type TrailState } from "@acores/core/trails";
 import { decimal, el } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
+import { nearStop } from "./viagem.ts";
 import { capital, collected, warningBlocks, weatherAt, type Data } from "./painel.ts";
 
 export type Trail = { id: string; codigo: string; nome: string; km: number; minutos?: number; forma: string; grau?: "fácil" | "moderado" | "difícil"; esforco?: 1 | 2 | 3; risco?: 1 | 2 | 3; etapas?: number;
@@ -113,7 +114,7 @@ export function createTrail(data: Data, id: IslandId, t: Trail, profile: number[
     el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, "Não conseguimos ler a previsão das próximas horas.")])),
     el("div", { class: "bloco" }, el("h3", {}, "Antes de ires"),
       el("p", {}, "Diz a alguém para onde vais e a que horas contas voltar. Há marcas numeradas de 500 em 500 metros: se precisares de ajuda, liga 112 e diz o número da última."),
-      el("p", { class: "ligacoes" }, page("Mapa, folheto e GPS na página oficial"), el("a", { href: `https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}` }, "Como chegar, no Google Maps"))),
+      el("p", { class: "ligacoes" }, page("Mapa, folheto e GPS na página oficial"), el("a", { href: `https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}` }, "Como chegar, no Google Maps")), nearStop(id, t.lat, t.lon)),
     source,
   ].filter((n): n is HTMLElement => !!n);
 

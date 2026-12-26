@@ -59,3 +59,11 @@
 - **"Dá tempo?"** Junta a hora de saída, o tempo médio oficial e o pôr do sol, e diz que tempo se apanha pelo caminho. Um trilho fechado não mostra isto.
 - **Perfil** calculado com o relevo Copernicus, com 30 m por ponto. Altitudes arredondadas a 10 m.
 - **Página de privacidade** feita. A parte da participação só aparece quando ela estiver ligada.
+
+## Viajar (2026-12-26)
+
+- **Voos, barcos e autocarros sem horários**, por falta de autorização. O site mostra o que é livre (linhas, duração, época, aeroportos, paragens) e liga à página certa de cada empresa.
+- **"O barco sai?" "Não sabemos."** A ficha mostra ondas e vento, nunca adivinha cancelamentos.
+- **Ondas da travessia:** o mar aberto das duas ilhas, porque a grelha de 8 km não descreve os canais. A ficha di-lo.
+- **Traçado das linhas:** parte do real e é esticado para caber no mapa composto, que não está à escala. Quem mudar `mapa.ts` tem de correr `viagens.py`; um teste avisa.
+- **Paragens:** "o mapa mostra N", nunca "há N". Nas praias e nos trilhos aparece a que estiver a menos de 1,5 km.

@@ -39,3 +39,7 @@ Quem está na praia diz o que vê: caravelas, bandeira, mar, lotação. É a pri
 - **Validade curta:** um registo sai do ecrã ao fim de poucas horas e mostra sempre a hora e quantas pessoas o confirmaram.
 - **Nunca parece oficial:** "Bandeira vermelha, segundo 3 pessoas, às 14:20". A bandeira é do nadador-salvador; na dúvida vale a que está na praia.
 - **Sem registos é "ninguém disse nada hoje"**, nunca "sem caravelas".
+
+## Ronda gráfica final (pedida pelo João a 2026-12-26)
+
+O João aprovou o aspeto atual e quer, no fim, mais beleza e mais detalhe em todo o site. Fazer depois de todas as secções existirem.

@@ -106,3 +106,15 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 | [Grandes Rotas](https://trails.visitazores.com/pt-pt/grand-routes) | ✅ O fecho vem escrito no nome ("Etapa 2 Encerrada") e não aparece nos alertas |
 | Fichas de cada trilho | ✅ Nome, distância, tempo e grau. Têm GPX, mas sem licença: ligamos à página, não copiamos |
 | [Significado dos graus](https://trails.visitazores.com/pt-pt/sinais-e-codigos) | ✅ Esforço, perigosidade e avaliação global, e as marcas de 500 em 500 m |
+
+### Viajar (2026-12-26)
+
+| Fonte | Resultado |
+| --- | --- |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) | ✅ Linhas de barco com traçado, duração e época, os nove aeroportos e 1113 paragens. A rede anual (Azul, Verde e Rosa) coincide com o que a Atlânticoline publicou no [LinkedIn](https://pt.linkedin.com/company/atlanticoline) |
+| [Atlânticoline](https://www.atlanticoline.pt/) | ⛔ O robots.txt proíbe os programas da Anthropic (`ClaudeBot`, `anthropic-ai`): só se leu o robots.txt. Permite outros, mas a secção 8 da spec exige autorização. Só ligação |
+| [Estado dos voos, SATA](https://www.azoresairlines.pt/pt-pt/flight-status?mode=departure&departure=PDL&date=TD) | ✅ A ligação aceita o código do aeroporto. Experimentada com PDL, GRW e CVU: responde nos três, e mostra os voos do dia em PDL e GRW; em CVU não apareceu nenhum. Só ligação |
+| ANA, Ponta Delgada | ⚠️ A página existe, mas o site responde a programas com uma barreira (Incapsula). Só ligação, por abrir à mão |
+| [dados.gov.pt](https://dados.gov.pt/datasets/?q=gtfs) | ❌ Nenhum GTFS dos Açores. No NAP Portugal também não apareceu nenhum nas pesquisas; o catálogo não foi percorrido |
+| [AzoresBus](https://azoresbus.pt/), [MobiAzores](https://www.mobiazores.pt/) | ✅ Respondem. Só ligação |
+| [Portal dos Transportes](https://transportes.azores.gov.pt/index.php/mobilidade/land-travel) | ⚠️ Não respondeu a partir daqui; está indexado nos motores de busca. Confirmar à mão que a ligação abre |

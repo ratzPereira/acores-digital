@@ -1,6 +1,6 @@
 .app { --letra: "Schibsted Grotesk Variable", system-ui, sans-serif; --nautica: "Newsreader Variable", Georgia, serif;
   --vento: #FFD36B; --trilho: #FFB547; --fundo: #0E4152; --raso: #17596A; --tinta: #0B2530;
-  position: fixed; inset: 0; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: var(--letra); transition: background-color 1.2s; }
+  position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--fundo); color: var(--texto); font-family: var(--letra); transition: background-color 1.2s; }
 .app[data-luz="crepusculo"] { --fundo: #1C3145; --raso: #2A4258; }
 .app[data-luz="noite"] { --fundo: #0B2530; --raso: #113342; }
 ::selection { background: var(--texto); color: var(--tinta); }
@@ -70,7 +70,7 @@
 .app[data-vista="tempo"]:not(.na-praia, .de-perto) .praia-ponto::before { transform: scale(0.72); }
 .app.na-praia .ponto b { opacity: 0 !important; }
 /* Trilhos: a linha de cada um, com a mesma grossura em qualquer zoom */
-.trilho-ponto, .app[data-vista="trilhos"] .praia-ponto:not(.trilho-ponto) { display: none; }
+.trilho-ponto, .app[data-vista="viajar"] .praia-ponto, .app[data-vista="trilhos"] .praia-ponto:not(.trilho-ponto) { display: none; }
 .app[data-vista="trilhos"] .trilho-ponto { display: block; }
 .trilho-ponto::before { inset: -0.375rem; border: 2px solid var(--tinta); background: var(--trilho); }
 .app.na-praia .trilho-ponto:not(.aqui)::before { opacity: 0.6; }
@@ -84,6 +84,30 @@
 @keyframes percorre { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .andante circle { r: calc(var(--fio) * 7); fill: #fff; stroke: var(--tinta); stroke-width: calc(var(--fio) * 3); }
 .andante .halo { r: calc(var(--fio) * 15); fill: #FFFFFF44; stroke: none; }
+
+/* Viajar: as linhas de barco, o aeroporto e as paragens */
+.app.perto .ilha.vizinha { opacity: 1; }
+.app[data-vista="viajar"] .ponto b { opacity: 0 !important; }
+.app[data-vista="viajar"].perto:not(.na-praia) .aberta .nome, .app[data-vista="viajar"].perto:not(.na-praia) .vizinha .nome { opacity: 1; }
+.rotas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; --fio: calc(1px * var(--u) / var(--z, 0.125)); }
+.rotas .fundo { stroke: #F6F3EC; stroke-opacity: 0.22; stroke-width: calc(var(--fio) * 7); }
+.rota { stroke: #fff; stroke-width: calc(var(--fio) * 2.5); stroke-dasharray: calc(var(--fio) * 9) calc(var(--fio) * 8); animation: navega 1.6s linear infinite; }
+.rota.parada { stroke-opacity: 0.7; stroke-dasharray: calc(var(--fio) * 1) calc(var(--fio) * 8); animation: none; }
+@keyframes navega { to { stroke-dashoffset: calc(var(--fio) * -17); } }
+.barco { transform: scale(calc(1.5 * var(--u) / var(--z, 0.125))); fill: #fff; stroke: var(--tinta); stroke-width: 1.4; }
+.barco .ponte { fill: var(--trilho); stroke: none; }
+.barco .esteira { fill: #fff; fill-opacity: 0.4; stroke: none; }
+.porto { position: absolute; z-index: 4; opacity: 0; transition: opacity 0.3s; }
+.app.na-praia .porto { opacity: 1; }
+.porto b { position: absolute; transform: scale(calc(1 / var(--z, 0.125))) translate(-50%, 0.7rem); transform-origin: 0 0; padding: 0.15rem 0.6rem; border-radius: 1rem; background: #0B2530E6; font-size: 0.9375rem; font-weight: 650; white-space: nowrap; }
+.porto::before { content: ""; position: absolute; inset: -0.4rem; border-radius: 50%; border: 3px solid #fff; background: var(--tinta); transform: scale(calc(1 / var(--z, 0.125))); }
+.paragens { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke: #BFF0FF; stroke-linecap: round; stroke-width: calc(var(--ponto, 2px) * var(--u) / var(--z, 0.125)); }
+.app.de-perto .paragens { --ponto: 5px; }
+.aeroporto { position: absolute; z-index: 3; width: 1.75rem; height: 1.75rem; margin: -0.875rem; border-radius: 50%; background: var(--texto); transform: scale(calc(1 / var(--z, 0.125))); box-shadow: 0 1px 5px #04151dcc; }
+.aeroporto svg { width: 100%; height: 100%; padding: 0.25rem; box-sizing: border-box; fill: var(--tinta); }
+.app h4 { margin: 1rem 0 0; font-size: 0.9375rem; font-weight: 500; color: #D5DEE0; }
+.factos.dois { grid-template-columns: repeat(2, 1fr); }
+.paragem { padding-top: 0.6rem !important; }
 
 /* Na praia aberta: ondas e vento no sítio, com o nome escrito */
 .sinais { position: absolute; pointer-events: none; animation: surge 0.6s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }

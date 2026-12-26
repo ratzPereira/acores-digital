@@ -16,7 +16,12 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 - [ ] **Direção Regional do Turismo:** falta a camada do Pico nos dados abertos. Os 14 trilhos aparecem só com o ponto de início.
 - [ ] **Turismo dos Açores:** avisar que lemos a lista de trilhos fechados de 6 em 6 horas. O site não proíbe, mas também não declara licença.
 
+- [ ] **Atlânticoline, SATA, ANA, AzoresBus e MobiAzores:** autorização para mostrar horários e cancelamentos no próprio site. Até lá, ligamos às páginas deles.
+
 ## Para confirmar com quem conhece
+
+- [ ] **Barcos:** as linhas, as durações e as épocas estão certas? Vêm do OpenStreetMap.
+- [ ] **Autocarros:** São Jorge, Santa Maria e Flores têm muito poucas paragens marcadas no OpenStreetMap. Qualquer pessoa as pode acrescentar.
 
 - [ ] As cinco praias com sítio aproximado e os 43 nomes fora da lista oficial: `praias-por-confirmar.md`.
 - [ ] Trilhos da tua ilha: o traçado e o ponto de início estão certos?

@@ -11,7 +11,8 @@
     "./tables": "./src/ipma-tables.ts",
     "./view": "./src/view.ts",
     "./reports": "./src/reports.ts",
-    "./trails": "./src/trails.ts"
+    "./trails": "./src/trails.ts",
+    "./travel": "./src/travel.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

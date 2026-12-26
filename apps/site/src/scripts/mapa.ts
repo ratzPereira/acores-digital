@@ -8,6 +8,7 @@ import { createScene, type Item } from "./cena.ts";
 import { loadReports } from "./participar.ts";
 import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
 import { TRAIL, clearTrails, createTrail, drawTrails, trailList, type Lines, type Trails } from "./trilho.ts";
+import { TRAVEL, boundsOf, clearPlaces, createCrossing, crossingOf, drawCrossings, drawPlaces, from as leaving, islandsOf, shown, travelList } from "./viagem.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { SPAN, daylight, hourLabel, hourStart, upcoming } from "./horas.ts";
@@ -30,9 +31,9 @@ let board: { nodes: HTMLElement[]; set(offset: number): void; stop(): void } | n
 let beaches: Beaches | null = null;
 let trails: Trails | null = null;
 const lines = new Map<IslandId, Lines>();
-/** O sítio aberto dentro da ilha aberta: uma praia ("biscoitos") ou um trilho ("trilhos/prc01ter"). */
+/** O sítio aberto dentro da ilha aberta: uma praia ("biscoitos"), um trilho ("trilhos/prc01ter") ou uma travessia ("viajar/horta-madalena"). */
 let beach: string | null = null;
-const TABS = ["tempo", "praias", "trilhos"] as const;
+const TABS = ["tempo", "praias", "trilhos", "viajar"] as const;
 let tab: (typeof TABS)[number] = "tempo";
 const trailOf = (id: IslandId, b: string | null) => (b?.startsWith(TRAIL) ? trails?.[id]?.find((t) => TRAIL + t.id === b) ?? null : null);
 let scene: Awaited<ReturnType<typeof createScene>> = null;
@@ -49,7 +50,7 @@ const camera = createCamera({
       items[i]!.rect = { x: c.x - w / 2, y: c.y - h / 2, w, h };
       items[i]!.label = open ? null : { x: c.x, y: c.y + h / 2 + 24 };
     });
-    if (open) sharpen(open);
+    if (open) for (const id of tab === "viajar" ? company(open) : [open]) sharpen(id);
     // ao aproximar, o tempo afasta-se para se ver o terreno
     const deep = open ? camera.z / framing(open).z : 1;
     sky.style.opacity = String(Math.min(1, Math.max(0.3, 1.75 - 0.6 * deep)));
@@ -87,16 +88,35 @@ function sharpen(id: IslandId) {
 for (const [id, n] of nodes) for (const [on, events] of [[true, ["pointerenter", "focusin"]], [false, ["pointerleave", "focusout"]]] as const)
   for (const e of events) n.querySelector("a")!.addEventListener(e, () => photos.get(id)!.classList.toggle("acesa", on));
 const tall = () => map.clientWidth <= map.clientHeight;
+/** As ilhas que as linhas de barco à vista tocam, com a que está aberta. */
+const company = (id: IslandId) => islandsOf(shown(id, beach, Date.now())).add(id);
 /** Onde a câmara para em cada ilha: ao lado do texto ou por cima dele. */
 function framing(id: IslandId): View {
   const n = nodes.get(id)!, W = map.clientWidth, H = map.clientHeight;
+  const near = tab === "viajar" ? [...company(id)].map((i) => nodes.get(i)!) : [];
+  if (near.length > 1) {
+    // com barcos, as ilhas vizinhas também cabem
+    const x0 = Math.min(...near.map((m) => m.offsetLeft - m.offsetWidth / 2)), x1 = Math.max(...near.map((m) => m.offsetLeft + m.offsetWidth / 2));
+    const y0 = Math.min(...near.map((m) => m.offsetTop - m.offsetHeight / 2)), y1 = Math.max(...near.map((m) => m.offsetTop + m.offsetHeight / 2));
+    return around(x0, x1, y0, y1, 0.84, 0.76);
+  }
   const free = tall() ? { x: 0, y: H * 0.09, w: W, h: H * 0.35 } : { x: W * 0.4, y: H * 0.07, w: W * 0.6, h: H * 0.84 };
   const z = Math.min((free.w * 0.8) / n.offsetWidth, (free.h * 0.84) / n.offsetHeight);
   return camera.looking(n.offsetLeft, n.offsetTop, free.x + free.w / 2, free.y + free.h / 2, z);
 }
 
+/** Um retângulo do mapa inteiro na parte livre do ecrã. */
+function around(x0: number, x1: number, y0: number, y1: number, kx: number, ky: number): View {
+  const W = map.clientWidth, H = map.clientHeight, free = tall() ? { x: 0, y: H * 0.1, w: W, h: H * 0.34 } : { x: W * 0.41, y: H * 0.07, w: W * 0.59, h: H * 0.84 };
+  return camera.looking((x0 + x1) / 2, (y0 + y1) / 2, free.x + free.w / 2, free.y + free.h / 2, Math.min((free.w * kx) / (x1 - x0), (free.h * ky) / (y1 - y0)));
+}
 /** Mergulho numa praia: pouco mais de quatro quilómetros de costa. */
 function diving(id: IslandId, b: string): View {
+  const trip = crossingOf(id, b);
+  if (trip) {
+    const r = boundsOf(trip, tall()), w = world.offsetWidth, h = world.offsetHeight, room = Math.max((r.x1 - r.x0) * w, (r.y1 - r.y0) * h) * 0.12;
+    return around(r.x0 * w - room, r.x1 * w + room, r.y0 * h - room, r.y1 * h + room, 0.72, 0.8);
+  }
   const n = nodes.get(id)!, pin = pinOf(id, b), W = map.clientWidth, H = map.clientHeight, box = boxes[id];
   if (!pin) return framing(id);
   const free = tall() ? { x: 0, y: 0, w: W, h: H * 0.46 } : { x: W * 0.41, y: 0, w: W * 0.59, h: H };
@@ -113,15 +133,16 @@ function diving(id: IslandId, b: string): View {
   return camera.looking(n.offsetLeft - n.offsetWidth / 2 + pin.offsetLeft, n.offsetTop - n.offsetHeight / 2 + pin.offsetTop, free.x + free.w / 2, free.y + free.h * 0.52, z);
 }
 const aim = (): View => (open ? (beach ? diving(open, beach) : framing(open)) : WHOLE);
-const titleOf = () => (beach && open ? `${pinOf(open, beach)?.querySelector("span")?.textContent}, ${nameOf(open)}` : open ? nameOf(open) : null);
+const tripName = (id: IslandId) => { const c = crossingOf(id, beach), f = c && leaving(c, id); return f && `${f.start} → ${f.end}`; };
+const titleOf = () => (beach && open ? tripName(open) ?? `${pinOf(open, beach)?.querySelector("span")?.textContent}, ${nameOf(open)}` : open ? nameOf(open) : null);
 
 function show(id: IslandId | null, ms: number, b: string | null = null) {
   const hop = open !== null && id !== null && open !== id;
-  if (b) tab = b.startsWith(TRAIL) ? "trilhos" : "praias";
+  if (b) tab = b.startsWith(TRAIL) ? "trilhos" : b.startsWith(TRAVEL) ? "viajar" : "praias";
   else if (id !== open) tab = "tempo";
   app.dataset.vista = tab;
   open = id;
-  beach = id && b && pinOf(id, b) ? b : null;
+  beach = id && b && (pinOf(id, b) || crossingOf(id, b)) ? b : null;
   app.classList.toggle("na-praia", beach !== null);
   app.classList.toggle("perto", id !== null);
   $(".painel").hidden = id === null;
@@ -129,10 +150,11 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   for (const [k, n] of nodes) {
     n.classList.toggle("aberta", k === id);
     photos.get(k)!.classList.toggle("aberta", k === id);
-    if (k !== id) clearTrails(n);
+    if (k !== id) { clearTrails(n); clearPlaces(n); }
     n.querySelector("a")!.tabIndex = id === null ? 0 : -1;
     for (const p of n.querySelectorAll<HTMLElement>(".praia-ponto")) p.classList.toggle("aqui", k === id && p.dataset.praia === beach);
   }
+  paintTravel();
   document.title = id ? `${titleOf()} · Na Ilha` : "Na Ilha · As nove ilhas dos Açores, agora";
   $("h1").textContent = id ? titleOf() : "As nove ilhas dos Açores, agora";
   const to = aim();
@@ -225,6 +247,15 @@ async function paintTrails(id: IslandId) {
   }
   if (trails?.[id]) drawTrails(n, data, trails[id], lines.get(id)!, trailOf(id, beach)?.id ?? null, Date.now());
 }
+/** As linhas de barco, as ilhas vizinhas e as paragens: só no separador Viajar. */
+function paintTravel() {
+  const on = tab === "viajar" ? open : null, near = on ? company(on) : null, layer = $(".mundo.nomes");
+  drawCrossings(layer, on, beach, tall(), Date.now());
+  for (const [id, n] of nodes) for (const x of [n, photos.get(id)!]) x.classList.toggle("vizinha", id !== open && !!near?.has(id));
+  if (!open) return;
+  if (on) void drawPlaces(nodes.get(on)!, on, () => open === on && tab === "viajar");
+  else clearPlaces(nodes.get(open)!);
+}
 const time = $<HTMLInputElement>("#hora"), timeText = $("#hora-texto"), timeBox = $(".tempo");
 function setupTime(now: number) {
   const list = upcoming(data.hours?.data ?? null, "terceira", now);
@@ -257,10 +288,15 @@ function render() {
   link.hidden = !home || home === open;
   if (home) { link.href = `/${home}`; link.dataset.ir = home; link.textContent = `A minha ilha: ${nameOf(home)}`; }
   const spot = open && beach ? beaches?.[open]?.find((b) => b.id === beach) : null;
-  const trail = open ? trailOf(open, beach) : null;
+  const trail = open ? trailOf(open, beach) : null, trip = open ? crossingOf(open, beach) : null;
   if (loaded && open && trail) {
     board?.stop();
     board = createTrail(data, open, trail, lines.get(open)?.trilhos[trail.id]?.perfil ?? null, now, setHour);
+    content.replaceChildren(...board.nodes);
+    board.set(offset);
+  } else if (loaded && open && trip) {
+    board?.stop();
+    board = createCrossing(data, open, trip, now, setHour);
     content.replaceChildren(...board.nodes);
     board.set(offset);
   } else if (loaded && open && spot) {
@@ -278,17 +314,18 @@ function render() {
     board = { nodes: main.nodes, stop: main.stop, set(o) { main.set(o); list.set(o, Date.now()); } };
     // cabeçalho e avisos ficam sempre; por baixo, uma vista de cada vez
     const [title, phrase, alerts, ...rest] = main.nodes as [HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]];
-    const views = { tempo: el("div", {}, ...rest), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)) };
+    const views = { tempo: el("div", {}, ...rest), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)) };
     const pick = (t: typeof tab) => {
       tab = t;
       app.dataset.vista = t;
       for (const k of TABS) { views[k].hidden = k !== t; buttons[k].setAttribute("aria-pressed", String(k === t)); }
       void paintTrails(id);
+      paintTravel();
     };
-    const buttons = { tempo: el("button", { type: "button" }, "Tempo e mar"), praias: el("button", { type: "button" }, `Praias (${beaches?.[id]?.length ?? 0})`), trilhos: el("button", { type: "button" }, `Trilhos (${trails?.[id]?.length ?? 0})`) };
-    for (const t of TABS) buttons[t].addEventListener("click", () => pick(t));
+    const buttons = { tempo: el("button", { type: "button" }, "Tempo e mar"), praias: el("button", { type: "button" }, "Praias"), trilhos: el("button", { type: "button" }, "Trilhos"), viajar: el("button", { type: "button" }, "Viajar") };
+    for (const t of TABS) buttons[t].addEventListener("click", () => { const wide = (tab === "viajar") !== (t === "viajar"); pick(t); if (wide) camera.fly(aim(), 900); });
     pick(tab);
-    content.replaceChildren(title, phrase, alerts, el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos), views.tempo, views.praias, views.trilhos, el("div", { class: "acoes" }, save, next(-1), next(1)));
+    content.replaceChildren(title, phrase, alerts, el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar), views.tempo, views.praias, views.trilhos, views.viajar, el("div", { class: "acoes" }, save, next(-1), next(1)));
     board.set(offset);
   }
 }
@@ -323,7 +360,7 @@ addEventListener("popstate", () => { const [i, b] = fromUrl(); show(i, 500, b); 
 addEventListener("keydown", (e) => { if (e.key === "Escape" && open) go(beach ? open : null); });
 $("#todas").addEventListener("click", () => go(null));
 for (const b of document.querySelectorAll<HTMLElement>("[data-zoom]")) b.addEventListener("click", () => camera.zoom(Number(b.dataset.zoom)));
-new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open) { paintBeaches(open, Date.now()); void paintTrails(open); } }).observe(map);
+new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open) { paintBeaches(open, Date.now()); void paintTrails(open); paintTravel(); } }).observe(map);
 
 { const [i, b] = fromUrl(); show(i, 0, b); }
 void load();

@@ -104,3 +104,46 @@ Há alguma condição que devamos respeitar? Têm uma forma melhor de obter esta
 
 Obrigado,
 [nome]
+
+## Atlânticoline
+
+**Assunto:** Mostrar horários e cancelamentos num site público
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+O site já mostra as vossas linhas no mapa, com o estado do mar, e envia as pessoas para a vossa página para horários e bilhetes. Gostava de mostrar também o horário do dia e as viagens canceladas, com o vosso nome, a hora da leitura e a ligação para a compra.
+
+Autorizam? Existe um ficheiro ou serviço com esses dados, por exemplo em formato GTFS?
+
+Obrigado,
+[nome]
+
+## SATA e ANA Aeroportos (enviar em separado)
+
+**Assunto:** Mostrar o estado dos voos dos Açores num site público
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+O site já envia as pessoas para a vossa página de partidas e chegadas. Gostava de mostrar também a lista do dia de cada ilha: número do voo, origem ou destino, hora prevista e estado, com o vosso nome, a hora da leitura e a ligação para a vossa página.
+
+Autorizam? Existe um ficheiro ou serviço que possamos consultar, e em que condições?
+
+Obrigado,
+[nome]
+
+## AzoresBus e MobiAzores (enviar em separado)
+
+**Assunto:** Mostrar linhas e horários de autocarro num site público
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar as vossas paragens, linhas e horários, com o vosso nome e a ligação para o vosso site. Têm esses dados em formato GTFS ou noutro ficheiro que possamos usar? Em que condições?
+
+Obrigado,
+[nome]

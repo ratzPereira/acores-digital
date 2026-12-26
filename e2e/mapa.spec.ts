@@ -99,7 +99,7 @@ for (const [name, width, height] of SCREENS)
     await serve(page, ALL);
     await page.setViewportSize({ width, height });
     await page.goto("/terceira");
-    await page.getByRole("button", { name: /^Praias \(\d+\)$/ }).click();
+    await page.getByRole("button", { name: "Praias", exact: true }).click();
     // no teste a ondulação vem de noroeste: a costa sul fica abrigada e os Biscoitos não
     const names = await page.locator(".praias strong").allTextContents();
     expect(names.indexOf("Silveira")).toBeLessThan(names.indexOf("Biscoitos"));
@@ -222,7 +222,7 @@ for (const [name, width, height] of SCREENS)
     await some.scrollIntoViewIfNeeded();
     await shot(page, `participar-${name}`);
     await page.locator(".caminho a").click();
-    await expect(page.locator(".dito")).toContainText("Algumas caravelas, segundo 3 pessoas");
+    await expect(page.locator(".praias a[data-praia=porto-pim] .dito")).toContainText("Algumas caravelas, segundo 3 pessoas");
   });
 
 test("sem relatos, ou sem os conseguir ler, nunca diz que não há caravelas", async ({ page }) => {
@@ -246,7 +246,7 @@ for (const [name, width, height] of SCREENS)
     await serve(page, ALL);
     await page.setViewportSize({ width, height });
     await page.goto("/sao-miguel");
-    await page.getByRole("button", { name: /^Trilhos \(32\)$/ }).click();
+    await page.getByRole("button", { name: "Trilhos", exact: true }).click();
     await expect(page.locator(".tracados .traco")).toHaveCount(32);
     await expect(page.locator(".tracados .fechado")).toHaveCount(1);
     await expect(page.locator(".resumo-trilhos")).toHaveText("Um trilho está fechado nesta ilha.");
@@ -293,4 +293,65 @@ test("a página de privacidade diz o que se guarda", async ({ page }) => {
   await page.goto("/privacidade");
   await expect(page.locator("h1")).toHaveText("O que sabemos sobre ti");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+for (const [name, width, height] of SCREENS)
+  test(`${name}: viajar do Faial para o Pico`, async ({ page }) => {
+    await serve(page, ALL);
+    await page.setViewportSize({ width, height });
+    await page.goto("/faial");
+    await page.getByRole("button", { name: "Viajar", exact: true }).click();
+    await expect(page.locator(".rotas .rota").first()).toBeAttached();
+    await expect(page.locator(".ilha[data-id=pico]")).toHaveClass(/vizinha/);
+    await expect(page.locator(".paragens")).toBeAttached();
+    await expect(page.getByRole("link", { name: "Partidas de hoje, na SATA" })).toHaveAttribute("href", /departure=HOR/);
+    // a câmara acabou de recuar quando o Faial deixa de se mexer
+    let last = "";
+    await expect.poll(async () => { const was = last; last = JSON.stringify(await page.locator(".foto[data-foto=faial]").boundingBox()); return was === last; }, { intervals: [400] }).toBe(true);
+    // todas as ilhas ligadas cabem na parte livre do ecrã
+    for (const id of ["faial", "pico", "sao-jorge"]) {
+      const b = (await page.locator(`.foto[data-foto=${id}]`).boundingBox())!;
+      expect(b.x, id).toBeGreaterThan(width > height ? width * 0.4 : -1);
+      expect(b.x + b.width, id).toBeLessThan(width + 1);
+      expect(b.y + b.height, id).toBeLessThan(width > height ? height : height * 0.48);
+    }
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `viajar-${name}`);
+    await page.locator("a[data-praia='viajar/horta-madalena']").click();
+    await expect(page).toHaveURL(/\/faial\/viajar\/horta-madalena$/);
+    await expect(page.locator("h2")).toHaveText("Horta → Madalena");
+    await expect(page.locator(".veredito")).toHaveText("Mar agitado ao largo.");
+    await expect(page.locator(".conteudo")).toContainText("O barco sai?Não sabemos.");
+    await expect(page.locator(".conteudo")).not.toContainText("Fora de época");
+    await expect(page.locator(".porto")).toHaveText(["Horta", "Madalena"]);
+    await expect(page.locator(".barco")).toHaveCount(1);
+    await page.waitForTimeout(1500);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `travessia-${name}`);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Viajar", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Tempo e mar" }).click();
+    await expect(page.locator(".rotas, .paragens, .aeroporto, .vizinha")).toHaveCount(0);
+  });
+
+test("a mesma travessia lê-se ao contrário na outra ilha, e sem mar não inventa", async ({ page }) => {
+  await serve(page, { ...ALL, "sea.json": undefined as never });
+  await page.goto("/pico/viajar/horta-madalena");
+  await expect(page.locator("h2")).toHaveText("Madalena → Horta");
+  await expect(page.locator(".veredito")).toHaveText("Não conseguimos ler o estado do mar.");
+});
+
+test("Santa Maria não tem barco, e o Corvo não tem autocarro", async ({ page }) => {
+  await serve(page, ALL);
+  for (const [id, text] of [["santa-maria", "Não encontrámos barcos regulares"], ["corvo", "O Corvo não tem carreiras de autocarro."]] as const) {
+    await page.goto(`/${id}`);
+    await page.getByRole("button", { name: "Viajar", exact: true }).click();
+    await expect(page.locator(".conteudo")).toContainText(text);
+  }
+});
+
+test("nada consegue deslocar a página para fora do sítio", async ({ page }) => {
+  await serve(page, ALL);
+  await page.goto("/faial");
+  expect(await page.locator(".app").evaluate((n) => { n.scrollLeft = 200; n.scrollTop = 200; return [n.scrollLeft, n.scrollTop]; })).toEqual([0, 0]);
 });

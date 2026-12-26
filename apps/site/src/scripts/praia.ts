@@ -7,6 +7,7 @@ import { createRuler, hourLabel, upcoming } from "./horas.ts";
 import { NIGHT, capital, collected, sunSpan, warningBlocks, weatherAt, type Data } from "./painel.ts";
 import { createReports, joining, reportTag } from "./participar.ts";
 import { createPostcard } from "./postal.ts";
+import { nearStop } from "./viagem.ts";
 
 export type Beach = { id: string; nome: string; tipo: "areia" | "piscina" | "zona"; lat: number; lon: number; vira: number; aberto: string; codigo: string; concelho: string; epoca: string; aproximado?: boolean };
 export type Beaches = Record<string, Beach[]>;
@@ -99,6 +100,7 @@ export function createBeach(data: Data, id: IslandId, b: Beach, now: number, onH
     card && el("div", { class: "postal" }, canvas), verdict, why, alerts, facts, joining ? createReports(`${id}/${b.id}`) : null,
     el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, "Não conseguimos ler a previsão das próximas horas.")])),
     el("p", { class: "ligacoes" }, el("a", { href: `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}` }, "Como chegar, no Google Maps")),
+    nearStop(id, b.lat, b.lon),
     el("div", { class: "bloco" }, el("h3", {}, "O que ainda não sabemos"),
       el("p", {}, joining ? "Não temos informação sobre a qualidade da água. O que dizem as pessoas não é oficial: na praia, vale sempre a bandeira e o que disser o nadador-salvador."
         : "Não temos informação sobre caravelas, a bandeira nem a qualidade da água aqui. Vais poder dizer o que vês quando a participação abrir. Na praia, vale sempre a bandeira e o que disser o nadador-salvador.")),

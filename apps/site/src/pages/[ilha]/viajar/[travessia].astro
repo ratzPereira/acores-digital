@@ -1,0 +1,7 @@
+---
+import type { IslandId } from "@acores/core/islands";
+import Arquipelago from "../../../components/Arquipelago.astro";
+import travel from "../../../data/viagens.json";
+export const getStaticPaths = () => travel.travessias.flatMap((c) => c.ilhas.map((ilha, k) => ({ params: { ilha, travessia: c.id }, props: { nome: k ? `${c.para} → ${c.de}` : `${c.de} → ${c.para}` } })));
+---
+<Arquipelago island={Astro.params.ilha as IslandId} beach={{ id: `viajar/${Astro.params.travessia}`, nome: Astro.props.nome }} />
