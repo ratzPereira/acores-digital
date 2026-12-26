@@ -129,3 +129,20 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 | Povoação | ⚠️ As duas listas dão o dia a seguir ao Corpo de Deus. Por confirmar com a câmara |
 | Festas com data marcada todos os anos | ⚠️ Só a altura do ano, pelas edições anteriores: Semana do Mar ([2026](https://radiolumena.com/semana-do-mar-2026-decorre-de-31-de-julho-a-9-de-agosto/)), Semana dos Baleeiros ([2026](https://jornalacores9.pt/2026/08/17/semana-dos-baleeiros-nas-lajes-do-pico-de-24-e-30-de-agosto/)), Velas, Calheta, Madalena, São Roque, Graciosa, Flores e Maré de Agosto em guias que nem sempre concordam |
 | Agenda de eventos aberta | ❌ Nenhuma encontrada para os Açores. A Viral Agenda tem API, com chave |
+
+### Telefones e combustíveis (2026-12-26)
+
+| O quê | Resultado |
+| --- | --- |
+| Preços máximos de dezembro | ✅ Lidos no [Jornal Oficial, I Série, n.º 153](https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf), de 30 de novembro: Despachos Normativos 36/2026 (agrícola e pesca) e 37/2026 (gasolina, gasóleo e gás). O robots.txt não proíbe nada |
+| Linha 1400 para farmácias nos Açores | ❌ Não confirmada. Não se usa |
+| Linha de Saúde Açores, 808 24 60 24 | ✅ [Proteção Civil](https://www.prociv.azores.gov.pt/contactos), [Unidade de Saúde do Faial](https://usifaial.saude.azores.gov.pt/inicio-2/em-situacoes-de-emergencia/) e [Universidade dos Açores](https://www.uac.pt/pt-pt/saude), que diz 24 horas e farmácias de serviço. ⚠️ O custo não é claro: a Proteção Civil diz "gratuita" numa notícia de 2020 e "custo de chamada local" nos contactos. O site não fala em preço |
+| Intoxicações, 800 250 250 | ✅ Proteção Civil e Unidade de Saúde do Faial |
+| Proteção Civil, 295 401 400 | ✅ Página de contactos da própria, com o horário |
+| EDA, 800 20 25 25 | ✅ Folheto do centro de atendimento da EDA (julho de 2024): gratuita, avarias 24 horas |
+| SOS Ambiente, 800 292 800 | ⚠️ Página do SOS Cagarro no portal do Governo e notícias do Governo, vistas só através do motor de busca, e página de sinais dos trilhos |
+| CIVISA | ⚠️ 296 650 147 aparece em civisa.pt através do motor de busca; o site não respondeu daqui. Não se usa |
+| Telefones por ilha | ✅ Lista [Na Proximidade](https://www.prociv.azores.gov.pt/proximidades) da Proteção Civil (151 sítios), comparada com o OpenStreetMap por `tools/contactos/gerar.py`. Entram 99 |
+| Hospital da Terceira | ✅ 295 403 200 (anúncios em Diário da República). A lista da Proteção Civil traz 295 240 000, que se rejeitou |
+| Centros de Saúde da Madalena e das Velas | ✅ 292 240 570 e 295 412 122, os que constam no portal migrante.azores.gov.pt, visto através do motor de busca |
+| Farmácias | ⚠️ Só entram as que têm o mesmo nome no OpenStreetMap, ali perto. As outras estão em `telefones-por-confirmar.md` |

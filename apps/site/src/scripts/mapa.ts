@@ -1,6 +1,8 @@
 import type { DailyForecast, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { skyText, warningsFor, worstSea } from "@acores/core/view";
+import { euros, fuelIsCurrent, monthName } from "@acores/core/useful";
+import fuel from "../../../../content/combustiveis.json";
 import boxes from "../data/ilhas.json";
 import { ROUTE } from "../data/mapa";
 import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
@@ -329,9 +331,17 @@ function render() {
     for (const t of TABS) buttons[t].addEventListener("click", () => { const wide = (tab === "viajar") !== (t === "viajar"); pick(t); if (wide) camera.fly(aim(), 900); });
     pick(tab);
     const feast = todayLine(id, now);
-    content.replaceChildren(title, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, el("div", { class: "acoes" }, save, next(-1), next(1)));
+    content.replaceChildren(title, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, usefulLinks(id, now), el("div", { class: "acoes" }, save, next(-1), next(1)));
     board.set(offset);
   }
+}
+
+/** Ao fundo do painel, em todos os separadores. */
+function usefulLinks(id: IslandId, now: number) {
+  const [petrol, diesel] = fuel as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? "Preço máximo" : `Preço máximo de ${monthName(petrol.validFrom)}, já antigo`;
+  return el("div", { class: "util" },
+    el("a", { href: `/util/${id}` }, el("strong", {}, "Telefones úteis"), el("span", {}, "Saúde, bombeiros, polícia e farmácias")),
+    el("a", { href: `/util/${id}#combustiveis` }, el("strong", {}, `${petrol.product} a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`), el("span", {}, `${when}, por litro`)));
 }
 
 async function load() {

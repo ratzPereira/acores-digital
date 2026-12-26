@@ -1,0 +1,37 @@
+---
+import { JOBS } from "@acores/core/jobs";
+import Pagina from "../layouts/Pagina.astro";
+const CC = { nome: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }, ODBL = { nome: "ODbL", url: "https://www.openstreetmap.org/copyright" };
+type Source = { nome: string; url: string; usa: string; licenca?: { nome: string; url: string }; nota?: string };
+const live = (name: string) => Object.values(JOBS).filter((j) => j.sourceName === name).map((j) => j.label.toLowerCase());
+const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} e ${a.at(-1)}` : a[0]!);
+const GROUPS: { titulo: string; fontes: Source[] }[] = [
+  { titulo: "O que muda todos os dias", fontes: [
+    { nome: "IPMA, Instituto Português do Mar e da Atmosfera", url: "https://www.ipma.pt/", usa: `Usamos: ${list(live("IPMA"))}.` },
+    { nome: "Open-Meteo", url: "https://open-meteo.com/", usa: `Usamos: ${list(live("Open-Meteo"))}.`, licenca: CC, nota: "Entre as ilhas, as nuvens e o vento do mapa são calculados por nós a partir destes dados." },
+    { nome: "Turismo dos Açores", url: "https://trails.visitazores.com/pt-pt", usa: "Usamos: nomes, graus e tempos dos trilhos, e a lista de trilhos fechados." },
+  ] },
+  { titulo: "O mapa", fontes: [
+    { nome: "Sentinel-2 cloudless, da EOX", url: "https://cloudless.eox.at", usa: "Imagem das ilhas, com dados Copernicus Sentinel de 2016 modificados. Tratámos a cor e retirámos nuvens.", licenca: CC },
+    { nome: "Copernicus DEM GLO-30", url: "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM", usa: "Relevo das ilhas e subidas dos trilhos. © DLR e Airbus, fornecido pela União Europeia e pela ESA." },
+    { nome: "NASA Black Marble", url: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/", usa: "Luzes da noite, de 2016." },
+    { nome: "OpenStreetMap", url: "https://www.openstreetmap.org/", usa: "Localização de praias, linhas de barco, aeroportos e paragens, e segunda confirmação dos telefones. © contribuidores do OpenStreetMap.", licenca: ODBL },
+  ] },
+  { titulo: "Sítios, festas e telefones", fontes: [
+    { nome: "Jornal Oficial dos Açores", url: "https://jo.azores.gov.pt/", usa: "Lista oficial das praias de 2026 e preços máximos dos combustíveis." },
+    { nome: "Agência Portuguesa do Ambiente", url: "https://apambiente.pt/", usa: "Localização das praias." },
+    { nome: "Direção Regional do Turismo, na IDEiA Açores", url: "https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc", usa: "Traçado dos trilhos, em dados abertos." },
+    { nome: "Proteção Civil dos Açores", url: "https://www.prociv.azores.gov.pt/", usa: "Telefones de saúde, bombeiros, polícia e farmácias." },
+    { nome: "Festas e feriados", url: "https://zavo.pt/feriados-municipais/distrito/acores", usa: "Feriados municipais comparados em duas listas públicas. As datas móveis são calculadas a partir da Páscoa." },
+  ] },
+];
+---
+<Pagina title="Fontes · Na Ilha">
+  <h1>De onde vem a informação</h1>
+  <p class="entrada">Recolhemos os dados nestas fontes. O teu telemóvel só fala connosco, nunca com elas.</p>
+  {GROUPS.map((g) => <section class="fontes">
+    <h2>{g.titulo}</h2>
+    {g.fontes.map((f) => <><h3><a href={f.url}>{f.nome}</a></h3><p>{f.usa}</p>{f.nota && <p class="nota">{f.nota}</p>}{f.licenca && <p class="nota">Licença <a href={f.licenca.url}>{f.licenca.nome}</a>.</p>}</>)}
+  </section>)}
+  <p>Vê <a href="/estado">de quando são os dados</a> que estão no site.</p>
+</Pagina>

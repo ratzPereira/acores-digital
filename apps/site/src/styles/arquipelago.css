@@ -164,7 +164,13 @@
 .marca { font-size: clamp(1.375rem, 2.4vw, 2rem); font-weight: 760; letter-spacing: -0.04em; text-decoration: none; }
 #resumo { font-size: 0.9375rem; color: #D5DEE0; }
 .app.perto #resumo { display: none; }
-#minha { margin-left: auto; font-size: 0.9375rem; }
+#util { margin-left: auto; font-size: 0.9375rem; }
+#minha { font-size: 0.9375rem; }
+.app.perto #util { display: none; }
+.app.perto #minha { margin-left: auto; }
+.util { display: grid; margin-top: 2.25rem; }
+.util a { display: grid; gap: 0.1rem; padding: 0.8rem 0; border-top: 1px solid #FFFFFF2B; text-decoration: none; }
+.util strong { font-size: 1.0625rem; text-decoration: underline; text-underline-offset: 0.2em; }
 .controlos { position: absolute; z-index: 5; right: clamp(1rem, 2.6vw, 2.25rem); top: clamp(3.6rem, 6vw, 5rem); display: flex; gap: 0.4rem; }
 .app button { font: 600 0.9375rem/1 var(--letra); min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid #F6F3EC55; border-radius: 2rem; background: var(--tinta); color: var(--texto); cursor: pointer; }
 .app button:hover { background: var(--texto); color: var(--tinta); }
@@ -340,7 +346,7 @@ details p a { display: inline; padding: 0; }
 
 @media (max-aspect-ratio: 1/1) {
   .mundo { top: 46.5%; width: calc(8 * min(100cqw, 78cqh * 390 / 740)); aspect-ratio: 390 / 740; margin-left: calc(min(100cqw, 78cqh * 390 / 740) / -2); margin-top: calc(min(100cqw * 740 / 390, 78cqh) / -2); }
-  .tempo { width: calc(100vw - 2rem); bottom: 2.1rem; gap: 0; }
+  .tempo { width: calc(100vw - 2rem); bottom: 2.7rem; gap: 0; }
   .mundo::before { background: radial-gradient(24% 14% at 34% 36%, var(--raso), transparent), radial-gradient(34% 18% at 50% 47%, var(--raso), transparent), radial-gradient(30% 14% at 60% 65%, var(--raso), transparent); }
   .ilha { left: var(--tx); top: var(--ty); width: var(--tl); }
   .mar { left: var(--tx); top: var(--ty); }
@@ -362,5 +368,16 @@ details p a { display: inline; padding: 0; }
   .app.perto .controlos [data-zoom] { display: none; }
   .app.perto > footer { display: none; }
   .escala { display: none; }
+}
+@media (max-aspect-ratio: 1/1) {
+  /* a segunda linha do topo é das ligações; os botões do mapa descem */
+  #util { flex-basis: auto; margin-left: 0; padding: 0.4rem 0; }
+  #minha { padding: 0.4rem 0; }
+  .topo:has(#minha:not([hidden])) #util span, .so-largo { display: none !important; }
+  .app:not(.perto) .topo::after { content: ""; flex-basis: 100%; order: 1; }
+  .app:not(.perto) #util, .app:not(.perto) #minha { order: 2; }
+  .app:not(.perto) #minha { margin-left: auto; }
+  .app:not(.perto) .controlos { top: 8.75rem; }
+  .app > footer { padding-block: 0.1rem 0.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { .app *, .app { transition: none !important; animation: none !important; } }

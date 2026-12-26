@@ -1,0 +1,8 @@
+[
+  { "product": "Gasolina 95", "unit": "litro", "priceEur": 1.834, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasóleo", "unit": "litro", "priceEur": 1.943, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasóleo agrícola", "unit": "litro", "priceEur": 1.643, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasóleo da pesca", "unit": "litro", "priceEur": 1.453, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gás em garrafa", "unit": "quilo", "priceEur": 2.387, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gás em garrafa leve", "unit": "quilo", "priceEur": 2.587, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" }
+]

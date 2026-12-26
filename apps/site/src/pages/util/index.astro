@@ -1,0 +1,18 @@
+---
+import { ISLANDS } from "@acores/core/islands";
+import Combustiveis from "../../components/Combustiveis.astro";
+import Numero from "../../components/Numero.astro";
+import Socorro from "../../components/Socorro.astro";
+import { LINES } from "../../data/util";
+import Pagina from "../../layouts/Pagina.astro";
+---
+<Pagina title="Telefones e combustíveis · Na Ilha">
+  <h1>Telefones e combustíveis</h1>
+  <Socorro />
+  <h2>Para as nove ilhas</h2>
+  <ul class="numeros">{LINES.map((l) => <Numero {...l} />)}</ul>
+  <h2>Na tua ilha</h2>
+  <p>Hospital, centros de saúde, bombeiros, polícia e farmácias.</p>
+  <ul class="ilhas">{ISLANDS.map((i) => <li><a href={`/util/${i.id}`}><img src={`/ilhas/${i.id}-320.webp`} alt="" loading="lazy" /><span>{i.name}</span></a></li>)}</ul>
+  <Combustiveis />
+</Pagina>

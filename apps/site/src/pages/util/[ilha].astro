@@ -1,0 +1,27 @@
+---
+import { ISLANDS, type Island } from "@acores/core/islands";
+import { phone } from "@acores/core/useful";
+import Combustiveis from "../../components/Combustiveis.astro";
+import Numero from "../../components/Numero.astro";
+import Socorro from "../../components/Socorro.astro";
+import { KINDS, LINES, PHONES } from "../../data/util";
+import Pagina from "../../layouts/Pagina.astro";
+export const getStaticPaths = () => ISLANDS.map((island) => ({ params: { ilha: island.id }, props: { island } }));
+interface Props { island: Island }
+const { island } = Astro.props;
+const groups = KINDS.map((k) => ({ ...k, list: PHONES[island.id].filter((c) => c.tipo === k.tipo) }));
+---
+<Pagina title={`Telefones úteis, ${island.name} · Na Ilha`}>
+  <div class="capa"><h1>Telefones úteis, {island.name}</h1><img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
+  <Socorro />
+  <h2>A qualquer hora</h2>
+  <ul class="numeros">{LINES.slice(0, 4).map((l) => <Numero {...l} />)}</ul>
+  {groups.map((g) => <section data-tipo={g.tipo}>
+    <h2>{g.titulo}</h2>
+    {g.list.length ? <ul class="numeros">{g.list.map((c) => <Numero tel={c.telefone} ver={phone(c.telefone)} nome={c.nome} />)}</ul> : <p>{g.falta}</p>}
+    {g.tipo === "farmacia" && g.list.length > 0 && <p class="nota">Pode haver mais farmácias. Só mostramos as que confirmámos em duas fontes. Para saber qual está de serviço, liga <a href="tel:+351808246024">808 24 60 24</a>.</p>}
+  </section>)}
+  <p class="nota">Números da <a href="https://www.prociv.azores.gov.pt/proximidades">Proteção Civil dos Açores</a>, comparados com o OpenStreetMap em dezembro de 2026.</p>
+  <Combustiveis />
+  <p><a href="/util">Todas as ilhas</a></p>
+</Pagina>

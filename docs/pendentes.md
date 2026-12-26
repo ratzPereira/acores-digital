@@ -9,6 +9,11 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 - [ ] **Contacto na página de privacidade.** Tem de dizer quem é o responsável e como lhe escrever. Diz-me que nome e que email queres públicos.
 - [ ] **Ler a página `/privacidade`** e confirmar que concordas. Não é um parecer jurídico.
 - [ ] **Domínio** nailha.pt.
+- [ ] **Página `/sobre`:** queres dizer quem faz o site? O email de contacto entra na variável `PUBLIC_CONTACTO`.
+
+## Todos os meses, no dia 1
+
+- [ ] **Preço dos combustíveis.** Abre o [Jornal Oficial](https://jo.azores.gov.pt/) dos últimos dias do mês, I Série, procura "preços máximos de venda ao público" e muda `content/combustiveis.json`: os preços, a data `validFrom` e a ligação `actUrl` em todas as linhas. Os próximos são os de janeiro de 2027.
 
 ## Pedidos para enviar (rascunhos em `pedidos.md`)
 
@@ -30,3 +35,4 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 - [ ] As cinco praias com sítio aproximado e os 43 nomes fora da lista oficial: `praias-por-confirmar.md`.
 - [ ] Trilhos da tua ilha: o traçado e o ponto de início estão certos?
+- [ ] **Telefones:** 33 números por confirmar em `telefones-por-confirmar.md`. Os mais importantes são os Bombeiros de Santa Maria e a PSP da Horta e de Angra.

@@ -63,7 +63,12 @@ export const NewsItem = z.strictObject({
 });
 
 export const FuelPrice = z.strictObject({
-  product: text, priceEur: z.number().positive(), validFrom: z.iso.date(), actUrl: httpsUrl,
+  product: text, unit: z.enum(["litro", "quilo"]), priceEur: z.number().positive(), validFrom: z.iso.date(), actUrl: httpsUrl,
+});
+
+/** Um número fixo dos Açores, já confirmado em duas fontes ou numa oficial. */
+export const Contact = z.strictObject({
+  tipo: z.enum(["saude", "bombeiros", "policia", "farmacia"]), nome: text, telefone: z.string().regex(/^29[256]\d{6}$/),
 });
 
 /** Só os trilhos com aviso. Um que não está aqui "não está na lista de fechados"; nunca dizemos que está aberto. */
@@ -113,6 +118,7 @@ export type Tide = z.infer<typeof Tide>;
 export type Quake = z.infer<typeof Quake>;
 export type NewsItem = z.infer<typeof NewsItem>;
 export type FuelPrice = z.infer<typeof FuelPrice>;
+export type Contact = z.infer<typeof Contact>;
 export type TrailStatus = z.infer<typeof TrailStatus>;
 export type Shortcut = z.infer<typeof Shortcut>;
 export type Status = z.infer<typeof Status>;

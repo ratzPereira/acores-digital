@@ -43,3 +43,8 @@ Quem está na praia diz o que vê: caravelas, bandeira, mar, lotação. É a pri
 ## Ronda gráfica final (pedida pelo João a 2026-12-26)
 
 O João aprovou o aspeto atual e quer, no fim, mais beleza e mais detalhe em todo o site. Fazer depois de todas as secções existirem.
+
+## Fontes novas, por aprovar (2026-12-26)
+
+- **Preços dos combustíveis automáticos.** O Jornal Oficial tem endereços previsíveis e o texto lê-se bem. Um job podia procurar o despacho no fim de cada mês e poupar a atualização à mão. A spec pede à mão, por isso fica à espera do João.
+- **Avisos da Proteção Civil.** Tem uma [API pública e documentada](https://www.prociv.azores.gov.pt/developer), sem chave, com avisos do tempo, comunicados de sismos e notas à população. Respondeu bem a 2026-12-26. Serve para as páginas `/avisos` e `/sismos`. Falta confirmar as condições de uso.

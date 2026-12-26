@@ -32,6 +32,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
     <header class="topo">
       <a class="marca" href="/" data-ir="">Na Ilha</a>
       <p id="resumo" role="status"></p>
+      <a id="util" href="/util">Telefones<span> e combustíveis</span></a>
       <a id="minha" href="/" hidden></a>
     </header>
     <main>
@@ -88,7 +89,9 @@ const at = (id: IslandId, lat: number, lon: number) =>
     <footer>
       <span class="escala">As distâncias e os tamanhos não estão à escala.</span>
       <a href="/estado">De quando são os dados</a>
-      <a href="/privacidade">Privacidade</a>
+      <a class="so-largo" href="/fontes">Fontes</a>
+      <a href="/sobre">Sobre</a>
+      <a class="so-largo" href="/privacidade">Privacidade</a>
       <details>
         <summary>Créditos</summary>
         <p>

@@ -1,0 +1,5 @@
+---
+interface Props { tel: string; ver: string; nome: string; para?: string }
+const { tel, ver, nome, para } = Astro.props;
+---
+<li><a href={`tel:+351${tel}`}><span>{nome}</span>{para && <small>{para}</small>}<b>{ver}</b></a></li>

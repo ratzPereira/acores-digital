@@ -74,3 +74,12 @@
 - **Sem recolha automática:** as regras estão em `packages/core/src/calendar.ts` e servem para qualquer ano.
 - **Agenda de concertos, teatro e cinema:** só ligação, até haver chave da Viral Agenda.
 - **Separadores:** "Tempo e mar" passou a "Tempo", para os cinco caberem numa linha no telemóvel.
+
+## Telefones, combustíveis, Fontes e Sobre (2026-12-26)
+
+- **Páginas próprias, sem JavaScript obrigatório:** `/util`, `/util/<ilha>`, `/fontes` e `/sobre`. Um sexto separador não cabia no telemóvel. Há ligação no topo do mapa e ao fundo do painel de cada ilha.
+- **112 primeiro**, em grande. Cada número é uma ligação que marca.
+- **Número com fontes em desacordo não aparece.** No lugar dos Bombeiros de Santa Maria, o site manda ligar 112.
+- **Farmácia de serviço:** não há lista pública. Encaminhamos para a Linha de Saúde Açores.
+- **Combustíveis à mão, em `content/combustiveis.json`.** Quando muda o mês, a página e o painel dizem sozinhos que o preço é antigo, e a construção do site avisa. Preços de meses misturados travam a publicação.
+- **`/sobre` não diz quem faz o site** até o João decidir. O contacto aparece quando `PUBLIC_CONTACTO` tiver um email.

@@ -1,0 +1,15 @@
+---
+import { euros, monthName } from "@acores/core/useful";
+import { FUEL, FUEL_FROM } from "../data/util";
+const main = FUEL.slice(0, 2), rest = FUEL.slice(2);
+---
+<h2 id="combustiveis">Combustíveis em {monthName(FUEL_FROM)}</h2>
+<p class="passou" id="passou" data-desde={FUEL_FROM} hidden>Estes preços são de {monthName(FUEL_FROM)}. Já houve mudança de mês e ainda não temos os novos.</p>
+<dl class="precos">{main.map((f) => <div><dt>{f.product}, por {f.unit}</dt><dd>{euros(f.priceEur)}</dd></div>)}</dl>
+<table class="outros"><tbody>{rest.map((f) => <tr><th scope="row">{f.product}</th><td>{euros(f.priceEur)} por {f.unit}</td></tr>)}</tbody></table>
+<p class="nota">São os preços máximos nas nove ilhas. Uma bomba pode vender mais barato. O Governo Regional muda-os no dia 1 de cada mês. <a href={FUEL[0]!.actUrl}>Ver no Jornal Oficial</a>.</p>
+<script>
+  import { fuelIsCurrent } from "@acores/core/useful";
+  const box = document.querySelector<HTMLElement>("#passou")!;
+  box.hidden = fuelIsCurrent(box.dataset.desde!, Date.now());
+</script>
