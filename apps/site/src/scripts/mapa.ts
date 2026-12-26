@@ -1,4 +1,4 @@
-import type { DailyForecast, Hours, Now, Quake, Sea, Warning } from "@acores/core";
+import type { DailyForecast, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { skyText, warningsFor, worstSea } from "@acores/core/view";
 import boxes from "../data/ilhas.json";
@@ -7,6 +7,7 @@ import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
 import { createScene, type Item } from "./cena.ts";
 import { loadReports } from "./participar.ts";
 import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
+import { TRAIL, clearTrails, createTrail, drawTrails, trailList, type Lines, type Trails } from "./trilho.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { SPAN, daylight, hourLabel, hourStart, upcoming } from "./horas.ts";
@@ -19,7 +20,7 @@ const nameOf = (id: IslandId) => ISLANDS.find((i) => i.id === id)!.name;
 const nodes = new Map(ROUTE.map((id) => [id, $(`.ilha[data-id="${id}"]`)]));
 const photos = new Map(ROUTE.map((id) => [id, $(`.foto[data-foto="${id}"]`)]));
 
-let data: Data = { now: null, hours: null, sea: null, warnings: null, forecast: null, quakes: null };
+let data: Data = { now: null, hours: null, sea: null, warnings: null, forecast: null, quakes: null, trails: null };
 let loaded = false;
 let open: IslandId | null = null;
 /** Horas a partir de agora que o site está a mostrar. */
@@ -27,9 +28,13 @@ let offset = 0;
 let slices: Record<string, Slice> | null = null;
 let board: { nodes: HTMLElement[]; set(offset: number): void; stop(): void } | null = null;
 let beaches: Beaches | null = null;
-/** A praia aberta, dentro da ilha aberta. */
+let trails: Trails | null = null;
+const lines = new Map<IslandId, Lines>();
+/** O sítio aberto dentro da ilha aberta: uma praia ("biscoitos") ou um trilho ("trilhos/prc01ter"). */
 let beach: string | null = null;
-let tab: "tempo" | "praias" = "tempo";
+const TABS = ["tempo", "praias", "trilhos"] as const;
+let tab: (typeof TABS)[number] = "tempo";
+const trailOf = (id: IslandId, b: string | null) => (b?.startsWith(TRAIL) ? trails?.[id]?.find((t) => TRAIL + t.id === b) ?? null : null);
 let scene: Awaited<ReturnType<typeof createScene>> = null;
 const items = ROUTE.map((id): Item => ({ coastUrl: `/ilhas/${id}-costa.webp`, weather: null, rect: { x: 0, y: 0, w: 0, h: 0 }, label: null }));
 const pinOf = (id: IslandId, b: string) => nodes.get(id)!.querySelector<HTMLElement>(`.praia-ponto[data-praia="${b}"]`);
@@ -95,6 +100,14 @@ function diving(id: IslandId, b: string): View {
   const n = nodes.get(id)!, pin = pinOf(id, b), W = map.clientWidth, H = map.clientHeight, box = boxes[id];
   if (!pin) return framing(id);
   const free = tall() ? { x: 0, y: 0, w: W, h: H * 0.46 } : { x: W * 0.41, y: 0, w: W * 0.59, h: H };
+  const route = trailOf(id, b)?.caixa;
+  if (route) {
+    // o trilho inteiro à vista, com folga para se perceber onde está
+    const [w, s, e, north] = route, across = ((e - w) / (box.e - box.w)) * n.offsetWidth, down = ((north - s) / (box.n - box.s)) * n.offsetHeight;
+    const z = Math.min((free.w * 0.68) / across, (free.h * (tall() ? 0.55 : 0.68)) / down, (free.w / 2.2) * (((box.e - box.w) * 88) / n.offsetWidth));
+    return camera.looking(n.offsetLeft - n.offsetWidth / 2 + (((w + e) / 2 - box.w) / (box.e - box.w)) * n.offsetWidth, n.offsetTop - n.offsetHeight / 2 + ((box.n - (north + s) / 2) / (box.n - box.s)) * n.offsetHeight,
+      free.x + free.w / 2, free.y + free.h * (tall() ? 0.58 : 0.52), z);
+  }
   const km = (box.e - box.w) * 111.32 * Math.cos((box.n * Math.PI) / 180);
   const z = (free.w / (tall() ? 3 : 4.4)) * (km / n.offsetWidth);
   return camera.looking(n.offsetLeft - n.offsetWidth / 2 + pin.offsetLeft, n.offsetTop - n.offsetHeight / 2 + pin.offsetTop, free.x + free.w / 2, free.y + free.h * 0.52, z);
@@ -104,7 +117,9 @@ const titleOf = () => (beach && open ? `${pinOf(open, beach)?.querySelector("spa
 
 function show(id: IslandId | null, ms: number, b: string | null = null) {
   const hop = open !== null && id !== null && open !== id;
-  if (id !== open) tab = b ? "praias" : "tempo";
+  if (b) tab = b.startsWith(TRAIL) ? "trilhos" : "praias";
+  else if (id !== open) tab = "tempo";
+  app.dataset.vista = tab;
   open = id;
   beach = id && b && pinOf(id, b) ? b : null;
   app.classList.toggle("na-praia", beach !== null);
@@ -114,6 +129,7 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   for (const [k, n] of nodes) {
     n.classList.toggle("aberta", k === id);
     photos.get(k)!.classList.toggle("aberta", k === id);
+    if (k !== id) clearTrails(n);
     n.querySelector("a")!.tabIndex = id === null ? 0 : -1;
     for (const p of n.querySelectorAll<HTMLElement>(".praia-ponto")) p.classList.toggle("aqui", k === id && p.dataset.praia === beach);
   }
@@ -134,7 +150,7 @@ function go(id: IslandId | null, b: string | null = null) {
   if (id) content.focus({ preventScroll: true });
   else if (from) nodes.get(from)!.querySelector("a")!.focus({ preventScroll: true });
 }
-const fromUrl = (): [IslandId | null, string | null] => { const [, s, b] = location.pathname.split("/"); return isIsland(s) ? [s, b || null] : [null, null]; };
+const fromUrl = (): [IslandId | null, string | null] => { const [, s, ...b] = location.pathname.replace(/\/$/, "").split("/"); return isIsland(s) ? [s, b.join("/") || null] : [null, null]; };
 
 /* A minha ilha: só um atalho, nunca um redirecionamento. */
 const KEY = "minha-ilha";
@@ -178,7 +194,7 @@ function paint(now: number) {
       + (any.stale ? " Dados antigos, pode ter mudado." : "");
   document.documentElement.style.setProperty("--noite", String(items[ROUTE.indexOf(open ?? "terceira")]!.weather?.night === 1 ? 1 : app.dataset.luz === "crepusculo" ? 0.55 : 0));
   if (app.dataset.luz !== "dia") lights();
-  if (open) paintBeaches(open, now);
+  if (open) { paintBeaches(open, now); void paintTrails(open); }
   scene?.refresh();
 }
 /** As luzes das povoações só se descarregam quando anoitece no mapa. */
@@ -194,6 +210,20 @@ function paintBeaches(id: IslandId, now: number) {
     pin.dataset.nivel = String(at.level ?? "");
     if (b.id === beach) pin.append(signals(b, at, Math.min(210, map.clientWidth * (tall() ? 0.27 : 0.17)), Math.min(190, map.clientHeight * (tall() ? 0.1 : 0.24))));
   }
+}
+/** Os traçados só se descarregam quando alguém abre os trilhos dessa ilha. */
+async function paintTrails(id: IslandId) {
+  const n = nodes.get(id)!;
+  if (tab !== "trilhos") return clearTrails(n);
+  if (!lines.has(id)) {
+    const got = await fetch(`/trilhos/${id}.json`).then((r) => (r.ok ? r.json() : null), () => null) as Lines | null;
+    if (!got) return;
+    const first = !lines.has(id);
+    lines.set(id, got);
+    if (open !== id || tab !== "trilhos") return;
+    if (first && trailOf(id, beach)) render(); // a ficha já pode mostrar as subidas
+  }
+  if (trails?.[id]) drawTrails(n, data, trails[id], lines.get(id)!, trailOf(id, beach)?.id ?? null, Date.now());
 }
 const time = $<HTMLInputElement>("#hora"), timeText = $("#hora-texto"), timeBox = $(".tempo");
 function setupTime(now: number) {
@@ -227,7 +257,13 @@ function render() {
   link.hidden = !home || home === open;
   if (home) { link.href = `/${home}`; link.dataset.ir = home; link.textContent = `A minha ilha: ${nameOf(home)}`; }
   const spot = open && beach ? beaches?.[open]?.find((b) => b.id === beach) : null;
-  if (loaded && open && spot) {
+  const trail = open ? trailOf(open, beach) : null;
+  if (loaded && open && trail) {
+    board?.stop();
+    board = createTrail(data, open, trail, lines.get(open)?.trilhos[trail.id]?.perfil ?? null, now, setHour);
+    content.replaceChildren(...board.nodes);
+    board.set(offset);
+  } else if (loaded && open && spot) {
     board?.stop();
     board = createBeach(data, open, spot, now, setHour);
     content.replaceChildren(...board.nodes);
@@ -242,16 +278,17 @@ function render() {
     board = { nodes: main.nodes, stop: main.stop, set(o) { main.set(o); list.set(o, Date.now()); } };
     // cabeçalho e avisos ficam sempre; por baixo, uma vista de cada vez
     const [title, phrase, alerts, ...rest] = main.nodes as [HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]];
-    const views = { tempo: el("div", {}, ...rest), praias: el("div", {}, ...list.nodes) };
+    const views = { tempo: el("div", {}, ...rest), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)) };
     const pick = (t: typeof tab) => {
       tab = t;
       app.dataset.vista = t;
-      for (const k of ["tempo", "praias"] as const) { views[k].hidden = k !== t; buttons[k].setAttribute("aria-pressed", String(k === t)); }
+      for (const k of TABS) { views[k].hidden = k !== t; buttons[k].setAttribute("aria-pressed", String(k === t)); }
+      void paintTrails(id);
     };
-    const buttons = { tempo: el("button", { type: "button" }, "Tempo e mar"), praias: el("button", { type: "button" }, `Praias (${beaches?.[id]?.length ?? 0})`) };
-    for (const t of ["tempo", "praias"] as const) buttons[t].addEventListener("click", () => pick(t));
+    const buttons = { tempo: el("button", { type: "button" }, "Tempo e mar"), praias: el("button", { type: "button" }, `Praias (${beaches?.[id]?.length ?? 0})`), trilhos: el("button", { type: "button" }, `Trilhos (${trails?.[id]?.length ?? 0})`) };
+    for (const t of TABS) buttons[t].addEventListener("click", () => pick(t));
     pick(tab);
-    content.replaceChildren(title, phrase, alerts, el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias), views.tempo, views.praias, el("div", { class: "acoes" }, save, next(-1), next(1)));
+    content.replaceChildren(title, phrase, alerts, el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos), views.tempo, views.praias, views.trilhos, el("div", { class: "acoes" }, save, next(-1), next(1)));
     board.set(offset);
   }
 }
@@ -264,14 +301,16 @@ async function load() {
       return res.ok && Array.isArray(body?.data) ? body : null;
     } catch { return null; }
   };
-  const [now, hours, sea, warnings, forecast, quakes] = await Promise.all([
-    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), loadReports()]);
+  const [now, hours, sea, warnings, forecast, quakes, closed] = await Promise.all([
+    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), read<TrailStatus>("trails.json"), loadReports()]);
   // Se uma leitura falhar, fica a anterior: a hora continua à vista e passa sozinha a "pode ter mudado".
-  data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes };
-  [slices, beaches] = await Promise.all([slices ?? import("../data/cortes.json").then((m) => m.default, () => null),
-    beaches ?? import("../data/praias.json").then((m) => m.default as Beaches, () => null)]);
+  data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes, trails: closed ?? data.trails };
+  const early = trails === null;
+  [slices, beaches, trails] = await Promise.all([slices ?? import("../data/cortes.json").then((m) => m.default, () => null),
+    beaches ?? import("../data/praias.json").then((m) => m.default as Beaches, () => null), trails ?? import("../data/trilhos.json").then((m) => m.default as unknown as Trails, () => null)]);
   loaded = true;
   render();
+  if (early && open && trailOf(open, beach)) camera.fly(aim(), 600); // só agora se sabe o tamanho do trilho
 }
 
 document.addEventListener("click", (e) => {
@@ -284,7 +323,7 @@ addEventListener("popstate", () => { const [i, b] = fromUrl(); show(i, 500, b); 
 addEventListener("keydown", (e) => { if (e.key === "Escape" && open) go(beach ? open : null); });
 $("#todas").addEventListener("click", () => go(null));
 for (const b of document.querySelectorAll<HTMLElement>("[data-zoom]")) b.addEventListener("click", () => camera.zoom(Number(b.dataset.zoom)));
-new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open && beach) paintBeaches(open, Date.now()); }).observe(map);
+new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open) { paintBeaches(open, Date.now()); void paintTrails(open); } }).observe(map);
 
 { const [i, b] = fromUrl(); show(i, 0, b); }
 void load();

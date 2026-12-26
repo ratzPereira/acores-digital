@@ -8,6 +8,7 @@ import { parse as warnings } from "./ipma-warnings/parse.ts";
 import { parse as hours } from "./openmeteo-hours/parse.ts";
 import { parse as now } from "./openmeteo-now/parse.ts";
 import { parse as sea } from "./openmeteo-sea/parse.ts";
+import { parseAlerts, parseGreat } from "./visitazores-trails/parse.ts";
 
 const real = (id: string) => JSON.parse(readFileSync(new URL(`./${id}/fixtures/real.json`, import.meta.url), "utf8"));
 const terceira = ISLANDS.find((i) => i.id === "terceira")!;
@@ -126,5 +127,25 @@ describe("próximas horas", () => {
     const cut = structuredClone(raw);
     cut[3].hourly.temperature_2m.pop();
     expect(() => hours(cut)).toThrow();
+  });
+});
+
+describe("trilhos fechados", () => {
+  const page = (f: string) => readFileSync(new URL(`./visitazores-trails/fixtures/${f}.html`, import.meta.url), "utf8");
+  const alerts = page("alertas"), great = page("grandes-rotas");
+  it("lê a página real: 18 fechados e nenhum em manutenção", () => {
+    const out = parseAlerts(alerts);
+    expect(FILES["trails.json"].shape.data.parse(out)).toEqual(out);
+    expect(out).toHaveLength(18);
+    expect(out.every((t) => t.state === "fechado")).toBe(true);
+    expect(out.map((t) => t.code)).toContain("PR01FLO");
+  });
+  it("sabe que as Flores têm uma etapa encerrada, pelo nome da Grande Rota", () => {
+    expect(parseGreat(great)).toEqual([{ code: "GR01FLO", state: "parcial", note: "Etapa 2 Encerrada" }]);
+    expect(() => parseGreat(great.replace("Grande Rota das Flores (", "Rota Nova ("))).toThrow("desconhecida");
+  });
+  it.each([["página vazia", ""], ["outra página", great], ["código estranho", alerts.replace("PR05SMA", "Costa")], ["códigos noutro sítio", alerts.replaceAll("views-field-field-trail-code", "codigo")],
+    ["lista sumida sem o dizer", alerts.replace(/<div class="view-content">[\s\S]*?(?=<div class="attachment)/, "")]])("%s é erro, não é 'nada fechado'", (_n, html) => {
+    expect(() => parseAlerts(html)).toThrow();
   });
 });

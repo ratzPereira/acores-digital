@@ -1,5 +1,5 @@
 .app { --letra: "Schibsted Grotesk Variable", system-ui, sans-serif; --nautica: "Newsreader Variable", Georgia, serif;
-  --vento: #FFD36B; --fundo: #0E4152; --raso: #17596A; --tinta: #0B2530;
+  --vento: #FFD36B; --trilho: #FFB547; --fundo: #0E4152; --raso: #17596A; --tinta: #0B2530;
   position: fixed; inset: 0; overflow: hidden; background: var(--fundo); color: var(--texto); font-family: var(--letra); transition: background-color 1.2s; }
 .app[data-luz="crepusculo"] { --fundo: #1C3145; --raso: #2A4258; }
 .app[data-luz="noite"] { --fundo: #0B2530; --raso: #113342; }
@@ -69,6 +69,22 @@
 .praia-ponto:is(:hover, :focus-visible) span, .app.de-perto:not(.na-praia) .praia-ponto span { opacity: 1; }
 .app[data-vista="tempo"]:not(.na-praia, .de-perto) .praia-ponto::before { transform: scale(0.72); }
 .app.na-praia .ponto b { opacity: 0 !important; }
+/* Trilhos: a linha de cada um, com a mesma grossura em qualquer zoom */
+.trilho-ponto, .app[data-vista="trilhos"] .praia-ponto:not(.trilho-ponto) { display: none; }
+.app[data-vista="trilhos"] .trilho-ponto { display: block; }
+.trilho-ponto::before { inset: -0.375rem; border: 2px solid var(--tinta); background: var(--trilho); }
+.app.na-praia .trilho-ponto:not(.aqui)::before { opacity: 0.6; }
+.tracados { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; stroke-linejoin: round; --fio: calc(1px * var(--u) / var(--z, 0.125)); }
+.traco { stroke: var(--trilho); stroke-width: calc(var(--fio) * 2.2); opacity: 0.9; }
+.traco.fechado { stroke: #F6F3EC; stroke-dasharray: calc(var(--fio) * 2) calc(var(--fio) * 6); }
+.com-escolha .traco:not(.escolhido) { opacity: 0.35; }
+.sombra { stroke: #04151DB3; stroke-width: calc(var(--fio) * 8); }
+.traco.escolhido { stroke-width: calc(var(--fio) * 4.2); opacity: 1; stroke-dasharray: 1; animation: percorre 2.4s 0.7s cubic-bezier(0.3, 0, 0.2, 1) both; }
+.traco.escolhido.fechado { stroke-dasharray: 0.004 0.012; animation: none; }
+@keyframes percorre { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.andante circle { r: calc(var(--fio) * 7); fill: #fff; stroke: var(--tinta); stroke-width: calc(var(--fio) * 3); }
+.andante .halo { r: calc(var(--fio) * 15); fill: #FFFFFF44; stroke: none; }
+
 /* Na praia aberta: ondas e vento no sítio, com o nome escrito */
 .sinais { position: absolute; pointer-events: none; animation: surge 0.6s 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .cristas, .sopro { position: absolute; left: -500px; top: -500px; width: 1000px; height: 1000px; }
@@ -160,7 +176,7 @@ details p a { display: inline; padding: 0; }
 .nota { font-size: 0.8125rem; line-height: 1.45; color: #C3D0D4; padding-top: 0.6rem !important; }
 
 .modos { display: flex; gap: 0.25rem; margin-top: 1rem; padding: 0.25rem; border-radius: 2rem; background: #04151D80; }
-.app .modos button { flex: 1; border: 0; background: none; min-height: 2.5rem; }
+.app .modos button { flex: 1 1 auto; padding: 0 0.5rem; border: 0; background: none; min-height: 2.5rem; }
 .app .modos button[aria-pressed="true"] { background: var(--texto); color: var(--tinta); }
 .grupos h3 { display: flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem; }
 .sinal { flex: none; width: 1rem; height: 1rem; box-sizing: border-box; }
@@ -182,6 +198,23 @@ details p a { display: inline; padding: 0; }
 .factos dd { margin: 0; font-size: 2rem; font-weight: 340; line-height: 1.1; letter-spacing: -0.03em; }
 .factos small { display: block; font-size: 0.875rem; font-weight: 400; letter-spacing: 0; line-height: 1.3; color: #D5DEE0; }
 .bloco h3 + p { padding-top: 0.4rem; }
+
+/* A ficha do trilho */
+.resumo-trilhos { padding-top: 1rem !important; font-size: 1.0625rem; }
+.aviso.trilho-fechado { background: var(--texto); }
+.praias small.dito { font-size: 0.9375rem; color: #D5DEE0; }
+.perfil { position: relative; height: 8.5rem; margin-top: 0.5rem; --h: 0%; }
+.perfil svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.perfil .monte { fill: #6E9A62; fill-opacity: 0.55; }
+.perfil .crista { fill: none; stroke: #C9E3B4; stroke-width: 2.5; stroke-linejoin: round; }
+.perfil::after { content: ""; position: absolute; inset-block: 0; left: var(--h); width: 2px; margin-left: -1px; background: #F6F3EC80; }
+.perfil .bola { width: 1.25rem; height: 1.25rem; margin: -0.625rem; background: #fff; box-shadow: 0 0 0 3px var(--tinta); }
+.perfil input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.perfil:has(input:focus-visible) { outline: 3px solid var(--texto); outline-offset: 0.4rem; border-radius: 0.25rem; }
+.leitura { padding-top: 0.6rem !important; font-size: 1.0625rem; }
+.bloco .veredito { padding-top: 0.5rem !important; font-size: 1.375rem; }
+.ligacoes { display: grid; justify-items: start; padding-top: 0.75rem !important; }
+.ligacoes a { padding: 0.5rem 0; }
 
 /* O que diz quem está na praia */
 [data-valor="verde"] { --bandeira: #4FB477; } [data-valor="amarela"] { --bandeira: #F7D038; } [data-valor="vermelha"] { --bandeira: #FF6B5E; }

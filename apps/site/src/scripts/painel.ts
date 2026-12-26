@@ -1,5 +1,5 @@
 /** A ilha aberta: o corte vivo, a régua das horas, os próximos dias e os sismos. Um bloco ilegível di-lo; nunca desaparece calado. */
-import type { DailyForecast, Hours, Now, Quake, Sea, Warning } from "@acores/core";
+import type { DailyForecast, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { WEATHER_TYPES } from "@acores/core/tables";
 import { AZORES_TZ, azoresTime } from "@acores/core/time";
@@ -10,7 +10,7 @@ import { createRuler, hourLabel, hourStart, upcoming } from "./horas.ts";
 import { icon, iconFor } from "./icones.ts";
 
 export type File<T> = { fetchedAt: string; staleAfter: string; data: T[] };
-export type Data = { now: File<Now> | null; hours: File<Hours> | null; sea: File<Sea> | null; warnings: File<Warning> | null; forecast: File<DailyForecast> | null; quakes: File<Quake> | null };
+export type Data = { now: File<Now> | null; hours: File<Hours> | null; sea: File<Sea> | null; warnings: File<Warning> | null; forecast: File<DailyForecast> | null; quakes: File<Quake> | null; trails: File<TrailStatus> | null };
 export const LEVEL = { yellow: ["amarelo", "#F7D038"], orange: ["laranja", "#FF9A3C"], red: ["vermelho", "#FF6B5E"] } as const;
 export const NIGHT = { dia: 0, crepusculo: 0.35, noite: 1 } as const;
 

@@ -51,3 +51,11 @@
 - **Dados pessoais.** Não se guarda o IP nem a localização. Guardam-se dois códigos cifrados com um segredo (um da pessoa em cada praia, outro da ligação), apagados com a resposta ao fim de 24 a 25 horas. Continuam a ser dados pseudonimizados: antes de abrir ao público falta uma página de privacidade.
 - **Contra abusos:** três pessoas por ligação em cada pergunta e 40 respostas por hora. Não é um só porque nas redes móveis muita gente partilha a mesma ligação. Alguém com vários acessos à internet ainda pode mentir.
 - **Sem verificação da Cloudflare (Turnstile).** É gratuita, mas obrigava o browser a carregar um script de fora. Fica como próximo passo se houver abuso.
+
+## Trilhos e privacidade (2026-12-26)
+
+- **102 trilhos** homologados: 95 percursos e 7 Grandes Rotas. Nome, código e página do Turismo dos Açores; traçado da Direção Regional do Turismo. Um teste falha se algum deixar de bater certo.
+- **Nunca "aberto".** O site diz "não está na lista oficial de trilhos fechados". Se não conseguir ler a lista, di-lo.
+- **"Dá tempo?"** Junta a hora de saída, o tempo médio oficial e o pôr do sol, e diz que tempo se apanha pelo caminho. Um trilho fechado não mostra isto.
+- **Perfil** calculado com o relevo Copernicus, com 30 m por ponto. Altitudes arredondadas a 10 m.
+- **Página de privacidade** feita. A parte da participação só aparece quando ela estiver ligada.

@@ -10,7 +10,8 @@
     "./islands": "./src/islands.ts",
     "./tables": "./src/ipma-tables.ts",
     "./view": "./src/view.ts",
-    "./reports": "./src/reports.ts"
+    "./reports": "./src/reports.ts",
+    "./trails": "./src/trails.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+const joining = !!import.meta.env.PUBLIC_RELATOS_URL;
+---
+<Base title="Privacidade · Na Ilha">
+  <main>
+    <h1>O que sabemos sobre ti</h1>
+    <p class="entrada">Quase nada. Não há contas, publicidade, cookies nem contagem de visitas.</p>
+
+    <h2>No teu aparelho</h2>
+    <p>Se escolheres "Guardar como a minha ilha", o nome da ilha fica no teu browser. {joining && "Se responderes a perguntas numa praia, fica lá também um número ao acaso, para poderes mudar a resposta. "}Apagas tudo ao limpar os dados deste site no browser.</p>
+
+    <h2>Quando abres o site</h2>
+    <p>O site está alojado na Cloudflare. Como em qualquer página da internet, o serviço recebe o teu endereço IP para te poder responder. Nós não o guardamos. As fontes dos dados, como o IPMA e o Open-Meteo, não sabem que cá estiveste: o teu browser só fala connosco.</p>
+
+    {joining && <>
+      <h2>Quando dizes o que vês numa praia</h2>
+      <p>Guardamos a praia, a resposta, a hora e dois códigos. Um representa-te naquela praia, para não contar a mesma pessoa duas vezes. O outro representa a tua ligação à internet, para travar abusos. São feitos com uma chave secreta, a partir do número ao acaso e do teu endereço IP, que não ficam guardados.</p>
+      <p>Tudo isto é apagado ao fim de um dia, no máximo 25 horas. Os outros veem só a resposta, a hora e quantas pessoas disseram o mesmo. Usamos estes dados porque temos interesse legítimo em mostrar respostas verdadeiras, e não os damos a ninguém.</p>
+      <p>Para retirar uma resposta, toca nela outra vez.</p>
+    </>}
+
+    <h2>Os teus direitos</h2>
+    <p>Podes pedir para ver ou apagar dados teus, e apresentar queixa à <a href="https://www.cnpd.pt/">Comissão Nacional de Proteção de Dados</a>. {joining && "Como não sabemos quem és, só conseguimos encontrar uma resposta se for feita a partir do mesmo aparelho."}</p>
+    <p><a href="/">Voltar às ilhas</a></p>
+  </main>
+</Base>
+<style>
+  .entrada { font-size: 1.25rem; max-width: 34ch; margin: 0 0 2rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.25rem; }
+  p { max-width: 65ch; margin: 0 0 0.75rem; }
+</style>

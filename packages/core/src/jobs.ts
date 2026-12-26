@@ -1,5 +1,5 @@
 /** Sem dependências: é usado no browser. */
-export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea"] as const;
+export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails"] as const;
 export type JobId = (typeof JOB_IDS)[number];
 export type JobInfo = {
   id: JobId; file: string; label: string; sourceName: string; sourceUrl: string; attribution: string;
@@ -25,6 +25,8 @@ export const JOBS: Record<JobId, JobInfo> = {
     sourceUrl: "https://www.ipma.pt/", everyMinutes: 180, staleMinutes: 720 },
   "openmeteo-sea": { id: "openmeteo-sea", file: "sea.json", label: "Estado do mar", ...openMeteo,
     everyMinutes: 360, staleMinutes: 1440 },
+  "visitazores-trails": { id: "visitazores-trails", file: "trails.json", label: "Trilhos fechados", sourceName: "Turismo dos Açores", attribution: "Fonte: trails.visitazores.com, Turismo dos Açores",
+    sourceUrl: "https://trails.visitazores.com/pt-pt/alertas", everyMinutes: 360, staleMinutes: 1440 },
 };
 
 /** "sem-dados" nunca se confunde com "atual": sem recolha provada, não há dados. */

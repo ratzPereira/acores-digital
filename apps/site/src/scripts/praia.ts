@@ -98,6 +98,7 @@ export function createBeach(data: Data, id: IslandId, b: Beach, now: number, onH
     el("p", { class: "tipo" }, `${beachKind(b)}, virada a ${windName(b.vira)}, no concelho ${/^(Horta|Madalena|Calheta|Lagoa|Povoação|Ribeira|Praia)/.test(b.concelho) ? "da" : /^(Lajes|Velas)/.test(b.concelho) ? "das" : /^(Corvo)/.test(b.concelho) ? "do" : "de"} ${b.concelho}. Época balnear de 2026: ${b.epoca}.${b.aproximado ? " O sítio no mapa é aproximado." : ""}`),
     card && el("div", { class: "postal" }, canvas), verdict, why, alerts, facts, joining ? createReports(`${id}/${b.id}`) : null,
     el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, "Não conseguimos ler a previsão das próximas horas.")])),
+    el("p", { class: "ligacoes" }, el("a", { href: `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}` }, "Como chegar, no Google Maps")),
     el("div", { class: "bloco" }, el("h3", {}, "O que ainda não sabemos"),
       el("p", {}, joining ? "Não temos informação sobre a qualidade da água. O que dizem as pessoas não é oficial: na praia, vale sempre a bandeira e o que disser o nadador-salvador."
         : "Não temos informação sobre caravelas, a bandeira nem a qualidade da água aqui. Vais poder dizer o que vês quando a participação abrir. Na praia, vale sempre a bandeira e o que disser o nadador-salvador.")),

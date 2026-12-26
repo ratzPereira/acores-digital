@@ -74,3 +74,33 @@ Gostava de mostrar, em cada praia, os avistamentos recentes de caravela-portugue
 
 Obrigado,
 [nome]
+
+## Direção Regional do Turismo (contacto no registo da IDEiA Açores)
+
+**Assunto:** Camada do Pico em falta no serviço WFS dos percursos pedestres
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores. Usa os vossos dados abertos dos percursos pedestres homologados, com a fonte indicada.
+
+O serviço WFS publica os traçados de oito ilhas, mas não os do Pico: a camada `pp_pic` existe no WMS e responde "could not be found" no WFS. É possível publicá-la?
+
+Reparei ainda que o campo `situacao` dá todos os percursos como abertos, incluindo os que o Turismo dos Açores indica como fechados.
+
+Obrigado,
+[nome]
+
+## Turismo dos Açores (trails.visitazores.com)
+
+**Assunto:** Uso da lista de trilhos fechados num site público
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Para ninguém sair para um trilho fechado, lemos a vossa página de alertas e a das Grandes Rotas de 6 em 6 horas e mostramos quais estão fechados, com o vosso nome, a hora da leitura e a ligação para a ficha de cada um. Não copiamos textos nem fotografias.
+
+Há alguma condição que devamos respeitar? Têm uma forma melhor de obter esta lista?
+
+Obrigado,
+[nome]

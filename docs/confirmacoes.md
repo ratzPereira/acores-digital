@@ -94,3 +94,15 @@ O [registo dos Percursos Pedestres Homologados](https://sma.idea.azores.gov.pt/g
 | [Turnstile](https://developers.cloudflare.com/turnstile/plans/) | ✅ Sem limite de verificações. Não usado por agora |
 
 Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedidos por hora.
+
+### Trilhos (2026-12-26)
+
+| Fonte | Resultado |
+| --- | --- |
+| [WFS dos percursos pedestres](https://visualizador-idea.ambiente.azores.gov.pt/postgresql/externos/public/percursospedestres_azo/cgi-bin/qgis_mapserv.fcgi?request=GetCapabilities&service=WFS&version=1.0.0), Direção Regional do Turismo | ✅ Traçado, distância, duração e graus de oito ilhas. O [registo](https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc) diz "acesso e uso sem condições", revisto a 6 de julho de 2026. O comprimento de cada linha bate certo com a distância oficial |
+| O mesmo, para o Pico | ⚠️ Só os pontos de início. A camada `pp_pic` está no WMS mas não no WFS. Pedido em `pedidos.md` |
+| Campo `situacao` do WFS | ⛔ **Não usar.** Dá os trilhos todos como abertos |
+| [Alertas, Turismo dos Açores](https://trails.visitazores.com/pt-pt/alertas) | ✅ 18 trilhos fechados nesse dia. O robots.txt permite, com 10 segundos entre pedidos, que respeitamos. Sem licença declarada: usamos só código e estado, com ligação |
+| [Grandes Rotas](https://trails.visitazores.com/pt-pt/grand-routes) | ✅ O fecho vem escrito no nome ("Etapa 2 Encerrada") e não aparece nos alertas |
+| Fichas de cada trilho | ✅ Nome, distância, tempo e grau. Têm GPX, mas sem licença: ligamos à página, não copiamos |
+| [Significado dos graus](https://trails.visitazores.com/pt-pt/sinais-e-codigos) | ✅ Esforço, perigosidade e avaliação global, e as marcas de 500 em 500 m |

@@ -66,9 +66,9 @@ export const FuelPrice = z.strictObject({
   product: text, priceEur: z.number().positive(), validFrom: z.iso.date(), actUrl: httpsUrl,
 });
 
-export const Trail = z.strictObject({
-  code: text, name: text, island, km: num, difficulty: z.string().nullable(),
-  duration: z.string().nullable(), url: httpsUrl,
+/** Só os trilhos com aviso. Um que não está aqui "não está na lista de fechados"; nunca dizemos que está aberto. */
+export const TrailStatus = z.strictObject({
+  code: z.string().regex(/^(?:PR|GR)C?\d\d[A-Z]{3}$/), state: z.enum(["fechado", "parcial", "manutencao"]), note: z.string().nullable(),
 });
 
 export const Shortcut = z.strictObject({
@@ -99,6 +99,7 @@ export const FILES = {
   "sea.json": envelope(z.array(Sea)),
   "tides.json": envelope(z.array(Tide)),
   "quakes.json": envelope(z.array(Quake)),
+  "trails.json": envelope(z.array(TrailStatus)),
   "news.json": envelope(z.array(NewsItem).max(40)),
   "status.json": Status,
 } as const;
@@ -112,6 +113,6 @@ export type Tide = z.infer<typeof Tide>;
 export type Quake = z.infer<typeof Quake>;
 export type NewsItem = z.infer<typeof NewsItem>;
 export type FuelPrice = z.infer<typeof FuelPrice>;
-export type Trail = z.infer<typeof Trail>;
+export type TrailStatus = z.infer<typeof TrailStatus>;
 export type Shortcut = z.infer<typeof Shortcut>;
 export type Status = z.infer<typeof Status>;

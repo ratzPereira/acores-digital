@@ -14,7 +14,8 @@ const quakes = file([{ time: iso(-120), lat: 38.6, lon: -27.6, depthKm: 5, magni
 const from = Math.floor(Date.now() / 3_600_000) * 3_600_000;
 const hours = file(IDS.map((island) => ({ island, sun: [{ sunrise: iso(-300), sunset: iso(300) }, { sunrise: iso(1140), sunset: iso(1740) }],
   hours: Array.from({ length: 36 }, (_, i) => ({ time: new Date(from + i * 3_600_000).toISOString(), temp: 17 - 4 * Math.sin(i / 4), rain: i > 5 && i < 12 ? (i - 5) / 3 : 0, cloud: i * 2.5, wind: 20 + i, gust: 40 + i, windDirDeg: 200 + i * 5, code: 2, uv: 1 })) })));
-const ALL = { "now.json": now(), "hours.json": hours, "sea.json": sea, "warnings.json": warnings, "forecast.json": forecast, "quakes.json": quakes };
+const trails = file([{ code: "PRC09SMI", state: "fechado", note: null }, { code: "GR01FLO", state: "parcial", note: "Etapa 2 Encerrada" }]);
+const ALL = { "trails.json": trails, "now.json": now(), "hours.json": hours, "sea.json": sea, "warnings.json": warnings, "forecast.json": forecast, "quakes.json": quakes };
 const serve = (page: Page, files: Record<string, object>) => page.route("**/dados/*.json", (r) => {
   const body = files[r.request().url().split("/").pop()!];
   return body ? r.fulfill({ json: body }) : r.fulfill({ status: 500 });
@@ -104,7 +105,7 @@ for (const [name, width, height] of SCREENS)
     expect(names.indexOf("Silveira")).toBeLessThan(names.indexOf("Biscoitos"));
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await shot(page, `praias-${name}`);
-    await page.locator(".praias a", { hasText: "Biscoitos" }).click();
+    await page.locator(".praias a[data-praia=biscoitos]").click();
     await expect(page).toHaveURL(/\/terceira\/biscoitos$/);
     await expect(page.locator("h2")).toHaveText("Biscoitos");
     await expect(page.locator(".veredito")).toHaveText("Ondas grandes, mais altas do que uma pessoa.");
@@ -237,4 +238,58 @@ test("sem relatos, ou sem os conseguir ler, nunca diz que não há caravelas", a
   up = false;
   await page.reload();
   await expect(page.locator(".relatos")).toHaveText("Não conseguimos ler o que as pessoas disseram.");
+});
+
+for (const [name, width, height] of SCREENS)
+  test(`${name}: trilhos acesos no mapa, um aberto e um fechado`, async ({ page }) => {
+    await serve(page, ALL);
+    await page.setViewportSize({ width, height });
+    await page.goto("/sao-miguel");
+    await page.getByRole("button", { name: /^Trilhos \(32\)$/ }).click();
+    await expect(page.locator(".tracados .traco")).toHaveCount(32);
+    await expect(page.locator(".tracados .fechado")).toHaveCount(1);
+    await expect(page.locator(".resumo-trilhos")).toHaveText("Um trilho está fechado nesta ilha.");
+    await page.waitForTimeout(700);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `trilhos-${name}`);
+    await page.locator(".praias a", { hasText: "Lagoa das Furnas" }).click();
+    await expect(page).toHaveURL(/\/sao-miguel\/trilhos\/prc06smi$/);
+    await expect(page.locator("h2")).toHaveText("Lagoa das Furnas");
+    await expect(page.locator(".conteudo")).toContainText("Não está na lista oficial de trilhos fechados.");
+    await expect(page.locator(".leitura")).toHaveText(/^Ao fim de 0,0\skm estás a \d+\sm de altitude\.$/);
+    await page.getByRole("slider", { name: "Posição no trilho" }).fill("100");
+    await expect(page.locator(".leitura")).toHaveText(/^Ao fim de 4,7\skm/);
+    await expect(page.locator(".andante")).toBeVisible();
+    await page.waitForTimeout(2500);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await shot(page, `trilho-${name}`);
+    // o traçado escolhido cabe na parte livre do ecrã
+    const line = (await page.locator(".escolhido").boundingBox())!;
+    expect(line.x).toBeGreaterThan(width > height ? width * 0.41 : 0);
+    expect(line.x + line.width).toBeLessThan(width);
+    expect(line.y).toBeGreaterThan(0);
+    expect(line.y + line.height).toBeLessThan(width > height ? height : height * 0.47);
+    await page.keyboard.press("Escape");
+    await page.locator(".praias a", { hasText: "Sanguinho" }).click();
+    await expect(page.locator(".trilho-fechado")).toContainText("Trilho fechado");
+    await expect(page.locator(".conteudo")).not.toContainText("Não está na lista");
+    await expect(page.locator(".conteudo")).not.toContainText("Dá tempo?");
+    await shot(page, `trilho-fechado-${name}`);
+  });
+
+test("sem a lista de fechados, um trilho nunca parece aberto", async ({ page }) => {
+  await serve(page, { ...ALL, "trails.json": undefined as never });
+  await page.goto("/pico/trilhos/pr19pic");
+  await expect(page.locator(".aviso.ilegivel").first()).toContainText("Não conseguimos ler se este trilho está fechado");
+  await expect(page.locator("h2")).toHaveText("Caminho das Lagoas");
+  await expect(page.locator(".conteudo")).toContainText("O traçado do Pico ainda não está nos dados abertos");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler que trilhos estão fechados");
+  await expect(page.locator(".conteudo")).not.toContainText("Nenhum trilho");
+});
+
+test("a página de privacidade diz o que se guarda", async ({ page }) => {
+  await page.goto("/privacidade");
+  await expect(page.locator("h1")).toHaveText("O que sabemos sobre ti");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
