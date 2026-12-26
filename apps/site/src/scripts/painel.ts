@@ -34,6 +34,12 @@ export function weatherAt(data: Data, id: IslandId, offset: number, now: number)
   return { t, w, sun, light: sun ? lightAt(sun, t) : ("noite" as const), sea: data.sea ? seaNow(data.sea.data, id, t) : [] };
 }
 
+/** Onde vai o sol, de 0 ao nascer a 1 ao pôr; null de noite. */
+export function sunSpan(sun: { sunrise: string; sunset: string } | null, t: number): number | null {
+  const k = sun ? (t - Date.parse(sun.sunrise)) / (Date.parse(sun.sunset) - Date.parse(sun.sunrise)) : -1;
+  return k >= 0 && k <= 1 ? k : null;
+}
+
 export function warningBlocks(file: Data["warnings"], id: IslandId, t: number, offset: number, now: number): HTMLElement[] {
   const view = warningsFor(file, id, now, t);
   if (view.kind === "ilegivel") return [el("p", { class: "aviso ilegivel" }, el("span", {}, "Não conseguimos ler os avisos do IPMA. Vê em ", ipma(), "."))];
@@ -82,7 +88,7 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
   const north = el("p", { class: "lado norte" }), south = el("p", { class: "lado sul" }), wind = el("p", { class: "lado vento" });
   const when = el("h3", { class: "quando", "aria-live": "off" });
   const back = el("button", { type: "button", class: "voltar" }, "Voltar a agora");
-  back.addEventListener("click", () => { onHour(0); ruler?.nodes[0]!.querySelector("input")!.focus(); });
+  back.addEventListener("click", () => { onHour(0); ruler?.input.focus(); });
   const hours = data.hours?.data.find((h) => h.island === id);
   const ruler = hours && upcoming([hours], id, now).length ? createRuler(hours, now, onHour) : null;
   const section = slice && canvas.getContext("2d") ? createSection(canvas, slice) : null;
@@ -116,9 +122,8 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
     const source = offset ? data.hours : data.now;
     facts.textContent = [sun && `Sol das ${azoresTime(sun.sunrise)} às ${azoresTime(sun.sunset)}, hora dos Açores.`, ruler && `UV até ${Math.round(uv)}, ${uvName(uv)}.`,
       source && `Open-Meteo, estimativa para ${island.ipmaPlace}, ${collected(source, now)}.`].filter(Boolean).join(" ");
-    const span = sun ? (t - Date.parse(sun.sunrise)) / (Date.parse(sun.sunset) - Date.parse(sun.sunrise)) : -1;
     section?.set({ cloud: w?.cloud ?? 0, rain: w?.rain ?? 0, wind: w?.wind ?? 0, windFromDeg: w?.windDirDeg ?? 0,
-      north: coast("norte")?.height ?? null, south: coast("sul")?.height ?? null, night: NIGHT[light], sun: span >= 0 && span <= 1 ? span : null });
+      north: coast("norte")?.height ?? null, south: coast("sul")?.height ?? null, night: NIGHT[light], sun: sunSpan(sun, t) });
   }
   return { nodes, set, stop: () => section?.stop() };
 }

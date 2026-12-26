@@ -5,7 +5,8 @@ import boxes from "../data/ilhas.json";
 import { ROUTE } from "../data/mapa";
 import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
 import { createScene, type Item } from "./cena.ts";
-import { beachAt, beachList, createBeach, rose, type Beaches } from "./praia.ts";
+import { loadReports } from "./participar.ts";
+import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { SPAN, daylight, hourLabel, hourStart, upcoming } from "./horas.ts";
@@ -99,7 +100,7 @@ function diving(id: IslandId, b: string): View {
   return camera.looking(n.offsetLeft - n.offsetWidth / 2 + pin.offsetLeft, n.offsetTop - n.offsetHeight / 2 + pin.offsetTop, free.x + free.w / 2, free.y + free.h * 0.52, z);
 }
 const aim = (): View => (open ? (beach ? diving(open, beach) : framing(open)) : WHOLE);
-const titleOf = () => (beach && open ? `${pinOf(open, beach)?.textContent}, ${nameOf(open)}` : open ? nameOf(open) : null);
+const titleOf = () => (beach && open ? `${pinOf(open, beach)?.querySelector("span")?.textContent}, ${nameOf(open)}` : open ? nameOf(open) : null);
 
 function show(id: IslandId | null, ms: number, b: string | null = null) {
   const hop = open !== null && id !== null && open !== id;
@@ -186,12 +187,12 @@ function lights() {
 }
 function paintBeaches(id: IslandId, now: number) {
   const n = nodes.get(id)!;
-  n.querySelectorAll(".rosa").forEach((x) => x.remove());
+  n.querySelectorAll(".sinais").forEach((x) => x.remove());
   for (const b of beaches?.[id] ?? []) {
     const pin = pinOf(id, b.id), at = beachAt(data, id, b, offset, now);
     if (!pin) continue;
     pin.dataset.nivel = String(at.level ?? "");
-    if (b.id === beach) pin.append(rose(b, at.coast?.waveDir ?? null, at.w?.windDirDeg ?? null, "mapa"));
+    if (b.id === beach) pin.append(signals(b, at, Math.min(210, map.clientWidth * (tall() ? 0.27 : 0.17)), Math.min(190, map.clientHeight * (tall() ? 0.1 : 0.24))));
   }
 }
 const time = $<HTMLInputElement>("#hora"), timeText = $("#hora-texto"), timeBox = $(".tempo");
@@ -264,7 +265,7 @@ async function load() {
     } catch { return null; }
   };
   const [now, hours, sea, warnings, forecast, quakes] = await Promise.all([
-    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json")]);
+    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), loadReports()]);
   // Se uma leitura falhar, fica a anterior: a hora continua à vista e passa sozinha a "pode ter mudado".
   data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes };
   [slices, beaches] = await Promise.all([slices ?? import("../data/cortes.json").then((m) => m.default, () => null),
@@ -283,7 +284,7 @@ addEventListener("popstate", () => { const [i, b] = fromUrl(); show(i, 500, b); 
 addEventListener("keydown", (e) => { if (e.key === "Escape" && open) go(beach ? open : null); });
 $("#todas").addEventListener("click", () => go(null));
 for (const b of document.querySelectorAll<HTMLElement>("[data-zoom]")) b.addEventListener("click", () => camera.zoom(Number(b.dataset.zoom)));
-new ResizeObserver(() => camera.fly(aim(), 0)).observe(map);
+new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open && beach) paintBeaches(open, Date.now()); }).observe(map);
 
 { const [i, b] = fromUrl(); show(i, 0, b); }
 void load();

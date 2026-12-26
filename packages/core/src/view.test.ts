@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exposure, hourAt, lightAt, reachName, seaNow, skyText, sunAt, uvName, windName, windSide, warningsFor, worstSea, type Hours, type Warning } from "./index.ts";
+import { arrival, bodyName, exposure, hourAt, lightAt, reachName, seaNow, skyText, sunAt, uvName, windForce, windName, windSide, warningsFor, worstSea, type Hours, type Warning } from "./index.ts";
 
 const now = Date.parse("2026-12-25T12:00:00Z");
 const w = (p: Partial<Warning> = {}): Warning => ({ area: "ACE", islands: ["terceira"], type: "Vento", level: "yellow", text: "",
@@ -78,8 +78,17 @@ describe("praias", () => {
     expect(exposure(north, 90)).toBeLessThan(0.7);
     expect([exposure("9".repeat(36), 123), exposure("0".repeat(36), 123)].map((v) => Math.round(v * 100))).toEqual([100, 0]);
   });
+  it("sabe por onde entra a ondulação, mesmo quando a terra tapa a direção principal", () => {
+    expect(arrival(north, 0)).toBe(0);
+    expect(arrival(north, 140)).toBe(90);
+    expect(arrival("0".repeat(36), 0)).toBeNull();
+  });
   it("diz em palavras o que chega, com fronteiras fixas", () => {
     expect([0, 0.39, 0.4, 1, 1.99, 2, 7].map((m) => reachName(m).level)).toEqual([0, 0, 1, 2, 2, 3, 3]);
+    expect(reachName(0.2).long).toBe("Quase sem ondas.");
+    expect(reachName(2.1).long).toBe("Ondas grandes, mais altas do que uma pessoa.");
+    expect([0.5, 1, 1.7, 3.4].map(bodyName)).toEqual(["pelo joelho", "pela cintura", "da altura de uma pessoa", "com mais do dobro da altura de uma pessoa"]);
+    expect([14.9, 15, 36, 56].map(windForce)).toEqual(["fraco", "moderado", "forte", "muito forte"]);
   });
   it("distingue vento do mar, de terra e de lado, também a passar pelo norte", () => {
     expect([windSide(350, 20), windSide(10, 190), windSide(0, 270), windSide(180, 181)]).toEqual(["mar", "terra", "lado", "mar"]);

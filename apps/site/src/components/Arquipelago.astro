@@ -27,7 +27,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
   `left:${pct(lon - boxes[id].w, boxes[id].e - boxes[id].w)};top:${pct(boxes[id].n - lat, boxes[id].n - boxes[id].s)}`;
 ---
 <Base title={beach ? `${beach.nome}, ${start!.name} · Na Ilha` : start ? `${start.name} · Na Ilha` : "Na Ilha · As nove ilhas dos Açores, agora"}>
-  <div class="app" data-ilha={island ?? ""} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
+  <div class="app" data-ilha={island ?? ""} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"} data-relatos={import.meta.env.PUBLIC_RELATOS_URL || ""}>
     <header class="topo">
       <a class="marca" href="/" data-ir="">Na Ilha</a>
       <p id="resumo" role="status"></p>

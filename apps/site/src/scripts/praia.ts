@@ -1,10 +1,12 @@
-/** As praias: a lista de uma ilha, a ficha de cada uma e a rosa desenhada no sítio, por cima do mapa. */
+/** As praias: a lista de uma ilha, a ficha de cada uma e as ondas e o vento desenhados no sítio, por cima do mapa. */
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { azoresTime } from "@acores/core/time";
-import { exposure, reachName, seaNow, skyText, uvName, windName, windSide } from "@acores/core/view";
+import { arrival, exposure, reachName, seaNow, skyText, uvName, windForce, windName, windSide } from "@acores/core/view";
 import { decimal, el } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
-import { capital, collected, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { NIGHT, capital, collected, sunSpan, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { createReports, joining, reportTag } from "./participar.ts";
+import { createPostcard } from "./postal.ts";
 
 export type Beach = { id: string; nome: string; tipo: "areia" | "piscina" | "zona"; lat: number; lon: number; vira: number; aberto: string; codigo: string; concelho: string; epoca: string; aproximado?: boolean };
 export type Beaches = Record<string, Beach[]>;
@@ -22,60 +24,95 @@ export function beachAt(data: Data, id: IslandId, b: Beach, offset: number, now:
 }
 
 export function beachList(data: Data, id: IslandId, beaches: Beach[]) {
-  const list = el("ul", { class: "praias" });
-  const note = el("p", { class: "nota" }, "As águas balneares oficiais de 2026, da mais abrigada para a mais exposta. Cálculo nosso, com a direção da ondulação ao largo e a terra à volta de cada praia. Não conta com rebentação, correntes nem marés, e não diz se é seguro nadar.");
+  const groups = el("div", { class: "grupos" });
+  const note = el("p", { class: "nota" }, "As águas balneares oficiais de 2026. A altura das ondas é um cálculo nosso, com a direção da ondulação ao largo e a terra à volta de cada praia. Não conta com rebentação, correntes nem marés, e não diz se é seguro nadar.");
   return {
-    nodes: [list, note],
+    nodes: [groups, note],
     set(offset: number, now: number) {
       const rows = beaches.map((b) => ({ b, at: beachAt(data, id, b, offset, now) })).sort((x, y) => (x.at.reach ?? 99) - (y.at.reach ?? 99) || x.b.nome.localeCompare(y.b.nome, "pt"));
-      list.replaceChildren(...rows.map(({ b, at }) => el("li", {}, el("a", { href: `/${id}/${b.id}`, "data-ir": id, "data-praia": b.id },
-        rose(b, at.coast?.waveDir ?? null, null, "mini"),
-        el("strong", {}, b.nome),
-        el("span", {}, at.reach === null ? "sem dados do mar" : reachName(at.reach).short)))));
+      groups.replaceChildren(...[0, 1, 2, 3, null].flatMap((level) => {
+        const some = rows.filter((r) => r.at.level === level);
+        if (!some.length) return [];
+        // o mesmo ponto que está no mapa: o título serve de legenda
+        return [el("h3", {}, el("i", { class: "sinal", "data-nivel": String(level ?? ""), "aria-hidden": "true" }), level === null ? "Sem dados do mar" : reachName(some[0]!.at.reach!).short),
+          el("ul", { class: "praias" }, ...some.map(({ b, at }) => el("li", {}, el("a", { href: `/${id}/${b.id}`, "data-ir": id, "data-praia": b.id },
+            el("strong", {}, b.nome), el("span", {}, !at.level ? "" : metres(at.reach!)), reportTag(`${id}/${b.id}`, now)))))];
+      }));
     },
   };
 }
+const metres = (m: number) => (m < 0.1 ? "menos de 0,1 m" : `${decimal(m)}\u00a0m`);
 
-const polar = (deg: number, r: number) => { const a = (deg * Math.PI) / 180; return `${(100 + r * Math.sin(a)).toFixed(1)} ${(100 - r * Math.cos(a)).toFixed(1)}`; };
-/** Setores azuis: mar aberto. Falhas: terra em frente. As setas vêm de onde vem a ondulação e o vento. */
-export function rose(b: Beach, waveFrom: number | null, windFrom: number | null, size: "mini" | "mapa"): SVGElement {
-  const inner = size === "mini" ? 34 : 62, outer = 88;
-  const sectors = [...b.aberto].map((c, i) => {
-    const r = inner + ((outer - inner) * Number(c)) / 9;
-    return c === "0" ? "" : `M${polar(i * 10 - 5, inner)}L${polar(i * 10 - 5, r)}A${r} ${r} 0 0 1 ${polar(i * 10 + 5, r)}L${polar(i * 10 + 5, inner)}A${inner} ${inner} 0 0 0 ${polar(i * 10 - 5, inner)}Z`;
-  }).join("");
-  const wave = waveFrom === null ? "" : `<g class="vaga" transform="rotate(${waveFrom} 100 100)">${(size === "mini" ? [6] : [2, 15, 28]).map((y, i) =>
-    size === "mini" ? `<path d="M78 ${y}h44l-22 30z"/>` : `<path style="animation-delay:${i * 0.3}s" d="M74 ${y + 3}q13 -8 26 0t26 0"/>`).join("")}</g>`;
-  const wind = windFrom === null ? "" : `<g class="ar" transform="rotate(${windFrom} 100 100)"><path d="M100 -14V16M92 8l8 8 8-8"/></g>`;
-  const t = document.createElement("template");
-  t.innerHTML = `<svg class="rosa ${size}" viewBox="-16 -16 232 232" aria-hidden="true"><circle cx="100" cy="100" r="${outer}"/><path class="mar-aberto" d="${sectors}"/>${wave}${wind}${size === "mapa" ? '<text x="100" y="54">N</text>' : ""}</svg>`;
-  return t.content.firstChild as SVGElement;
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg>';
+/** De onde vêm as ondas e o vento, dito por extenso no sítio. `rx` e `ry`: o espaço livre à volta da praia, em píxeis. */
+export function signals(b: Beach, at: ReturnType<typeof beachAt>, rx: number, ry: number): HTMLElement {
+  const out = el("div", { class: "sinais", "aria-hidden": "true" });
+  const spot = (deg: number, k = 1) => { const a = (deg * Math.PI) / 180; return { x: Math.sin(a) * rx * k, y: -Math.cos(a) * ry * k }; };
+  const reachTo = (deg: number) => { const p = spot(deg); return Math.hypot(p.x, p.y); };
+  const tag = (text: string, detail: string, deg: number | null, kind: string) => {
+    const t = el("div", { class: `sinal-nome ${kind}` });
+    if (deg !== null) { t.innerHTML = ARROW; (t.firstChild as SVGElement).style.transform = `rotate(${deg}deg)`; }
+    t.append(el("b", {}, text, detail && el("small", {}, detail)));
+    return t;
+  };
+  const tags: { node: HTMLElement; x: number; y: number; deg: number }[] = [];
+  const from = at.coast?.waveDir == null || at.level === null ? null : arrival(b.aberto, at.coast.waveDir);
+  if (at.level && from !== null) {
+    // as cristas só se veem onde há mar aberto: a terra recorta-as
+    const cut = [...b.aberto].map((c, i) => { const a = (i * Math.PI) / 18, r = Number(c) >= 5 ? 900 : 0; return `${(500 + r * Math.sin(a)).toFixed(0)}px ${(500 - r * Math.cos(a)).toFixed(0)}px`; });
+    const crests = Array.from({ length: 5 }, (_, i) => `<path style="--i:${i}" d="M-92 -14Q0 16 92 -14"/>`).join("");
+    const sea = el("div", { class: "cristas", "data-nivel": String(at.level), style: `clip-path:polygon(${cut.join(",")});--longe:${-reachTo(from) * 1.25}px` });
+    sea.innerHTML = `<svg viewBox="-500 -500 1000 1000"><g transform="rotate(${from})">${crests}</g></svg>`;
+    out.append(sea);
+    tags.push({ node: tag("As ondas vêm daqui", metres(at.reach!), from, "ondas"), ...spot(from), deg: from });
+  } else if (at.level !== null) tags.push({ node: tag("Quase sem ondas", "", null, "ondas"), ...spot(b.vira), deg: b.vira });
+  if (at.w) {
+    const deg = at.w.windDirDeg, detail = `${Math.round(at.w.wind)}\u00a0km/h`;
+    const air = el("div", { class: "sopro", style: `--longe:${-reachTo(deg)}px` });
+    air.innerHTML = `<svg viewBox="-500 -500 1000 1000"><g transform="rotate(${deg})">${[-40, -14, 14, 40].map((x, i) => `<path style="--i:${i}" d="M${x} 0v34"/>`).join("")}</g></svg>`;
+    out.append(air);
+    tags.push({ node: tag("O vento vem daqui", detail, deg, "vento"), ...spot(deg), deg });
+  }
+  // duas etiquetas no mesmo sítio: afastam-se na vertical, a seta de cada uma continua certa
+  const [one, two] = tags, gap = ry < 110 ? 43 : 56;
+  if (one && two && Math.abs(one.x - two.x) < 190 && Math.abs(one.y - two.y) < gap) {
+    const push = (gap - Math.abs(one.y - two.y)) / 2, up = one.y <= two.y ? -1 : 1;
+    one.y += up * push; two.y -= up * push;
+  }
+  const low = Math.max(0, -ry * 0.92 - Math.min(...tags.map((t) => t.y)));
+  for (const t of tags) { t.y += low; t.node.style.translate = `calc(${t.x.toFixed(0)}px - 50%) calc(${t.y.toFixed(0)}px - 50%)`; out.append(t.node); }
+  return out;
 }
 
 export function createBeach(data: Data, id: IslandId, b: Beach, now: number, onHour: (offset: number) => void) {
   const island = ISLANDS.find((i) => i.id === id)!;
+  const canvas = el("canvas", { "aria-hidden": "true" }) as HTMLCanvasElement, card = canvas.getContext("2d") ? createPostcard(canvas, b.vira, b.tipo === "areia") : null;
   const verdict = el("p", { class: "veredito" }), why = el("p", { class: "porque" }), alerts = el("div", { class: "avisos" }), facts = el("dl", { class: "factos" });
   const when = el("h3", { class: "quando" }), back = el("button", { type: "button", class: "voltar" }, "Voltar a agora"), source = el("p", { class: "nota" });
-  back.addEventListener("click", () => { onHour(0); ruler?.nodes[0]!.querySelector("input")!.focus(); });
+  back.addEventListener("click", () => { onHour(0); ruler?.input.focus(); });
   const hours = data.hours?.data.find((h) => h.island === id);
   const ruler = hours && upcoming([hours], id, now).length ? createRuler(hours, now, onHour) : null;
   const nodes = [
     el("p", { class: "caminho" }, el("a", { href: `/${id}`, "data-ir": id }, `← ${island.name}`)),
     el("h2", { class: "praia" }, b.nome),
     el("p", { class: "tipo" }, `${beachKind(b)}, virada a ${windName(b.vira)}, no concelho ${/^(Horta|Madalena|Calheta|Lagoa|Povoação|Ribeira|Praia)/.test(b.concelho) ? "da" : /^(Lajes|Velas)/.test(b.concelho) ? "das" : /^(Corvo)/.test(b.concelho) ? "do" : "de"} ${b.concelho}. Época balnear de 2026: ${b.epoca}.${b.aproximado ? " O sítio no mapa é aproximado." : ""}`),
-    verdict, why, alerts, facts,
+    card && el("div", { class: "postal" }, canvas), verdict, why, alerts, facts, joining ? createReports(`${id}/${b.id}`) : null,
     el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, "Não conseguimos ler a previsão das próximas horas.")])),
     el("div", { class: "bloco" }, el("h3", {}, "O que ainda não sabemos"),
-      el("p", {}, "Não temos informação sobre caravelas, a bandeira nem a qualidade da água aqui. Vais poder dizer o que vês quando a participação abrir. Na praia, vale sempre a bandeira e o que disser o nadador-salvador.")),
+      el("p", {}, joining ? "Não temos informação sobre a qualidade da água. O que dizem as pessoas não é oficial: na praia, vale sempre a bandeira e o que disser o nadador-salvador."
+        : "Não temos informação sobre caravelas, a bandeira nem a qualidade da água aqui. Vais poder dizer o que vês quando a participação abrir. Na praia, vale sempre a bandeira e o que disser o nadador-salvador.")),
     source,
-  ];
+  ].filter((n) => n !== null);
   function set(offset: number) {
     const at = beachAt(data, id, b, offset, now), { w, coast, reach } = at;
     const r = reach === null ? null : reachName(reach);
     verdict.textContent = r ? r.long : "Sem dados do mar para esta hora.";
-    const side = w && windSide(b.vira, w.windDirDeg);
-    why.textContent = [coast && coast.height !== null && coast.waveDir !== null && `Ao largo há ondas de ${decimal(coast.height)}\u00a0m, de ${windName(coast.waveDir)}.`,
-      w && `O vento sopra ${side === "mar" ? "do mar" : side === "terra" ? "de terra" : "de lado"}, a ${Math.round(w.wind)}\u00a0km/h.`].filter(Boolean).join(" ");
+    const side = w && windSide(b.vira, w.windDirDeg), km = w && `${Math.round(w.wind)}\u00a0km/h`;
+    why.textContent = [coast && coast.height !== null && coast.waveDir !== null && reach !== null && (reach < coast.height * 0.7
+        ? `No mar alto há ondas de ${decimal(coast.height)}\u00a0m, de ${windName(coast.waveDir)}, mas a terra à volta tapa ${reach < coast.height * 0.25 ? "quase todas" : "parte delas"}.`
+        : `Vêm de ${windName(coast.waveDir)}, com pouca terra a tapá-las.`),
+      w && `Vento ${windForce(w.wind)}, a ${km}, ${side === "mar" ? "do mar para terra" : side === "terra" ? "da terra para o mar" : "de lado"}.`].filter(Boolean).join(" ");
+    card?.set({ cloud: w?.cloud ?? 0, rain: w?.rain ?? 0, wind: w?.wind ?? 0, windFromDeg: w?.windDirDeg ?? 0, night: NIGHT[at.light], sun: sunSpan(at.sun, at.t) }, reach);
     alerts.replaceChildren(...warningBlocks(data.warnings, id, at.t, offset, now));
     const uv = offset || !hours ? null : upcoming([hours], id, now)[0]?.uv ?? null;
     const uvNow = offset && w && "uv" in w ? (w.uv as number | null) : uv;
@@ -83,13 +120,13 @@ export function createBeach(data: Data, id: IslandId, b: Beach, now: number, onH
     facts.replaceChildren(
       fact("Água", coast?.seaTemp == null ? "sem dados" : `${Math.round(coast.seaTemp)}°`, "ao largo"),
       fact("Ar", w ? `${Math.round(w.temp)}°` : "sem dados", w ? skyText(w) : ""),
-      fact("UV", uvNow === null ? "sem dados" : String(Math.round(uvNow)), uvNow === null ? "" : at.light === "noite" ? "é de noite" : uvName(uvNow)));
+      fact("Força do sol", uvNow === null ? "sem dados" : capital(at.light === "noite" ? "nenhuma" : uvName(uvNow).replace(/o$/, "a")), uvNow === null ? "" : at.light === "noite" ? "é de noite" : `UV ${Math.round(uvNow)}`));
     when.textContent = offset ? capital(hourLabel(at.t, offset, now)) : "Próximas 24 horas";
     back.hidden = !offset;
     ruler?.set(offset);
-    source.textContent = ["A ondulação que chega é um cálculo nosso, com a terra que tapa a praia. Não conta com rebentação, correntes nem marés, e não diz se é seguro nadar.",
+    source.textContent = ["A altura das ondas é um cálculo nosso, com a terra que tapa a praia. Ao rebentar podem ser bem maiores. Não conta com correntes nem marés, e não diz se é seguro nadar.",
       data.sea && `Mar: Open-Meteo, ${collected(data.sea, now)}.`, (offset ? data.hours : data.now) && `Tempo: Open-Meteo, para ${island.ipmaPlace}, ${collected((offset ? data.hours : data.now)!, now)}.`,
       `Nome e época: Jornal Oficial dos Açores, água balnear ${b.codigo}. Local: APA e OpenStreetMap.`, at.sun && `Sol das ${azoresTime(at.sun.sunrise)} às ${azoresTime(at.sun.sunset)}.`].filter(Boolean).join(" ");
   }
-  return { nodes, set, stop() {} };
+  return { nodes, set, stop() { card?.stop(); } };
 }

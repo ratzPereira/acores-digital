@@ -84,3 +84,13 @@ O [registo dos Percursos Pedestres Homologados](https://sma.idea.azores.gov.pt/g
 | APA, classificação da qualidade da água (SNIRH) | Existe e responde, mas sem licença declarada. **Falta autorização** para a mostrar |
 | OpenStreetMap | ✅ ODbL. Só para a localização |
 | NASA Black Marble 2016 | ✅ Domínio público, com crédito |
+
+### Participação: limites gratuitos da Cloudflare (2026-12-26)
+
+| Serviço | Grátis |
+| --- | --- |
+| [Workers](https://developers.cloudflare.com/workers/platform/limits/) | ✅ 100 000 pedidos por dia, 10 ms de processador por pedido, 5 tarefas agendadas por conta |
+| [D1](https://developers.cloudflare.com/d1/platform/pricing/) | ✅ 5 milhões de linhas lidas e 100 000 escritas por dia, 500 MB por base de dados. Passado o limite dá erro, não cobra |
+| [Turnstile](https://developers.cloudflare.com/turnstile/plans/) | ✅ Sem limite de verificações. Não usado por agora |
+
+Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedidos por hora.

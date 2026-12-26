@@ -35,3 +35,19 @@
 - **Cor dos pontos.** Azul-claro cheio quer dizer mais ondulação. Verde, amarelo e vermelho ficam reservados para as bandeiras.
 - **Oceano, nuvens, chuva e vento** cobrem o mapa todo. Entre ilhas os valores são interpolados, e o crédito di-lo. O céu abre um pouco por cima da terra e fica por baixo dos nomes. O detalhe baixa sozinho em aparelhos lentos.
 - **Noite.** Luzes da NASA Black Marble de 2016. São Jorge e Corvo quase não têm luz porque o satélite quase não a regista.
+
+## Ficha da praia mais clara (2026-12-26)
+
+- **A roda saiu.** O João não percebeu o que era, e tinha razão: mostrava direções sem as dizer. No lugar dela, o mapa tem ondas a avançar para a praia e etiquetas por extenso ("As ondas vêm daqui"). A ficha abre com as ondas desenhadas ao lado de uma pessoa de 1,70 m, à mesma escala.
+- **Palavras de todos os dias.** "Ondas grandes, mais altas do que uma pessoa" em vez de "ondulação forte". Os limites não mudaram: 0,4 m, 1 m e 2 m. A nota diz que ao rebentar podem ser bem maiores.
+- **Lista por grupos.** O título de cada grupo leva o mesmo ponto do mapa e serve de legenda.
+- **Força do vento** pelas classes do IPMA: fraco, moderado, forte, muito forte.
+
+## Participação (2026-12-26)
+
+- **Feita, mas desligada.** Só aparece quando `PUBLIC_RELATOS_URL` tiver endereço. Falta a conta Cloudflare do João: ver `ligar-participacao.md`.
+- **Quatro perguntas com respostas fechadas:** caravelas, bandeira, mar e gente. Sem texto livre nem fotografias, não há o que moderar.
+- **Prazos:** caravelas 6 horas, bandeira e mar 3, gente 2. Mostra sempre quantas pessoas e a hora. Respostas contrárias aparecem todas, a de maior cuidado primeiro.
+- **Dados pessoais.** Não se guarda o IP nem a localização. Guardam-se dois códigos cifrados com um segredo (um da pessoa em cada praia, outro da ligação), apagados com a resposta ao fim de 24 a 25 horas. Continuam a ser dados pseudonimizados: antes de abrir ao público falta uma página de privacidade.
+- **Contra abusos:** três pessoas por ligação em cada pergunta e 40 respostas por hora. Não é um só porque nas redes móveis muita gente partilha a mesma ligação. Alguém com vários acessos à internet ainda pode mentir.
+- **Sem verificação da Cloudflare (Turnstile).** É gratuita, mas obrigava o browser a carregar um script de fora. Fica como próximo passo se houver abuso.

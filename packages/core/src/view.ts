@@ -72,13 +72,26 @@ export function exposure(open: string, fromDeg: number): number {
   }
   return all ? sum / all : 0;
 }
-/** Em palavras, a altura que chega. Nunca é um conselho para nadar. */
-export function reachName(m: number): { level: 0 | 1 | 2 | 3; short: string; long: string } {
-  if (m < 0.4) return { level: 0, short: "quase sem ondulação", long: "A ondulação quase não chega aqui." };
-  if (m < 1) return { level: 1, short: "pouca ondulação", long: "Chega aqui pouca ondulação." };
-  if (m < 2) return { level: 2, short: "ondulação moderada", long: "Chega aqui ondulação moderada." };
-  return { level: 3, short: "ondulação forte", long: "Chega aqui ondulação forte." };
+/** De que lado a ondulação entra na praia: a direção aberta que traz mais energia. null se a terra tapa tudo. */
+export function arrival(open: string, fromDeg: number): number | null {
+  let best = 0, at: number | null = null;
+  for (let i = 0; i < open.length; i++) {
+    const e = Math.max(0, Math.cos(((i * 10 - fromDeg) * Math.PI) / 180)) ** 6 * Number(open[i]);
+    if (e > best) { best = e; at = i * 10; }
+  }
+  return at;
 }
+const WAVES = ["Quase sem ondas", "Ondas pequenas", "Ondas médias", "Ondas grandes"] as const;
+/** Em palavras de todos os dias, a altura que chega. Nunca é um conselho para nadar. */
+export function reachName(m: number): { level: 0 | 1 | 2 | 3; short: (typeof WAVES)[number]; long: string } {
+  const level = m < 0.4 ? 0 : m < 1 ? 1 : m < 2 ? 2 : 3;
+  return { level, short: WAVES[level], long: level ? `${WAVES[level]}, ${bodyName(m)}.` : `${WAVES[0]}.` };
+}
+/** A mesma altura, comparada com uma pessoa de 1,70 m. */
+export const bodyName = (m: number) =>
+  m < 0.6 ? "pelo joelho" : m < 1.15 ? "pela cintura" : m < 1.5 ? "pelo peito" : m < 1.9 ? "da altura de uma pessoa" : m < 3.4 ? "mais altas do que uma pessoa" : "com mais do dobro da altura de uma pessoa";
+/** Classes de vento do IPMA. */
+export const windForce = (kmh: number) => (kmh < 15 ? "fraco" : kmh < 36 ? "moderado" : kmh <= 55 ? "forte" : "muito forte");
 /** De onde vem o vento, para quem está na praia virado para o mar. */
 export function windSide(faces: number, fromDeg: number): "mar" | "terra" | "lado" {
   const d = Math.abs(((fromDeg - faces + 540) % 360) - 180);

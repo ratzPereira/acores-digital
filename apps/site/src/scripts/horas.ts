@@ -32,6 +32,7 @@ export function createRuler(hours: Hours, now: number, onHour: (offset: number) 
   const y = (v: number) => 90 - ((v - min) / Math.max(3, max - min)) * 78;
   const line = list.map((h, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(h.temp).toFixed(1)}`).join("");
   const wettest = Math.max(...list.map((h) => h.rain));
+  const first = list.findIndex((h) => h.rain > 0);
   const svg = (inner: string, cls: string) => {
     const t = document.createElement("template");
     t.innerHTML = `<svg class="${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
@@ -53,15 +54,15 @@ export function createRuler(hours: Hours, now: number, onHour: (offset: number) 
   const strip = (name: string, value: string, body: Node) => el("div", { class: "faixa" }, el("p", {}, el("b", {}, name), ` ${value}`), body);
   const plot = el("div", { class: "grafico" },
     strip("Temperatura", `${Math.round(min)}° a ${Math.round(max)}°`, el("div", { class: "linha" }, svg(`<path class="area" d="${line}L100 100L0 100Z"/><path class="traco" d="${line}" vector-effect="non-scaling-stroke"/>`, "curva"), dot)),
-    strip("Chuva", wettest > 0 ? `até ${decimal(wettest)} mm por hora` : "não prevista", bars),
-    strip("Vento", "km/h", winds), ticks, el("div", { class: "cursor", "aria-hidden": "true" }), input);
+    strip("Chuva", first < 0 ? "não prevista" : `${first ? `a partir das ${azoresTime(list[first]!.time)}` : "já a começar"}, até ${decimal(wettest)} mm por hora`, bars),
+    strip("Vento", "em km/h, a seta mostra para onde vai", winds), ticks, el("div", { class: "cursor", "aria-hidden": "true" }), input);
   plot.style.setProperty("--sol-e-noite", daylight(hours.sun, from, last, "transparent", "#F6F3EC1A"));
   const table = el("details", { class: "tabela" }, el("summary", {}, "Ver as horas em tabela"),
     el("table", {}, el("thead", {}, el("tr", {}, ...["Hora", "Céu", "Temp.", "Chuva", "Vento"].map((h) => el("th", { scope: "col" }, h)))),
       el("tbody", {}, ...list.map((h) => el("tr", {}, el("th", { scope: "row" }, azoresTime(h.time)), el("td", {}, skyText(h)), el("td", {}, `${Math.round(h.temp)}°`),
         el("td", {}, `${decimal(h.rain)} mm`), el("td", {}, `${windName(h.windDirDeg)}, ${Math.round(h.wind)}`))))));
   return {
-    nodes: [plot, table], last,
+    nodes: [el("p", { class: "dica" }, "Arrasta no gráfico para veres outra hora."), plot, table], input, last,
     set(offset: number) {
       const i = Math.min(offset, last), h = list[i]!;
       input.value = String(i);

@@ -1,0 +1,11 @@
+// Ver docs/ligar-participacao.md. O segredo SEGREDO põe-se com `wrangler secret put`, nunca aqui.
+{
+  "name": "na-ilha-participar",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": { "ORIGENS": "https://nailha.pt" },
+  "d1_databases": [{ "binding": "DB", "database_name": "na-ilha", "database_id": "por-preencher" }],
+  "triggers": { "crons": ["23 * * * *"] }
+}

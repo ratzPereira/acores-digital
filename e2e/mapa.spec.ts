@@ -107,9 +107,9 @@ for (const [name, width, height] of SCREENS)
     await page.locator(".praias a", { hasText: "Biscoitos" }).click();
     await expect(page).toHaveURL(/\/terceira\/biscoitos$/);
     await expect(page.locator("h2")).toHaveText("Biscoitos");
-    await expect(page.locator(".veredito")).toHaveText("Chega aqui ondulação forte.");
+    await expect(page.locator(".veredito")).toHaveText("Ondas grandes, mais altas do que uma pessoa.");
     await expect(page.locator(".conteudo")).toContainText("Não temos informação sobre caravelas");
-    await expect(page.locator(".rosa.mapa")).toHaveCount(1);
+    await expect(page.locator(".sinal-nome")).toHaveText([/^As ondas vêm daqui/, /^O vento vem daqui/]);
     await page.waitForTimeout(1500);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await shot(page, `praia-${name}`);
@@ -121,7 +121,7 @@ test("sem dados do mar, a praia di-lo em vez de parecer calma", async ({ page })
   await serve(page, { ...ALL, "sea.json": undefined as never });
   await page.goto("/faial/porto-pim");
   await expect(page.locator(".veredito")).toHaveText("Sem dados do mar para esta hora.");
-  await expect(page.locator(".conteudo")).not.toContainText("quase não chega");
+  await expect(page.locator(".conteudo")).not.toContainText(/quase sem ondas/i);
 });
 
 test("sem a previsão por horas, não há régua e o resto continua", async ({ page }) => {
@@ -194,4 +194,47 @@ test("no telemóvel, a praia fica no sítio certo da fotografia mesmo com zoom m
   expect(off.x).toBeLessThan(6);
   expect(off.y).toBeLessThan(6);
   expect(off.snap).toBeLessThan(6); // um píxel de arredondamento nunca chega a 6 no ecrã
+});
+
+/** Liga a participação só neste teste: na build de produção sem endereço ela não aparece. */
+const join = async (page: Page, answer: (body: { tipo: string; valor: string | null } | null) => { status?: number; json?: object }) => {
+  await page.route(/\/faial\/porto-pim\/?$/, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace(/data-relatos(="")?(?=[\s>])/, 'data-relatos="/relatos"') }); });
+  await page.route("**/relatos", (r) => r.fulfill(answer(r.request().postDataJSON())));
+};
+const said = (caravelas: object[]) => ({ agora: iso(0), praias: { "faial/porto-pim": { caravelas } } });
+
+for (const [name, width, height] of SCREENS)
+  test(`${name}: ler e dizer o que se vê na praia`, async ({ page }) => {
+    await serve(page, ALL);
+    await join(page, (b) => ({ json: said([{ valor: "algumas", pessoas: b?.valor === "algumas" ? 3 : 2, ultimo: iso(-20) }]) }));
+    await page.setViewportSize({ width, height });
+    await page.goto("/faial/porto-pim");
+    await expect(page.locator(".relatos")).toContainText(/Algumas caravelas\s*segundo 2 pessoas, a última às/);
+    await page.getByRole("button", { name: "Estás na praia? Diz o que vês" }).click();
+    const some = page.getByRole("group", { name: "Vês caravelas?" }).getByRole("button", { name: "Algumas" });
+    await some.click();
+    await expect(some).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".relatos")).toContainText("segundo 3 pessoas");
+    await expect(page.locator(".resposta")).toContainText("Obrigado");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await some.scrollIntoViewIfNeeded();
+    await shot(page, `participar-${name}`);
+    await page.locator(".caminho a").click();
+    await expect(page.locator(".dito")).toContainText("Algumas caravelas, segundo 3 pessoas");
+  });
+
+test("sem relatos, ou sem os conseguir ler, nunca diz que não há caravelas", async ({ page }) => {
+  await serve(page, ALL);
+  let up = true;
+  await join(page, (b) => (b ? { status: 503, json: {} } : up ? { json: { agora: iso(0), praias: {} } } : { status: 503, json: {} }));
+  await page.goto("/faial/porto-pim");
+  await expect(page.locator(".relatos")).toHaveText("Ninguém disse nada nas últimas horas.");
+  await page.getByRole("button", { name: "Estás na praia? Diz o que vês" }).click();
+  const none = page.getByRole("button", { name: "Não vejo nenhuma" });
+  await none.click();
+  await expect(page.locator(".resposta")).toContainText("Não conseguimos guardar");
+  await expect(none).toHaveAttribute("aria-pressed", "false");
+  up = false;
+  await page.reload();
+  await expect(page.locator(".relatos")).toHaveText("Não conseguimos ler o que as pessoas disseram.");
 });
