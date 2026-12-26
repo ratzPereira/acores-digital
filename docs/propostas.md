@@ -46,5 +46,5 @@ O João aprovou o aspeto atual e quer, no fim, mais beleza e mais detalhe em tod
 
 ## Fontes novas, por aprovar (2026-12-26)
 
-- **Preços dos combustíveis automáticos.** O Jornal Oficial tem endereços previsíveis e o texto lê-se bem. Um job podia procurar o despacho no fim de cada mês e poupar a atualização à mão. A spec pede à mão, por isso fica à espera do João.
-- **Avisos da Proteção Civil.** Tem uma [API pública e documentada](https://www.prociv.azores.gov.pt/developer), sem chave, com avisos do tempo, comunicados de sismos e notas à população. Respondeu bem a 2026-12-26. Serve para as páginas `/avisos` e `/sismos`. Falta confirmar as condições de uso.
+- **Preços dos combustíveis automáticos.** O João aprovou a 2026-12-26, mas o Jornal Oficial respondeu 403 ao programa que ia fazer a recolha. Parámos. Só avança com autorização deles (pedido em `pedidos.md`). Até lá, os preços mudam-se à mão.
+- **Comunicados da Proteção Civil.** Aprovado e feito: sismos sentidos no painel da ilha e em `/sismos`. Os avisos do tempo que lá vêm são os do IPMA, que já temos.

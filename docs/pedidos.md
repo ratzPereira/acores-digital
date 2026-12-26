@@ -162,3 +162,18 @@ Podem dar-nos uma chave? Em que condições?
 
 Obrigado,
 [nome]
+
+## Jornal Oficial dos Açores
+
+**Assunto:** Leitura automática dos preços dos combustíveis
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Mostro os preços máximos dos combustíveis e do gás, com ligação ao despacho no Jornal Oficial. Gostava que um programa nosso consultasse a pesquisa pública de atos (jo.azores.gov.pt/api/public/search/ato) uma vez por dia, nos últimos dias de cada mês. O vosso site recusou esse pedido automático.
+
+Podem autorizar, ou indicar outra forma de receber esses despachos?
+
+Obrigado,
+[nome]

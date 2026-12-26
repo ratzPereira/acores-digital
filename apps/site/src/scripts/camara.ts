@@ -1,7 +1,7 @@
 /** Câmara do mapa: voar, arrastar, roda do rato e dois dedos. Não sabe nada de ilhas nem de dados. */
 export type View = { cx: number; cy: number; z: number };
-/** O mundo é desenhado oito vezes maior e reduzido: o browser arredonda as imagens ao píxel antes de ampliar, e assim o erro não se vê. */
-export const HOME = 1 / 8;
+/** O mundo é desenhado 32 vezes maior e reduzido: o browser arredonda as imagens ao píxel antes de ampliar, e assim o erro não se vê. */
+export const HOME = 1 / 32;
 export const WHOLE: View = { cx: 0, cy: 0, z: HOME };
 type Options = {
   map: HTMLElement; world: HTMLElement;

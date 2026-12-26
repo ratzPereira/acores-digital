@@ -58,6 +58,12 @@ export const Quake = z.strictObject({
   nearest: island.nullable(), distanceKm: num, felt: z.string().nullable(),
 });
 
+/** Um sismo sentido, tal como o CIVISA o comunicou. O que não se conseguiu ler do texto fica a null. */
+export const Felt = z.strictObject({
+  id: z.number().int().positive(), time: utc, islands: z.array(island), magnitude: z.number().min(0).max(10).nullable(),
+  epicentre: text.nullable(), intensity: z.string().regex(/^[IVX]+(\/[IVX]+)?$/).nullable(), text,
+});
+
 export const NewsItem = z.strictObject({
   id: text, title: text, url: httpsUrl, outlet: text, firstSeenAt: utc, islands: z.array(island),
 });
@@ -104,6 +110,7 @@ export const FILES = {
   "sea.json": envelope(z.array(Sea)),
   "tides.json": envelope(z.array(Tide)),
   "quakes.json": envelope(z.array(Quake)),
+  "felt.json": envelope(z.array(Felt)),
   "trails.json": envelope(z.array(TrailStatus)),
   "news.json": envelope(z.array(NewsItem).max(40)),
   "status.json": Status,
@@ -116,6 +123,7 @@ export type Warning = z.infer<typeof Warning>;
 export type Sea = z.infer<typeof Sea>;
 export type Tide = z.infer<typeof Tide>;
 export type Quake = z.infer<typeof Quake>;
+export type Felt = z.infer<typeof Felt>;
 export type NewsItem = z.infer<typeof NewsItem>;
 export type FuelPrice = z.infer<typeof FuelPrice>;
 export type Contact = z.infer<typeof Contact>;

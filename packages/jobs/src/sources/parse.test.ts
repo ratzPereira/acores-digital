@@ -8,13 +8,14 @@ import { parse as warnings } from "./ipma-warnings/parse.ts";
 import { parse as hours } from "./openmeteo-hours/parse.ts";
 import { parse as now } from "./openmeteo-now/parse.ts";
 import { parse as sea } from "./openmeteo-sea/parse.ts";
+import { parse as felt } from "./prociv-felt/parse.ts";
 import { parseAlerts, parseGreat } from "./visitazores-trails/parse.ts";
 
 const real = (id: string) => JSON.parse(readFileSync(new URL(`./${id}/fixtures/real.json`, import.meta.url), "utf8"));
 const terceira = ISLANDS.find((i) => i.id === "terceira")!;
 const parsers = {
   "ipma-warnings": warnings, "ipma-seismic": seismic, "ipma-forecast": (r: unknown) => forecast(r, terceira),
-  "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea,
+  "prociv-felt": felt, "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea,
 };
 
 describe.each(Object.entries(parsers))("%s", (_id, parse) => {
@@ -148,4 +149,38 @@ describe("trilhos fechados", () => {
     ["lista sumida sem o dizer", alerts.replace(/<div class="view-content">[\s\S]*?(?=<div class="attachment)/, "")]])("%s é erro, não é 'nada fechado'", (_n, html) => {
     expect(() => parseAlerts(html)).toThrow();
   });
+});
+
+describe("sismos sentidos", () => {
+  const raw = real("prociv-felt") as { idalerta: string; aviso: string; data: string; codigo_tipo: string }[];
+  const out = felt(raw), one = (id: number) => out.find((f) => f.id === id)!;
+  it("lê todos os comunicados reais, sem campos em falta", () => {
+    expect(FILES["felt.json"].shape.data.parse(out)).toEqual(out);
+    expect(out).toHaveLength(43); // 45 comunicados, e dois são atualizações de outros
+    for (const f of out) expect([f.magnitude, f.epicentre, f.intensity, f.islands.length > 0], String(f.id)).not.toContain(null);
+  });
+  it("passa a hora dos Açores para UTC, no verão e no inverno, e não confunde o dia do sismo com o do comunicado", () => {
+    expect(one(3613).time).toBe("2026-11-05T00:51:00.000Z"); // 23:51 de 4 de novembro
+    expect(one(3603).time).toBe("2026-10-26T20:28:00.000Z");
+    expect(one(3602).time).toBe("2026-10-22T16:14:00.000Z");
+  });
+  it("sabe em que ilhas se sentiu, mesmo com freguesias de nome enganador", () => {
+    expect(one(3529).islands).toEqual(["sao-miguel"]); // Faial da Terra
+    expect(one(3567).islands).toEqual(["terceira"]); // São Mateus da Calheta
+    expect(one(3571).islands).toEqual(["faial"]); // epicentro ao pé do Pico, sentido na Horta
+    expect(one(3609).islands).toEqual(["sao-miguel", "terceira"]);
+  });
+  it("a atualização tapa o primeiro comunicado", () => {
+    expect(one(3516)).toBeDefined();
+    expect(out.some((f) => f.id === 3515)).toBe(false);
+  });
+  it("um sismo de 31 de dezembro comunicado em janeiro fica no ano certo", () => {
+    const [f] = felt([{ ...raw[0]!, data: "01 de Janeiro de 2027", aviso: raw[0]!.aviso.replace("do dia 27 de novembro", "do dia 31 de dezembro") }]);
+    expect(f!.time).toBe("2026-12-31T23:00:00.000Z");
+  });
+  it("um texto diferente do costume aparece na mesma, sem inventar valores", () => {
+    const [f] = felt([{ ...raw[0]!, aviso: "Crise sísmica em curso na ilha de São Jorge." }]);
+    expect(f).toMatchObject({ magnitude: null, epicentre: null, intensity: null, islands: ["sao-jorge"], text: "Crise sísmica em curso na ilha de São Jorge." });
+  });
+  it("só avisos do tempo dá uma lista vazia", () => expect(felt(raw.filter((a) => a.codigo_tipo === "1"))).toEqual([]));
 });

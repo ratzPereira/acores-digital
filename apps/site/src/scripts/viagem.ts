@@ -8,7 +8,8 @@ import boxes from "../data/ilhas.json";
 import raw from "../data/viagens.json";
 import { decimal, el } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
-import { capital, collected, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { capital, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { collected } from "./sentidos.ts";
 
 type Points = [x: number, y: number][];
 export type Crossing = { id: string; de: string; para: string; ilhas: [IslandId, IslandId]; escalas: string[]; minutos: number; km: number; verao: boolean; wide: Points; tall: Points };
@@ -92,6 +93,10 @@ export function nearStop(id: IslandId, lat: number, lon: number): HTMLElement {
   return p;
 }
 
+const picture = (id: IslandId) => el("img", { src: `/ilhas/${id}-320.webp`, alt: "", loading: "lazy", draggable: "false" });
+/** As duas ilhas da viagem, com o barco pelo meio. É um desenho: não diz onde o barco está. */
+const voyage = (a: IslandId, b: IslandId) => el("div", { class: "travessia", "aria-hidden": "true" }, picture(a),
+  svg('<svg viewBox="0 0 200 60"><path class="linha" d="M4 34Q100 6 196 34"/><g class="barquinho"><path d="M-15 0H15L10 8H-10Z" fill="#F6F3EC"/><path d="M-8 -7H6V0H-8Z" fill="#FFB547"/><path d="M-3 -12H1V-7H-3Z" fill="#F6F3EC"/></g></svg>'), picture(b));
 const link = (href: string, text: string) => el("a", { href }, text);
 const and = (list: string[]) => list.join(", ").replace(/, ([^,]*)$/, " e $1");
 const summer = "Só de junho a setembro";
@@ -104,8 +109,7 @@ function buses(id: IslandId): HTMLElement[] {
 
 export function travelList(id: IslandId): HTMLElement[] {
   const all = CROSSINGS.filter((c) => c.ilhas.includes(id)).sort((a, b) => a.minutos - b.minutos), air = raw.aeroportos[id];
-  const item = (c: Crossing) => { const f = from(c, id); return el("li", {}, el("a", { href: `/${id}/${TRAVEL}${c.id}`, "data-ir": id, "data-praia": TRAVEL + c.id },
-    el("strong", {}, nameOf(f.to)), el("span", {}, lasts(c.minutos)), el("small", { class: "dito" }, `${f.start} → ${f.end}${f.stops.length ? `, passa por ${and(f.stops)}` : ""}`))); };
+  const item = (c: Crossing) => { const f = from(c, id); return el("li", { class: "destino" }, el("a", { href: `/${id}/${TRAVEL}${c.id}`, "data-ir": id, "data-praia": TRAVEL + c.id }, picture(f.to), el("strong", {}, nameOf(f.to)), el("span", {}, lasts(c.minutos)), el("small", { class: "dito" }, `${f.start} → ${f.end}${f.stops.length ? `, passa por ${and(f.stops)}` : ""}`))); };
   const group = (title: string, list: Crossing[]) => (list.length ? [el("h4", {}, title), el("ul", { class: "praias" }, ...list.map(item))] : []);
   const flights = (mode: "departure" | "arrival") => `https://www.azoresairlines.pt/pt-pt/flight-status?mode=${mode}&${mode}=${air.iata}&date=TD`;
   return [
@@ -133,6 +137,7 @@ export function createCrossing(data: Data, id: IslandId, c: Crossing, now: numbe
     el("p", { class: "caminho" }, el("a", { href: `/${id}`, "data-ir": id }, `← ${nameOf(id)}`)),
     el("h2", { class: "praia" }, `${f.start} → ${f.end}`),
     el("p", { class: "tipo" }, `De barco, ${nameOf(id)} → ${nameOf(f.to)}${f.stops.length ? `, passa por ${and(f.stops)}` : ", sem paragens"}.`),
+    voyage(id, f.to),
     inSeason(c.verao, now) ? null : el("p", { class: "aviso trilho-fechado" }, svg('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0B2530"/><path d="M6.5 12h11" stroke="#F6F3EC" stroke-width="3.4" stroke-linecap="round"/></svg>'),
       el("span", {}, el("strong", {}, "Fora de época"), `${summer}, segundo o OpenStreetMap. Confirma na Atlânticoline.`)),
     el("dl", { class: "factos" }, fact("Duração", lasts(c.minutos), "aproximada"), fact("Distância", `${c.km}`, "quilómetros"), fact("Época", c.verao ? "Verão" : "Anual", c.verao ? "junho a setembro" : "todo o ano")),

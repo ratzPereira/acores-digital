@@ -1,0 +1,30 @@
+/* Sismos sentidos: a força em oito barras que crescem, do mostarda ao vermelho */
+.forca { display: inline-flex; align-items: flex-end; gap: 3px; height: 2rem; }
+.forca b { width: 0.4rem; height: calc(28% + var(--k, 0) * 10%); border-radius: 2px; background: #F6F3EC2B; }
+.forca b:nth-child(2) { height: 38%; } .forca b:nth-child(3) { height: 48%; } .forca b:nth-child(4) { height: 58%; }
+.forca b:nth-child(5) { height: 69%; } .forca b:nth-child(6) { height: 79%; } .forca b:nth-child(7) { height: 90%; } .forca b:nth-child(8) { height: 100%; }
+.forca .cheio { background: #FFD36B; }
+.forca .cheio:nth-child(n + 5) { background: #FF9A3C; }
+.forca .cheio:nth-child(n + 7) { background: #FF6B5E; }
+.sentidos { list-style: none; margin: 0; padding: 0; }
+.sentidos li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.1rem 0.9rem; padding: 0.7rem 0; border-top: 1px solid #F6F3EC2B; }
+.sentidos .forca { grid-row: 1 / span 2; }
+.sentidos strong { grid-column: 2; font-size: 1.125rem; }
+.sentidos time { grid-column: 3; text-align: right; }
+.sentidos span { grid-column: 2 / -1; color: #D5DEE0; font-size: 0.9375rem; }
+.sentidos p { grid-column: 2 / -1; margin: 0.5rem 0 0; }
+.sentidos em { display: block; font-style: normal; font-weight: 700; }
+.largo li { padding: 1.35rem 0; column-gap: 1.35rem; }
+.largo .forca { height: 3rem; align-self: start; } .largo .forca b { width: 0.55rem; }
+.largo strong { font-size: 1.5rem; letter-spacing: -0.015em; }
+.largo span { font-size: 1.0625rem; }
+.escolha { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; font-size: 1.25rem; }
+.escolha select { font: inherit; font-weight: 700; color: var(--texto); background: #0B2530; border: 1px solid #F6F3EC66; border-radius: 0.75rem; padding: 0.6rem 0.9rem; min-height: 3rem; }
+.escala-forca { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.9rem; }
+.escala-forca li { display: grid; grid-template-columns: auto 1fr; gap: 0 1.1rem; align-items: center; }
+.escala-forca .forca { grid-row: 1 / span 2; }
+@media (max-width: 34rem) {
+  .sentidos time { grid-column: 2 / -1; text-align: left; }
+  .sentidos .forca { grid-row: 1 / span 3; }
+  .largo p, .largo span { grid-column: 1 / -1; }
+}

@@ -6,7 +6,10 @@ Corre-se à mão, só quando se mudam as ilhas. Os originais ficam em `.cache/`.
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt   # em Linux e macOS: .venv/bin/python
 .venv/Scripts/python render.py terceira
+.venv/Scripts/python mosaico.py terceira
 ```
+
+`render.py` faz a ilha inteira e `mosaico.py` faz os quadrados finos e o recorte de cada praia. Corre os dois, por esta ordem. A fotografia aérea (CC BY 4.0) fica em `.cache/orto/`: a primeira vez demora, as outras não. Pede os bocados um a um, com pausa; não corras mais de três ilhas ao mesmo tempo.
 
 Escreve as imagens em `apps/site/public/ilhas/` e as coordenadas em `apps/site/src/data/ilhas.json`.
 

@@ -5,7 +5,8 @@ import { EFFORT, RISK, daylightFor, lasts, trailState, walkWeather, type TrailSt
 import { decimal, el } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
 import { nearStop } from "./viagem.ts";
-import { capital, collected, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { capital, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { collected } from "./sentidos.ts";
 
 export type Trail = { id: string; codigo: string; nome: string; km: number; minutos?: number; forma: string; grau?: "fácil" | "moderado" | "difícil"; esforco?: 1 | 2 | 3; risco?: 1 | 2 | 3; etapas?: number;
   lat: number; lon: number; url: string; baixo?: number; alto?: number; caixa?: [w: number, s: number, e: number, n: number] };
@@ -85,9 +86,12 @@ export function drawMinis(content: HTMLElement, trails: Trail[], lines: Lines) {
 function createProfile(t: Trail, z: number[]): HTMLElement {
   const lo = Math.min(...z), hi = Math.max(...z), room = Math.max(120, hi - lo), y = (v: number) => 92 - ((v - lo) / room) * 74, x = (i: number) => (i / (z.length - 1)) * 100;
   const line = z.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(v).toFixed(1)}`).join("");
+  // onde o terreno sobe ou desce mais de 15 m em cada 100
+  const step = (t.km * 1000) / (z.length - 1), steep = z.map((v, i) => i > 0 && Math.abs(v - z[i - 1]!) / step > 0.15);
+  const hard = z.map((v, i) => (steep[i] ? `M${x(i - 1).toFixed(2)} ${y(z[i - 1]!).toFixed(1)}L${x(i).toFixed(2)} ${y(v).toFixed(1)}` : "")).join("");
   const dot = el("i", { class: "bola" }), read = el("p", { class: "leitura" });
   const input = el("input", { type: "range", min: "0", max: "200", step: "1", value: "0", "aria-label": "Posição no trilho" }) as HTMLInputElement;
-  const plot = el("div", { class: "perfil" }, svg(`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="monte" d="${line}L100 100L0 100Z"/><path class="crista" d="${line}" vector-effect="non-scaling-stroke"/></svg>`), dot, input);
+  const plot = el("div", { class: "perfil" }, svg(`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="monte" d="${line}L100 100L0 100Z"/><path class="crista" d="${line}" vector-effect="non-scaling-stroke"/>${hard && `<path class="ingreme" d="${hard}" vector-effect="non-scaling-stroke"/>`}</svg>`), dot, input);
   const at = (k: number) => {
     const i = Math.min(z.length - 2, Math.floor(k * (z.length - 1))), f = k * (z.length - 1) - i, v = z[i]! + (z[i + 1]! - z[i]!) * f;
     plot.style.setProperty("--h", `${k * 100}%`);
@@ -99,7 +103,7 @@ function createProfile(t: Trail, z: number[]): HTMLElement {
   };
   input.addEventListener("input", () => at(Number(input.value) / 200));
   at(0);
-  return el("div", { class: "bloco" }, el("h3", {}, "Subidas e descidas"), el("p", { class: "dica" }, `Entre os ${t.baixo} e os ${t.alto}\u00a0m de altitude. Arrasta para percorreres o trilho.`), plot, read);
+  return el("div", { class: "bloco" }, el("h3", {}, "Subidas e descidas"), el("p", { class: "dica" }, `Entre os ${t.baixo} e os ${t.alto}\u00a0m de altitude. Arrasta para percorreres o trilho.${hard ? " A cor de laranja, as partes mais inclinadas." : ""}`), plot, read);
 }
 
 export function createTrail(data: Data, id: IslandId, t: Trail, profile: number[] | null, now: number, onHour: (offset: number) => void) {

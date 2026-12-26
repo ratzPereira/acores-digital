@@ -1,0 +1,25 @@
+---
+import { ISLANDS } from "@acores/core/islands";
+import Pagina from "../layouts/Pagina.astro";
+---
+<Pagina title="Sismos sentidos · Na Ilha">
+  <h1>Sismos sentidos</h1>
+  <p class="entrada">Onde se sentiu e com que força, segundo o CIVISA.</p>
+  <div id="sentidos" data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
+    <p class="escolha"><label for="ilha">Mostrar</label>
+      <select id="ilha"><option value="">as nove ilhas</option>{ISLANDS.map((i) => <option value={i.id}>{i.name}</option>)}</select></p>
+    <p id="estado" role="status">A ler os comunicados…</p>
+    <ol class="sentidos largo"></ol>
+    <p class="nota" id="recolha"></p>
+  </div>
+  <noscript><p>Esta página precisa de JavaScript. Vê os comunicados na <a href="https://www.prociv.azores.gov.pt/alertas">Proteção Civil</a>.</p></noscript>
+  <h2>O que querem dizer as barras</h2>
+  <p>A força é a escala de Mercalli: conta o que as pessoas sentiram num sítio. A magnitude mede a energia do sismo, que é a mesma em todo o lado.</p>
+  <ul class="escala-forca">
+    {[[3, "Fraco", "Sente-se dentro de casa, como um camião a passar."], [4, "Moderado", "Janelas, portas e loiça tremem."], [5, "Forte", "Sente-se na rua. Acorda quem dorme e caem objetos pequenos."], [6, "Bastante forte", "Toda a gente sente. Caem livros e quadros."], [7, "Muito forte", "Custa ficar de pé. As casas fracas têm danos."]].map(([n, w, t]) => (
+      <li><i class="forca" aria-hidden="true">{Array.from({ length: 8 }, (_, k) => <b class={k < Number(n) ? "cheio" : ""} style={`--k:${k}`} />)}</i><strong>{w}</strong><span>{t}</span></li>
+    ))}
+  </ul>
+  <p class="nota">Descrições resumidas da <a href="https://www.ipma.pt/pt/enciclopedia/geofisica/escalas.macro/index.html">escala publicada pelo IPMA</a>. Em perigo, liga <a href="tel:112">112</a>.</p>
+</Pagina>
+<script src="../scripts/sismos.ts"></script>

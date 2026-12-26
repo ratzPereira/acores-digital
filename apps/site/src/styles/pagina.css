@@ -1,3 +1,4 @@
+@import "./sentidos.css";
 .pagina { min-height: 100vh; font-family: "Schibsted Grotesk Variable", system-ui, sans-serif; font-size: 1.125rem;
   background: radial-gradient(70rem 40rem at 85% -8rem, #17596A, transparent), radial-gradient(50rem 40rem at -10% 60rem, #0E4152, transparent), var(--mar); }
 .pagina > header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; max-width: 60rem; margin: 0 auto; padding: 1.25rem 1.25rem 0; }

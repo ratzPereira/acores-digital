@@ -3,12 +3,10 @@
     python render.py terceira        uma ou mais ilhas
     python render.py --todas
 
-Relevo: Copernicus DEM GLO-30. Cor: Sentinel-2 cloudless 2016, EOX (CC BY 4.0).
+Relevo: Copernicus DEM GLO-30. Cor: ortofotomapas de 2024, Governo dos Açores (CC BY 4.0).
 """
-import io
 import json
 import sys
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -21,6 +19,8 @@ from rasterio.warp import Resampling, reproject
 from scipy import ndimage as ndi
 
 from lagoas import lakes
+from ortofoto import photo
+from revelar import develop, straight
 
 HERE = Path(__file__).parent
 CACHE = HERE / ".cache"
@@ -30,7 +30,7 @@ FIELD_PAD, FIELD_REACH = 0.22, 0.20  # em larguras da imagem; iguais em cena.ts
 WIDTHS = (320, 640, 1280)
 WORK = 4096        # largura de trabalho máxima, que é também a da imagem de detalhe
 PIXELS = 7_000_000  # total de píxeis por ilha
-FINEST = 5.0       # metros por píxel: o satélite tem 10, abaixo disto só se inventava detalhe
+FINEST = 5.0       # metros por píxel; o que é mais fino vai em mosaico.py
 MARGIN = 0.05  # espaço para a orla de água
 
 # caixa (oeste, sul, este, norte) e quadrículas do relevo
@@ -61,33 +61,6 @@ def cached(name: str, url: str) -> Path:
 def smooth(edge0, edge1, x):
     t = np.clip((x - edge0) / (edge1 - edge0), 0, 1)
     return t * t * (3 - 2 * t)
-
-
-def clear_clouds(colour, z, land, metres):
-    """O mosaico de 2016 traz restos de nuvens nos cumes. No mapa, nuvem é tempo real: estas saem.
-
-    Acima dos 220 m, tudo o que é claro é nuvem. Mais abaixo há povoações: aí só saem manchas
-    largas, contínuas e sem cor, porque as casas têm verde pelo meio e telhados avermelhados.
-    """
-    blue = ndi.gaussian_filter(colour[..., 2], 25 / metres)
-    high = smooth(220, 330, ndi.gaussian_filter(z, 60 / metres)) * land
-    typical = np.percentile(blue[land], 35)
-    size = max(3, round(110 / metres))
-    solid = ndi.maximum_filter(ndi.minimum_filter(blue, size), size)
-    grey = 1 - smooth(0.05, 0.12, ndi.gaussian_filter(colour[..., 0] - colour[..., 2], 40 / metres))
-    cloud = np.maximum(smooth(typical + 0.035, typical + 0.13, blue) * high,
-                       smooth(typical + 0.07, typical + 0.16, solid) * grey * land)
-    cloud = np.clip(ndi.gaussian_filter(ndi.maximum_filter(cloud, round(70 / metres)), 45 / metres), 0, 1)
-    clean = np.where(land, (1 - cloud) ** 3, 0)
-    sigma = 420 / metres
-    weight = np.maximum(ndi.gaussian_filter(clean, sigma), 1e-4)
-    around = np.dstack([ndi.gaussian_filter(colour[..., c] * clean, sigma) / weight for c in range(3)])
-    # mantém parte da textura fina, para a zona limpa não parecer borrada
-    detail = colour.mean(axis=2) - ndi.gaussian_filter(colour.mean(axis=2), 60 / metres)
-    patch = around + np.clip(detail, -0.05, 0.05)[..., None] * 0.7
-    k = cloud[..., None]
-    print(f"nuvem retirada: {100 * cloud[land].mean():.0f}% da ilha")
-    return np.clip(colour * (1 - k) + patch * k, 0, 1)
 
 
 def cast_shadow(z, metres, azimuth, altitude, reach_m):
@@ -123,11 +96,11 @@ def render(island: str) -> None:
     reproject(dem[0], z, src_transform=tf, src_crs=src[0].crs, dst_transform=from_bounds(w, s, e, n, width, height),
               dst_crs=src[0].crs, resampling=Resampling.cubic_spline)
 
-    query = urllib.parse.urlencode({
-        "service": "WMS", "version": "1.1.1", "request": "GetMap", "layers": "s2cloudless", "styles": "",
-        "srs": "EPSG:4326", "bbox": f"{w},{s},{e},{n}", "width": width, "height": height, "format": "image/jpeg"})
-    raw = cached(f"{island}-s2-{width}.jpg", f"https://tiles.maps.eox.at/wms?{query}").read_bytes()
-    colour = np.asarray(Image.open(io.BytesIO(raw)).convert("RGB"), dtype=np.float32) / 255
+    # pedida ao dobro e reduzida: o serviço não suaviza quando encolhe
+    colour, has = photo(CACHE, island, (w, s, e, n), width * 2, height * 2, "base")
+    half = lambda x: x.reshape(height, 2, width, 2, -1).mean(axis=(1, 3))  # noqa: E731
+    has = half(has.astype(np.float32))[..., 0]
+    colour = half(colour**2.2) ** (1 / 2.2)
 
     # Recorte: no Copernicus o mar está a zero. Ficam a ilha e os ilhéus com mais de 2 hectares.
     labels, count = ndi.label(z > 0.6)
@@ -141,7 +114,11 @@ def render(island: str) -> None:
     land_a = np.clip(ndi.gaussian_filter(land.astype(np.float32), 1.6) * 2 - 0.5, 0, 1)
     z = ndi.gaussian_filter(np.where(land, z, 0), 28 / metres / 2)
 
-    colour = clear_clouds(colour, z, land, metres)
+    missing = land & (has < 0.5)
+    print(f"{island}: terra sem fotografia {missing.sum() * metres**2 / 1e4:.1f} ha")
+    if missing.any():  # ilhéus fora do voo: a cor da terra fotografada mais próxima
+        k = ndi.distance_transform_edt(~(land & (has > 0.99)), return_distances=False, return_indices=True)
+        colour = np.where(missing[..., None], colour[k[0], k[1]], colour)
 
     # Luz principal de noroeste, luz fraca de céu e sombra projetada.
     gy, gx = np.gradient(z * 2.7, metres)
@@ -159,41 +136,34 @@ def render(island: str) -> None:
     hollow = 1 + 0.16 * np.tanh(hollow / 45)
     shade = (0.26 * sky + 0.80 * sun * (0.42 + 0.58 * shadow)) * hollow
 
-    # Cor: abrir as sombras do satélite sem fugir ao verde real.
-    linear = colour**2.2
-    linear = linear / np.percentile(linear[land].mean(axis=1), 97) * 0.42
-    grey = linear.mean(axis=2, keepdims=True)
-    linear = np.clip(grey + (linear - grey) * 1.28, 0, None)
-    linear *= shade[..., None] * np.array([1.12, 1.0, 0.84])  # sol morno
-    linear += (1 - shadow)[..., None] * np.array([0.002, 0.007, 0.012])  # sombra fria
-    lit = np.clip(linear * 1.25, 0, None)
-    lit = lit * (1 + lit / 1.4) / (1 + lit)
-    rgb = np.clip(lit, 0, 1) ** (1 / 2.2)
+    # A fotografia já traz a sua luz: o relevo só a reforça.
+    fields = {"shade": 1 + 0.75 * (shade / np.median(shade[land]) - 1), "shadow": shadow, "land": land_a}
+    bright = (colour[land] ** 2.2).mean(axis=1)
+    exposure = min(0.125 / np.median(bright), 0.62 / np.percentile(bright, 98))
 
-    # Lagoas: o satélite dá-lhes a cor da erva. Fundo escuro no meio, margem clara, e o céu a refletir de um lado.
+    # Lagoas: na fotografia são quase pretas. Fundo escuro no meio, margem clara, e o céu a refletir de um lado.
     lake, tint = lakes(CACHE, (w, s, e, n), width, height, metres)
     lake &= land
     if lake.any():
         depth = 1 - np.exp(-ndi.distance_transform_edt(lake) * metres / 55)
-        soft = np.clip(ndi.gaussian_filter(lake.astype(np.float32), 1.1) * 2 - 0.5, 0, 1)[..., None]
         near, k = ndi.distance_transform_edt(~lake, return_indices=True)
         tint = np.where((near < 6)[..., None], tint[k[0], k[1]], tint)
         gleam = ndi.gaussian_filter(shadow, 90 / metres)[..., None]
         surface = tint * (1.75 - 0.85 * depth[..., None]) * (0.72 + 0.38 * gleam) + np.array([0.03, 0.05, 0.06]) * gleam
-        rgb = rgb * (1 - soft) + np.clip(surface, 0, 1) * soft
+        fields["lake"] = np.clip(ndi.gaussian_filter(lake.astype(np.float32), 1.1) * 2 - 0.5, 0, 1)
+        for c in range(3):
+            fields[f"lake{c}"] = surface[..., c]
 
-    # Espuma junto à costa e água clara que se perde no fundo.
-    out = ndi.distance_transform_edt(~land) * (1280 / width)
-    foam = 0.55 * np.exp(-((out / 1.7) ** 2))
-    shoal = 0.30 * np.exp(-out / 11) * (1 - smooth(20, 34, out))
-    water_a = np.clip(foam + shoal, 0, 1)
-    mix = (foam / np.maximum(foam + shoal, 1e-6))[..., None]
-    water = mix * np.array([0.88, 0.96, 0.95]) + (1 - mix) * np.array([0.25, 0.60, 0.64])
-
-    la = land_a[..., None]
-    alpha = land_a + water_a * (1 - land_a)
-    premult = rgb * la + water * (water_a * (1 - land_a))[..., None]
-    rgba = np.dstack([premult, alpha])
+    # Orla: mar fotografado junto à costa, a desfazer-se antes de acabar a faixa voada; depois, água clara.
+    off = ndi.distance_transform_edt(~land) * metres
+    inside = ndi.distance_transform_edt(has > 0.99) * metres
+    reach = max(110, 5 * metres)
+    fields["sea"] = (1 - smooth(0.25 * reach, reach, off)) * smooth(0, 45, inside)
+    out = off / metres * (1280 / width)
+    fields["glow"] = 0.30 * np.exp(-out / 11) * (1 - smooth(20, 34, out))
+    np.savez_compressed(CACHE / f"{island}-campos.npz", exposure=exposure, metres=metres, box=(w, s, e, n), solid=land,
+                        **{k: v.astype(np.float16) for k, v in fields.items()})
+    rgba = develop(colour, {**fields, "exposure": exposure})
 
     OUT.mkdir(parents=True, exist_ok=True)
     sizes_out = {}
@@ -201,20 +171,13 @@ def render(island: str) -> None:
         h = round(height * target / width)
         # reduzir com alfa pré-multiplicado, para não criar contornos escuros
         small = np.dstack([np.asarray(Image.fromarray(rgba[..., c].astype(np.float32)).resize((target, h), Image.LANCZOS)) for c in range(4)])
-        a = np.clip(small[..., 3:], 0, 1)
-        img = np.dstack([np.clip(small[..., :3] / np.maximum(a, 1e-4), 0, 1), a])
-        img = Image.fromarray((img * 255 + 0.5).astype(np.uint8), "RGBA")
+        img = straight(small)
         img.save(OUT / f"{island}-{target}.avif", quality=62, speed=2)
         img.save(OUT / f"{island}-{target}.webp", quality=80, method=6)
         sizes_out[target] = {x: (OUT / f"{island}-{target}.{x}").stat().st_size for x in ("avif", "webp")}
 
     # Detalhe: só se descarrega ao aproximar.
-    a = np.clip(rgba[..., 3:], 0, 1)
-    full = np.dstack([np.clip(rgba[..., :3] / np.maximum(a, 1e-4), 0, 1), a]).astype(np.float32)
-    for c in range(3):
-        full[..., c] = np.clip(full[..., c] + 0.55 * (full[..., c] - ndi.gaussian_filter(full[..., c], 1.6)) * land, 0, 1)
-    img = Image.fromarray((full * 255 + 0.5).astype(np.uint8), "RGBA")
-    img.save(OUT / f"{island}-detalhe.avif", quality=52, speed=4)
+    straight(rgba).save(OUT / f"{island}-detalhe.avif", quality=52, speed=4)
     sizes_out["detalhe"] = (OUT / f"{island}-detalhe.avif").stat().st_size
 
     # Distância à costa, para a ondulação: 255 em terra, 0 a FIELD_REACH da costa.

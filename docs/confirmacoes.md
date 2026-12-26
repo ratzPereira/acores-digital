@@ -146,3 +146,14 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 | Hospital da Terceira | ✅ 295 403 200 (anúncios em Diário da República). A lista da Proteção Civil traz 295 240 000, que se rejeitou |
 | Centros de Saúde da Madalena e das Velas | ✅ 292 240 570 e 295 412 122, os que constam no portal migrante.azores.gov.pt, visto através do motor de busca |
 | Farmácias | ⚠️ Só entram as que têm o mesmo nome no OpenStreetMap, ali perto. As outras estão em `telefones-por-confirmar.md` |
+
+### Fotografia aérea e sismos sentidos (2026-12-26)
+
+| O quê | Resultado |
+| --- | --- |
+| Ortofotomapas de 2024, 10 cm, nove ilhas | ✅ [Metadados oficiais](https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/3003697b-38aa-4338-b345-05c76882d15c): "Acesso público sem restrições" e CC BY 4.0, em cada ilha. WMS em `ambiente.azores.gov.pt/qgisserver/<ilha>/orto2024`. Não há robots.txt. Descarregam-se uma vez, para gerar as imagens; o site nunca lá vai |
+| Lagoa do Fogo | ✅ Em 2024 tinha nuvens. O mesmo serviço traz um voo de 2021 só para essa zona, com a mesma licença |
+| Interface da Proteção Civil | ✅ [Documentada para programadores](https://www.prociv.azores.gov.pt/developer), sem chave. Os avisos legais do site falam de dados pessoais e não limitam o uso dos comunicados. Li os 45 comunicados de sismos de 2026 |
+| "Notas à população" | ⚠️ Nos últimos 150 registos só há avisos do tempo e sismos. Outros tipos são ignorados até haver um exemplo real |
+| Nomes dos graus de Mercalli | ✅ [IPMA](https://www.ipma.pt/pt/enciclopedia/geofisica/escalas.macro/index.html) |
+| Pesquisa do Jornal Oficial (`/api/public/search/ato`) | ❌ 403 ao terceiro tipo de pedido, a 2026-12-26. Parámos, sem contornar. O robots.txt não proíbe |

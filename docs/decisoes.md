@@ -91,3 +91,8 @@
 - **Subidas na lista dos trilhos.** Todas na mesma escala dentro da ilha, para se compararem. As Grandes Rotas não contam para a escala.
 - **Lista das praias:** cada uma diz se é areia, piscina de mar ou zona balnear, e cada grupo tem uma linha de mar mais ou menos agitada.
 - **"Privacidade" e "De quando são os dados"** passaram a ter o aspeto das páginas novas.
+- **Ilhas refeitas com fotografia aérea.** O satélite tinha 10 m por ponto. A nova tem 10 cm, e publicamos três níveis: a ilha inteira, quadrados de 3 m por ponto que só se descarregam quando estão à vista, e um recorte de 80 cm por praia. A luz e a cor são calculadas da mesma forma nos três (`tools/render-islands/revelar.py`), para não haver saltos.
+- **Quem tem a poupança de dados ligada** fica com a imagem da ilha e não descarrega os quadrados.
+- **O mar junto à costa é o da fotografia**, e desfaz-se no mar animado.
+- **Mergulho nas praias mais perto:** quilómetro e meio de costa em vez de quatro.
+- **Sismos sentidos à parte dos sismos registados.** A força diz-se por palavras ("Fraco a moderado"), com o grau mais alto a contar para as barras.

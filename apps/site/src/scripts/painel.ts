@@ -1,5 +1,5 @@
 /** A ilha aberta: o corte vivo, a régua das horas, os próximos dias e os sismos. Um bloco ilegível di-lo; nunca desaparece calado. */
-import type { DailyForecast, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
+import type { DailyForecast, Felt, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { WEATHER_TYPES } from "@acores/core/tables";
 import { AZORES_TZ, azoresTime } from "@acores/core/time";
@@ -8,9 +8,9 @@ import { createSection, type Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { createRuler, hourLabel, hourStart, upcoming } from "./horas.ts";
 import { icon, iconFor } from "./icones.ts";
+import { collected, feltItem, type File } from "./sentidos.ts";
 
-export type File<T> = { fetchedAt: string; staleAfter: string; data: T[] };
-export type Data = { now: File<Now> | null; hours: File<Hours> | null; sea: File<Sea> | null; warnings: File<Warning> | null; forecast: File<DailyForecast> | null; quakes: File<Quake> | null; trails: File<TrailStatus> | null };
+export type Data = { now: File<Now> | null; hours: File<Hours> | null; sea: File<Sea> | null; warnings: File<Warning> | null; forecast: File<DailyForecast> | null; quakes: File<Quake> | null; felt: File<Felt> | null; trails: File<TrailStatus> | null };
 export const LEVEL = { yellow: ["amarelo", "#F7D038"], orange: ["laranja", "#FF9A3C"], red: ["vermelho", "#FF6B5E"] } as const;
 export const NIGHT = { dia: 0, crepusculo: 0.35, noite: 1 } as const;
 
@@ -20,8 +20,6 @@ export function warningIcon(level: keyof typeof LEVEL, fill: string = LEVEL[leve
   return t.content.firstChild as SVGElement;
 }
 const ipma = () => el("a", { href: "https://www.ipma.pt/" }, "ipma.pt");
-export const collected = (f: File<unknown>, now: number) =>
-  now > Date.parse(f.staleAfter) ? `dados das ${azoresTime(f.fetchedAt)}, pode ter mudado` : `recolhido às ${azoresTime(f.fetchedAt)}`;
 const day = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: AZORES_TZ }).format(d);
 export const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
@@ -68,6 +66,15 @@ function days(data: Data, id: IslandId, place: string, now: number): HTMLElement
     el("p", { class: "nota" }, `IPMA, para ${place}, ${collected(data.forecast, now)}.`)];
 }
 
+function felt(data: Data, id: IslandId, now: number): HTMLElement[] {
+  const link = el("a", { href: `/sismos#${id}` }, "Ver onde se sentiram");
+  if (!data.felt) return [el("h3", {}, "Sismos sentidos"), el("p", {}, "Não conseguimos ler os comunicados do CIVISA. Vê na ", el("a", { href: "https://www.prociv.azores.gov.pt/alertas" }, "Proteção Civil"), ".")];
+  const list = data.felt.data.filter((f) => f.islands.includes(id) && now - Date.parse(f.time) < 30 * 86_400_000).slice(0, 3);
+  if (!list.length) return [];
+  return [el("h3", {}, "Sismos sentidos na ilha, últimos 30 dias"), el("ul", { class: "sentidos" }, ...list.map(feltItem)),
+    el("p", { class: "nota" }, link, `. Comunicados do CIVISA pela Proteção Civil, ${collected(data.felt, now)}.`)];
+}
+
 function quakes(data: Data, id: IslandId, now: number): HTMLElement[] {
   if (!data.quakes) return [el("h3", {}, "Sismos perto"), el("p", {}, "Não conseguimos ler os sismos. Vê em ", ipma(), ".")];
   const list = data.quakes.data.filter((q) => q.nearest === id && (q.distanceKm ?? 999) <= 100 && now - Date.parse(q.time) < 7 * 86_400_000).slice(0, 4);
@@ -100,6 +107,7 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
     el("p", { class: "nota" }, data.sea ? `A ilha vista de oeste, com altura e ondas exageradas. Mar: estimativa ao largo, ${collected(data.sea, now)}. Não usar para navegação.` : "A ilha vista de oeste, com a altura exagerada."),
     el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, "Não conseguimos ler a previsão das próximas horas.")]), facts),
     el("div", { class: "bloco" }, ...days(data, id, island.ipmaPlace, now)),
+    el("div", { class: "bloco" }, ...felt(data, id, now)),
     el("div", { class: "bloco" }, ...quakes(data, id, now)),
   ];
 

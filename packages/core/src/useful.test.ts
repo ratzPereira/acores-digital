@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { euros, fuelIsCurrent, monthName, phone } from "./useful.ts";
+import { euros, fuelIsCurrent, monthName, phone, spelledOut, strength } from "./useful.ts";
 
 describe("combustíveis e telefones", () => {
   it("o preço vale até ao fim do mês nos Açores, não em Lisboa", () => {
@@ -14,5 +14,19 @@ describe("combustíveis e telefones", () => {
     expect(euros(1.834)).toBe("1,834 €");
     expect(euros(2)).toBe("2,000 €");
     expect(phone("296203000")).toBe("296 203 000");
+  });
+});
+
+describe("sismos sentidos", () => {
+  it("diz a força por palavras e conta pelo grau mais alto", () => {
+    expect(strength("III/IV")).toEqual({ grade: 4, word: "Fraco a moderado" });
+    expect(strength("V")).toEqual({ grade: 5, word: "Forte" });
+    expect(strength("XI")).toEqual({ grade: 11, word: "Grau XI" });
+    for (const v of [null, "", "forte", "IIII"]) expect(strength(v)).toBeNull();
+  });
+  it("escreve os rumos por extenso e não mexe nos nomes", () => {
+    expect(spelledOut("a cerca de 4 km a ENE de Doze Ribeiras, ilha Terceira")).toBe("a cerca de 4 km a lés-nordeste de Doze Ribeiras, ilha Terceira");
+    expect(spelledOut("a cerca de 13 km a S de S. Bento")).toBe("a cerca de 13 km a sul de S. Bento");
+    expect(spelledOut("a cerca de 41 km a oeste de Ginetes")).toBe("a cerca de 41 km a oeste de Ginetes");
   });
 });

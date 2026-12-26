@@ -18,6 +18,7 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 ## Pedidos para enviar (rascunhos em `pedidos.md`)
 
 - [ ] IPMA, jornais e Instituto Hidrográfico.
+- [ ] **Jornal Oficial:** recusou o nosso programa. Com autorização, os preços dos combustíveis passam a atualizar-se sozinhos.
 - [ ] **Direção Regional do Turismo:** falta a camada do Pico nos dados abertos. Os 14 trilhos aparecem só com o ponto de início.
 - [ ] **Turismo dos Açores:** avisar que lemos a lista de trilhos fechados de 6 em 6 horas. O site não proíbe, mas também não declara licença.
 

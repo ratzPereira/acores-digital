@@ -1,5 +1,5 @@
 /** Sem dependências: é usado no browser. */
-export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails"] as const;
+export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails"] as const;
 export type JobId = (typeof JOB_IDS)[number];
 export type JobInfo = {
   id: JobId; file: string; label: string; sourceName: string; sourceUrl: string; attribution: string;
@@ -17,6 +17,8 @@ export const JOBS: Record<JobId, JobInfo> = {
     sourceUrl: "https://www.ipma.pt/pt/otempo/prev-sam/", everyMinutes: 30, staleMinutes: 120 },
   "ipma-seismic": { id: "ipma-seismic", file: "quakes.json", label: "Sismos", ...ipma,
     sourceUrl: "https://www.ipma.pt/pt/geofisica/sismicidade/", everyMinutes: 30, staleMinutes: 180 },
+  "prociv-felt": { id: "prociv-felt", file: "felt.json", label: "Sismos sentidos", sourceName: "CIVISA e Proteção Civil", attribution: "Fonte: comunicados do CIVISA, publicados pela Proteção Civil dos Açores",
+    sourceUrl: "https://www.prociv.azores.gov.pt/alertas", everyMinutes: 30, staleMinutes: 180 },
   "openmeteo-now": { id: "openmeteo-now", file: "now.json", label: "O tempo agora", ...openMeteo,
     everyMinutes: 30, staleMinutes: 120 },
   "openmeteo-hours": { id: "openmeteo-hours", file: "hours.json", label: "As próximas horas", ...openMeteo,

@@ -1,4 +1,4 @@
-import type { DailyForecast, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
+import type { DailyForecast, Felt, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { skyText, warningsFor, worstSea } from "@acores/core/view";
 import { euros, fuelIsCurrent, monthName } from "@acores/core/useful";
@@ -7,6 +7,7 @@ import boxes from "../data/ilhas.json";
 import { ROUTE } from "../data/mapa";
 import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
 import { createScene, type Item } from "./cena.ts";
+import { clearMosaic, drawMosaic, metresAcross } from "./mosaico.ts";
 import { loadReports } from "./participar.ts";
 import { beachAt, beachList, createBeach, signals, type Beaches } from "./praia.ts";
 import { TRAIL, clearTrails, createTrail, drawMinis, drawTrails, trailList, type Lines, type Trails } from "./trilho.ts";
@@ -15,7 +16,8 @@ import { clearFeast, drawFeast, feastList, todayLine } from "./festa.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { SPAN, daylight, hourLabel, hourStart, upcoming } from "./horas.ts";
-import { LEVEL, NIGHT, createPanel, warningIcon, weatherAt, type Data, type File } from "./painel.ts";
+import { LEVEL, NIGHT, createPanel, warningIcon, weatherAt, type Data } from "./painel.ts";
+import type { File } from "./sentidos.ts";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const app = $(".app"), map = $(".mapa"), world = $(".mundo"), sky = $<HTMLCanvasElement>(".ceu"), windy = $<HTMLCanvasElement>(".vento"), content = $(".conteudo");
@@ -24,7 +26,7 @@ const nameOf = (id: IslandId) => ISLANDS.find((i) => i.id === id)!.name;
 const nodes = new Map(ROUTE.map((id) => [id, $(`.ilha[data-id="${id}"]`)]));
 const photos = new Map(ROUTE.map((id) => [id, $(`.foto[data-foto="${id}"]`)]));
 
-let data: Data = { now: null, hours: null, sea: null, warnings: null, forecast: null, quakes: null, trails: null };
+let data: Data = { now: null, hours: null, sea: null, warnings: null, forecast: null, quakes: null, felt: null, trails: null };
 let loaded = false;
 let open: IslandId | null = null;
 /** Horas a partir de agora que o site está a mostrar. */
@@ -43,6 +45,7 @@ let scene: Awaited<ReturnType<typeof createScene>> = null;
 const items = ROUTE.map((id): Item => ({ coastUrl: `/ilhas/${id}-costa.webp`, weather: null, rect: { x: 0, y: 0, w: 0, h: 0 }, label: null }));
 const pinOf = (id: IslandId, b: string) => nodes.get(id)!.querySelector<HTMLElement>(`.praia-ponto[data-praia="${b}"]`);
 
+let settling = 0;
 const camera = createCamera({
   map, world,
   onMove() {
@@ -54,14 +57,16 @@ const camera = createCamera({
       items[i]!.label = open ? null : { x: c.x, y: c.y + h / 2 + 24 };
     });
     if (open) for (const id of tab === "viajar" ? company(open) : [open]) sharpen(id);
+    clearTimeout(settling);
+    if (open) settling = window.setTimeout(mosaic, 140);
     // ao aproximar, o tempo afasta-se para se ver o terreno
     const deep = open ? camera.z / framing(open).z : 1;
     sky.style.opacity = String(Math.min(1, Math.max(0.3, 1.75 - 0.6 * deep)));
     app.classList.toggle("de-perto", deep > 2.1);
     scene?.moved();
   },
-  // para lá do detalhe da fotografia só se veriam borrões
-  limit: () => (open ? Math.max(beach ? diving(open, beach).z : framing(open).z, (boxes[open].width * 1.3) / nodes.get(open)!.offsetWidth) : 60 * HOME),
+  // para lá do detalhe da fotografia só se veriam borrões: meio metro por píxel nas praias, pouco mais de um no resto
+  limit: () => (open ? Math.max(aim().z, metresAcross(open) / (beach && !beach.includes("/") ? 0.5 : 1.2) / nodes.get(open)!.offsetWidth) : 60 * HOME),
   onGesture(direction) {
     if (open && beach) {
       if (direction === "afastar" && camera.z < diving(open, beach).z * 0.55) go(open);
@@ -88,6 +93,15 @@ function sharpen(id: IslandId) {
   img.addEventListener("load", () => img.classList.add("pronta"), { once: true });
   photos.get(id)!.querySelector("picture")!.after(img);
 }
+/** Quando a câmara para, junta a fotografia aérea do que está à vista. Quem poupa dados fica com a imagem da ilha. */
+function mosaic() {
+  const id = open;
+  if (!id || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const n = nodes.get(id)!, w = n.offsetWidth, h = n.offsetHeight, x = n.offsetLeft - w / 2, y = n.offsetTop - h / 2;
+  const a = camera.toWorld(0, 0), b = camera.toWorld(map.clientWidth, map.clientHeight);
+  drawMosaic(photos.get(id)!, id, beaches?.[id] ?? [], { x0: (a.x - x) / w, y0: (a.y - y) / h, x1: (b.x - x) / w, y1: (b.y - y) / h },
+    (w * camera.z * Math.min(2, devicePixelRatio)) / metresAcross(id));
+}
 for (const [id, n] of nodes) for (const [on, events] of [[true, ["pointerenter", "focusin"]], [false, ["pointerleave", "focusout"]]] as const)
   for (const e of events) n.querySelector("a")!.addEventListener(e, () => photos.get(id)!.classList.toggle("acesa", on));
 const tall = () => map.clientWidth <= map.clientHeight;
@@ -104,7 +118,7 @@ function framing(id: IslandId): View {
     return around(x0, x1, y0, y1, 0.84, 0.76);
   }
   const free = tall() ? { x: 0, y: H * 0.09, w: W, h: H * 0.35 } : { x: W * 0.4, y: H * 0.07, w: W * 0.6, h: H * 0.84 };
-  const z = Math.min((free.w * 0.8) / n.offsetWidth, (free.h * 0.84) / n.offsetHeight);
+  const z = Math.min((free.w * 0.8) / n.offsetWidth, (free.h * 0.74) / n.offsetHeight);
   return camera.looking(n.offsetLeft, n.offsetTop, free.x + free.w / 2, free.y + free.h / 2, z);
 }
 
@@ -113,7 +127,7 @@ function around(x0: number, x1: number, y0: number, y1: number, kx: number, ky: 
   const W = map.clientWidth, H = map.clientHeight, free = tall() ? { x: 0, y: H * 0.1, w: W, h: H * 0.34 } : { x: W * 0.41, y: H * 0.07, w: W * 0.59, h: H * 0.84 };
   return camera.looking((x0 + x1) / 2, (y0 + y1) / 2, free.x + free.w / 2, free.y + free.h / 2, Math.min((free.w * kx) / (x1 - x0), (free.h * ky) / (y1 - y0)));
 }
-/** Mergulho numa praia: pouco mais de quatro quilómetros de costa. */
+/** Mergulho numa praia: quilómetro e meio de costa, para se verem o cais, as poças e o areal. */
 function diving(id: IslandId, b: string): View {
   const trip = crossingOf(id, b);
   if (trip) {
@@ -132,7 +146,7 @@ function diving(id: IslandId, b: string): View {
       free.x + free.w / 2, free.y + free.h * (tall() ? 0.58 : 0.52), z);
   }
   const km = (box.e - box.w) * 111.32 * Math.cos((box.n * Math.PI) / 180);
-  const z = (free.w / (tall() ? 3 : 4.4)) * (km / n.offsetWidth);
+  const z = (free.w / (tall() ? 1.1 : 1.6)) * (km / n.offsetWidth);
   return camera.looking(n.offsetLeft - n.offsetWidth / 2 + pin.offsetLeft, n.offsetTop - n.offsetHeight / 2 + pin.offsetTop, free.x + free.w / 2, free.y + free.h * 0.52, z);
 }
 const aim = (): View => (open ? (beach ? diving(open, beach) : framing(open)) : WHOLE);
@@ -153,7 +167,7 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   for (const [k, n] of nodes) {
     n.classList.toggle("aberta", k === id);
     photos.get(k)!.classList.toggle("aberta", k === id);
-    if (k !== id) { clearTrails(n); clearPlaces(n); clearFeast(n); }
+    if (k !== id) { clearTrails(n); clearPlaces(n); clearFeast(n); clearMosaic(photos.get(k)!); }
     n.querySelector("a")!.tabIndex = id === null ? 0 : -1;
     for (const p of n.querySelectorAll<HTMLElement>(".praia-ponto")) p.classList.toggle("aqui", k === id && p.dataset.praia === beach);
   }
@@ -353,15 +367,16 @@ async function load() {
       return res.ok && Array.isArray(body?.data) ? body : null;
     } catch { return null; }
   };
-  const [now, hours, sea, warnings, forecast, quakes, closed] = await Promise.all([
-    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), read<TrailStatus>("trails.json"), loadReports()]);
+  const [now, hours, sea, warnings, forecast, quakes, felt, closed] = await Promise.all([
+    read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), read<Felt>("felt.json"), read<TrailStatus>("trails.json"), loadReports()]);
   // Se uma leitura falhar, fica a anterior: a hora continua à vista e passa sozinha a "pode ter mudado".
-  data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes, trails: closed ?? data.trails };
+  data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes, felt: felt ?? data.felt, trails: closed ?? data.trails };
   const early = trails === null;
   [slices, beaches, trails] = await Promise.all([slices ?? import("../data/cortes.json").then((m) => m.default, () => null),
     beaches ?? import("../data/praias.json").then((m) => m.default as Beaches, () => null), trails ?? import("../data/trilhos.json").then((m) => m.default as unknown as Trails, () => null)]);
   loaded = true;
   render();
+  if (early) mosaic(); // só agora se sabe onde são as praias
   if (early && open && trailOf(open, beach)) camera.fly(aim(), 600); // só agora se sabe o tamanho do trilho
 }
 

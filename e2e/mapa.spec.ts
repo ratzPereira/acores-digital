@@ -11,11 +11,12 @@ const sea = file(IDS.flatMap((island) => ["norte", "sul"].map((coast) => ({ isla
 const warnings = file([{ area: "ACE", islands: CENTRAL, type: "Vento", level: "yellow", text: "Rajadas fortes.", start: iso(-60), end: iso(600) }]);
 const forecast = file(IDS.map((island) => ({ island, date: iso(0).slice(0, 10), tMin: 12, tMax: 16, rainProb: 80, windDir: "N", windClass: 2, weatherType: 9 })));
 const quakes = file([{ time: iso(-120), lat: 38.6, lon: -27.6, depthKm: 5, magnitude: 3.4, region: "W Terceira", nearest: "terceira", distanceKm: 33, felt: null }]);
+const felt = file([{ id: 3611, time: iso(-2880), islands: ["terceira"], magnitude: 3.4, epicentre: "a cerca de 4 km a ENE de Doze Ribeiras, ilha Terceira", intensity: "V", text: "O sismo foi sentido com intensidade máxima V (Escala de Mercalli Modificada) em Doze Ribeiras e Serreta (concelho de Angra do Heroísmo)." }]);
 const from = Math.floor(Date.now() / 3_600_000) * 3_600_000;
 const hours = file(IDS.map((island) => ({ island, sun: [{ sunrise: iso(-300), sunset: iso(300) }, { sunrise: iso(1140), sunset: iso(1740) }],
   hours: Array.from({ length: 36 }, (_, i) => ({ time: new Date(from + i * 3_600_000).toISOString(), temp: 17 - 4 * Math.sin(i / 4), rain: i > 5 && i < 12 ? (i - 5) / 3 : 0, cloud: i * 2.5, wind: 20 + i, gust: 40 + i, windDirDeg: 200 + i * 5, code: 2, uv: 1 })) })));
 const trails = file([{ code: "PRC09SMI", state: "fechado", note: null }, { code: "GR01FLO", state: "parcial", note: "Etapa 2 Encerrada" }]);
-const ALL = { "trails.json": trails, "now.json": now(), "hours.json": hours, "sea.json": sea, "warnings.json": warnings, "forecast.json": forecast, "quakes.json": quakes };
+const ALL = { "trails.json": trails, "now.json": now(), "hours.json": hours, "sea.json": sea, "warnings.json": warnings, "forecast.json": forecast, "quakes.json": quakes, "felt.json": felt };
 const serve = (page: Page, files: Record<string, object>) => page.route("**/dados/*.json", (r) => {
   const body = files[r.request().url().split("/").pop()!];
   return body ? r.fulfill({ json: body }) : r.fulfill({ status: 500 });
@@ -74,7 +75,7 @@ test("a roda do rato mergulha numa ilha e volta a sair", async ({ page }) => {
   await page.waitForTimeout(700);
   await page.mouse.move(1000, 400);
   await page.mouse.wheel(0, 120);
-  await expect(page).toHaveURL(/:4329\/$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
 });
 
 test("a régua das horas muda o painel e o mapa, e volta a agora", async ({ page }) => {
@@ -149,7 +150,7 @@ test("a minha ilha fica guardada como atalho e nunca redireciona", async ({ page
   await page.goto("/pico");
   await page.getByRole("button", { name: "Guardar como a minha ilha" }).click();
   await page.goto("/");
-  await expect(page).toHaveURL(/:4329\/$/);
+  await expect(page).toHaveURL(/:\d+\/$/);
   await expect(page.locator("#minha")).toHaveText("A minha ilha: Pico");
 });
 
@@ -397,4 +398,46 @@ test("o calendário descarrega-se num formato válido", async ({ request }) => {
   expect(text).toContain("SUMMARY:Batalha da Praia (feriado na Praia da Vitória)");
   expect(text).not.toContain("Sanjoaninas");
   expect(Math.max(...text.split("\r\n").map((l) => Buffer.byteLength(l)))).toBeLessThanOrEqual(75);
+});
+
+test("ao mergulhar numa praia chega a fotografia aérea, e só a do que se vê", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => { const m = /\/ilhas\/[a-z-]+\/(.+)\.avif$/.exec(r.url()); if (m) asked.push(m[1]!); });
+  await serve(page, ALL);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#resumo")).toHaveText("Aviso amarelo em 5 ilhas.");
+  expect(asked).toEqual([]);
+  await page.goto("/terceira/biscoitos");
+  await expect(page.locator('.mosaico img[data-q="praia-biscoitos"].pronta')).toHaveCount(1);
+  expect(asked.length).toBeLessThan(12);
+  // o recorte tem de estar no sítio: a praia fica a meio dele
+  const [pin, cut] = await Promise.all([page.locator(".praia-ponto[data-praia=biscoitos]").boundingBox(), page.locator('[data-q="praia-biscoitos"]').boundingBox()]);
+  expect(Math.abs(pin!.x + pin!.width / 2 - cut!.x - cut!.width / 2)).toBeLessThan(6);
+  expect(Math.abs(pin!.y + pin!.height / 2 - cut!.y - cut!.height / 2)).toBeLessThan(6);
+  await page.locator("#todas").click();
+  await expect(page.locator(".mosaico")).toHaveCount(0);
+});
+
+test("quem poupa dados não descarrega a fotografia aérea", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true } }));
+  await serve(page, ALL);
+  await page.goto("/terceira/biscoitos");
+  await expect(page.locator(".veredito")).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.locator(".mosaico")).toHaveCount(0);
+});
+
+test("o painel conta os sismos sentidos na ilha e diz quando não os consegue ler", async ({ page }) => {
+  await serve(page, ALL);
+  await page.goto("/terceira");
+  await expect(page.locator(".sentidos li")).toContainText("Forte");
+  await page.goto("/corvo");
+  await expect(page.locator(".temp")).toHaveText("17°");
+  await expect(page.locator(".sentidos")).toHaveCount(0);
+  const { "felt.json": _, ...rest } = ALL;
+  await page.unrouteAll();
+  await serve(page, rest);
+  await page.goto("/terceira");
+  await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler os comunicados do CIVISA");
 });
