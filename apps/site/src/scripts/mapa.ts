@@ -273,7 +273,7 @@ function paintTravel() {
   if (!open) return;
   if (on) void drawPlaces(nodes.get(on)!, on, () => open === on && tab === "viajar");
   else clearPlaces(nodes.get(open)!);
-  if (tab === "festas") drawFeast(nodes.get(open)!, open, Date.now());
+  if (tab === "festas") drawFeast(nodes.get(open)!, open, Date.now(), nodes.get(open)!.offsetWidth * aim().z);
   else clearFeast(nodes.get(open)!);
 }
 const time = $<HTMLInputElement>("#hora"), timeText = $("#hora-texto"), timeBox = $(".tempo");

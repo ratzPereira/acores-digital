@@ -96,3 +96,5 @@
 - **O mar junto à costa é o da fotografia**, e desfaz-se no mar animado.
 - **Mergulho nas praias mais perto:** quilómetro e meio de costa em vez de quatro.
 - **Sismos sentidos à parte dos sismos registados.** A força diz-se por palavras ("Fraco a moderado"), com o grau mais alto a contar para as barras.
+- **O mundo do mapa é desenhado 8 vezes maior, não mais.** Com 32 vezes, o Chrome desfocava a fotografia nalguns tamanhos, sem erro nenhum. O filtro neutro `brightness(1)` nas fotografias evita o mesmo a 8 vezes; um teste mede a nitidez das nove ilhas.
+- **O arraial do separador Festas é um desenho igual em todas as ilhas.** Não mostra uma igreja nem uma festa em concreto. Os foguetes abrem de 2,6 em 2,6 segundos, sem piscar depressa, e param para quem pede menos movimento.

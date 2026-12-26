@@ -2,6 +2,7 @@
 import { TOWNS, azoresDay, daysBetween, feastsFor, feastsToday, inTown, isHoliday, type Dated } from "@acores/core/calendar";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import boxes from "../data/ilhas.json";
+import { createFair } from "./arraial.ts";
 import { el } from "./dom.ts";
 import { capital } from "./painel.ts";
 
@@ -28,7 +29,8 @@ const cord = (points: [number, number][], sag: number) => points.map(([x, y], i)
 const BULBS = ["#FFD36B", "#FF8A6B", "#9BDCF5", "#F6F3EC"];
 const lights = (d: string) => `<path class="fio" d="${d}"/>${BULBS.map((c, i) => `<path class="lampadas" style="--i:${i};stroke:${c}" d="${d}"/>`).join("")}`;
 
-export function drawFeast(node: HTMLElement, id: IslandId, now: number) {
+/** `across`: largura da ilha no ecrã, em píxeis, para arrumar os nomes sem se taparem. */
+export function drawFeast(node: HTMLElement, id: IslandId, now: number, across: number) {
   if (node.querySelector(".arraial")) return;
   const b = boxes[id], towns = TOWNS.filter((t) => t.ilha === id), H = (10_000 * b.height) / b.width;
   const at = (lat: number, lon: number): [number, number] => [((lon - b.w) / (b.e - b.w)) * 10_000, ((b.n - lat) / (b.n - b.s)) * H];
@@ -40,9 +42,19 @@ export function drawFeast(node: HTMLElement, id: IslandId, now: number) {
   box.style.setProperty("--u", String(10_000 / node.offsetWidth));
   node.prepend(box);
   const next = feastsFor(id, now).filter((f) => f.tipo === "municipal");
+  // os nomes ficam do lado do mar; quando dois se tapavam, o segundo desce (ou sobe) só o preciso
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize), down = (across * b.height) / b.width;
+  const taken: { x0: number; x1: number; y0: number; y1: number }[] = [];
   for (const t of towns) {
-    const f = next.find((x) => x.concelho === t.nome)!;
-    node.append(el("span", { class: "vila", "aria-hidden": "true", style: `left:${((t.lon - b.w) / (b.e - b.w)) * 100}%;top:${((b.n - t.lat) / (b.n - b.s)) * 100}%` }, el("b", {}, t.nome, el("small", {}, short(f.dia)))));
+    const f = next.find((x) => x.concelho === t.nome)!, x = (t.lon - b.w) / (b.e - b.w), y = (b.n - t.lat) / (b.n - b.s), north = y < 0.45;
+    const label = el("b", {}, t.nome, el("small", {}, short(f.dia))), pin = el("span", { class: north ? "vila norte" : "vila", "aria-hidden": "true", style: `left:${x * 100}%;top:${y * 100}%` }, label);
+    node.append(pin);
+    const half = label.offsetWidth / 2 + 3, tall = label.offsetHeight + 4;
+    const place = (row: number) => { const far = (0.55 + row * 2.75) * rem - 2, y0 = y * down + (north ? -far - tall : far); return { x0: x * across - half, x1: x * across + half, y0, y1: y0 + tall }; };
+    let row = 0;
+    while (row < 5 && taken.some((o) => { const m = place(row); return o.x0 < m.x1 && o.x1 > m.x0 && o.y0 < m.y1 && o.y1 > m.y0; })) row = Math.round(row * 10 + 1) / 10;
+    taken.push(place(row));
+    pin.style.setProperty("--fila", String(row));
   }
 }
 export const clearFeast = (node: HTMLElement) => node.querySelectorAll(".arraial, .vila").forEach((x) => x.remove());
@@ -54,9 +66,11 @@ export function feastList(id: IslandId, now: number): HTMLElement[] {
     f.costuma ? el("span", { class: "data vaga" }, "data por marcar") : el("span", { class: "data" }, el("b", {}, dayNumber(f.dia)), el("small", {}, weekday(f.dia).replace("-feira", ""))),
     el("div", {}, el("strong", {}, f.nome), el("span", {}, kind(f)), (f.costuma || f.nota) && el("small", {}, [f.costuma && `Costuma ser ${f.costuma}.`, f.nota].filter(Boolean).join(" "))));
   const months = [...new Set(all.map((f) => monthYear(f.dia)))];
+  const fair = el("canvas", { "aria-hidden": "true" }) as HTMLCanvasElement;
+  if (fair.getContext("2d")) createFair(fair);
   return [
+    el("div", { class: "postal" }, fair),
     el("div", { class: "proxima" },
-      svg(`<svg class="cordao" viewBox="0 0 600 60" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${lights(cord([[0, 6], [200, 6], [400, 6], [600, 6]], 0.22))}</svg>`),
       el("p", { class: "conta" }, wait(daysBetween(today, next.dia))), el("h3", {}, same.map((f) => f.nome).join(" e ")),
       el("p", {}, `${capital(long(next.dia))}. ${[...new Set(same.map(kind))].join(". ")}.`)),
     ...months.flatMap((m) => [el("h4", { class: "mes" }, capital(m)), el("ul", { class: "festas" }, ...all.filter((f) => monthYear(f.dia) === m).map(row))]),

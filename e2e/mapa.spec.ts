@@ -187,15 +187,15 @@ test("no telemóvel, a praia fica no sítio certo da fotografia mesmo com zoom m
   await page.goto("/faial/porto-pim");
   await expect(page.locator(".veredito")).not.toBeEmpty();
   await page.waitForTimeout(400);
-  const off = await page.evaluate(() => {
-    const photo = document.querySelector('.foto[data-foto="faial"] picture img')!.getBoundingClientRect(), pin = document.querySelector(".praia-ponto.aqui")!;
-    const p = pin.getBoundingClientRect(), s = (pin as HTMLElement).style;
-    const layout = document.querySelector<HTMLElement>('.foto[data-foto="faial"]')!;
-    return { x: Math.abs(p.x - photo.x - (parseFloat(s.left) / 100) * photo.width), y: Math.abs(p.y - photo.y - (parseFloat(s.top) / 100) * photo.height), snap: photo.width / layout.offsetWidth };
+  const photo = page.locator('.mosaico img[data-q="praia-porto-pim"].pronta');
+  await expect(photo).toHaveCount(1);
+  const off = await photo.evaluate((img: HTMLElement) => {
+    const r = img.getBoundingClientRect(), p = document.querySelector(".praia-ponto.aqui")!.getBoundingClientRect();
+    return { x: Math.abs(p.x - r.x - r.width / 2), y: Math.abs(p.y - r.y - r.height / 2), snap: r.width / img.offsetWidth };
   });
   expect(off.x).toBeLessThan(6);
   expect(off.y).toBeLessThan(6);
-  expect(off.snap).toBeLessThan(6); // um píxel de arredondamento nunca chega a 6 no ecrã
+  expect(off.snap).toBeLessThan(3); // quanto vale no ecrã um píxel de arredondamento
 });
 
 /** Liga a participação só neste teste: na build de produção sem endereço ela não aparece. */
@@ -441,3 +441,52 @@ test("o painel conta os sismos sentidos na ilha e diz quando não os consegue le
   await page.goto("/terceira");
   await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler os comunicados do CIVISA");
 });
+
+// O Chrome chegou a desfocar a fotografia nalguns tamanhos, com tudo carregado e sem erro nenhum. Só olhando se vê.
+// O mar fica à vista de propósito: sem ele por baixo, o defeito não aparece.
+for (const [name, width, height] of SCREENS)
+  test(`${name}: a fotografia das nove ilhas está nítida`, async ({ page }) => {
+    test.slow();
+    await serve(page, { ...ALL, "now.json": now(0) });
+    await page.setViewportSize({ width, height });
+    const blurred: string[] = [];
+    for (const id of IDS) {
+      await page.goto(`/${id}`);
+      await expect(page.locator(".temp")).toHaveText("17°");
+      await page.addStyleTag({ content: ".nomes, .controlos, .vento { visibility: hidden !important; }" });
+      await page.waitForTimeout(900);
+      const box = (await page.locator(`.foto[data-foto="${id}"]`).boundingBox())!;
+      const png = (await page.screenshot({ clip: { x: box.x + box.width * 0.35, y: box.y + box.height * 0.4, width: box.width * 0.3, height: box.height * 0.25 } })).toString("base64");
+      // diferença média entre píxeis vizinhos: baixa quando está desfocado
+      const detail = await page.evaluate(async (src) => {
+        const img = new Image(); img.src = `data:image/png;base64,${src}`; await img.decode();
+        const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }), q = c.getContext("2d")!;
+        q.drawImage(img, 0, 0);
+        const d = q.getImageData(0, 0, c.width, c.height).data;
+        let sum = 0, n = 0;
+        for (let y = 0; y < c.height; y++) for (let x = 1; x < c.width; x++) { const i = (y * c.width + x) * 4; sum += Math.abs(d[i + 1]! - d[i - 3]!); n++; }
+        return sum / n;
+      }, png);
+      if (process.env.NITIDEZ) console.log(`nitidez ${name} ${id}: ${detail.toFixed(2)}`);
+      if (detail < 6.5) blurred.push(`${id}: ${detail.toFixed(2)}`);
+    }
+    expect(blurred).toEqual([]);
+  });
+
+for (const [name, width, height] of SCREENS)
+  test(`${name}: nas Festas, os nomes das vilas não se tapam`, async ({ page }) => {
+    await serve(page, ALL);
+    await page.setViewportSize({ width, height });
+    for (const id of ["sao-miguel", "pico"]) {
+      await page.goto(`/${id}`);
+      await page.getByRole("button", { name: "Festas", exact: true }).click();
+      await page.waitForTimeout(900);
+      const clash = await page.locator(".vila b").evaluateAll((list) => {
+        const boxes = list.map((n) => ({ n: n.textContent, r: n.getBoundingClientRect() }));
+        return boxes.flatMap((a, i) => boxes.slice(i + 1).filter((b) => a.r.left < b.r.right && b.r.left < a.r.right && a.r.top < b.r.bottom && b.r.top < a.r.bottom).map((b) => `${a.n} / ${b.n}`));
+      });
+      expect(clash).toEqual([]);
+      const lowest = await page.locator(".vila b").evaluateAll((list) => Math.max(...list.map((n) => n.getBoundingClientRect().bottom)));
+      expect(lowest).toBeLessThan(width > height ? height : (await page.locator(".conteudo h2").boundingBox())!.y);
+    }
+  });
