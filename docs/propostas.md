@@ -48,3 +48,14 @@ O João aprovou o aspeto atual e quer, no fim, mais beleza e mais detalhe em tod
 
 - **Preços dos combustíveis automáticos.** O Jornal Oficial e o Fundo Regional recusam programas. O combustivel.com.pt tem a gasolina e o gasóleo e pede um contacto antes: a recolha está pronta e desligada (`pedidos.md`).
 - **Comunicados da Proteção Civil.** Aprovado e feito: sismos sentidos no painel da ilha e em `/sismos`. Os avisos do tempo que lá vêm são os do IPMA, que já temos.
+
+## O que os outros têm e ideias novas (2026-12-27, por aprovar)
+
+- **SpotAzores e AZ Praias** já têm bandeira e estado da praia dados pelas pessoas. A AZ Praias é de duas pessoas do Faial: propor parceria em vez de competir.
+- **Farmácias de serviço:** farmaciasdeservico.net tem os 19 concelhos, com horários do dia. Os termos deixam reproduzir com o nome da fonte, mas vendem o acesso automático (15 a 150 € por mês). Pedir antes de recolher. Até lá, ligação direta para a página de cada concelho.
+- **Navios:** a Portos dos Açores remete para a plataforma JUL. A página do movimento portuário não respondeu (2026-12-27): por confirmar.
+- **EDA:** não encontrei cortes programados publicados. **SMAS de Ponta Delgada:** tem avisos na página, todos os direitos reservados. **portal.azores.gov.pt:** 403, não insistir.
+- **IDEiA Açores, dados abertos por explorar:** Reservas Florestais de Recreio, geossítios, RIAC, serviços de saúde, escolas, postos de turismo, surf, rede de bicicleta. Ver a licença de cada um.
+
+Ordem proposta: miradouros tapados ou destapados; cartão do dia para partilhar; página "Hoje"; céu desta noite; parques de merendas; natureza por mês.
+Fora: necrologia, classificados e emprego (dados pessoais e moderação).
