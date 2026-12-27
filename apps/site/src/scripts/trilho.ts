@@ -7,6 +7,7 @@ import { createRuler, hourLabel, upcoming } from "./horas.ts";
 import { nearStop } from "./viagem.ts";
 import { capital, warningBlocks, weatherAt, type Data } from "./painel.ts";
 import { collected } from "./sentidos.ts";
+import { alertsForTrail } from "./avisar.ts";
 
 export type Trail = { id: string; codigo: string; nome: string; km: number; minutos?: number; forma: string; grau?: "fácil" | "moderado" | "difícil"; esforco?: 1 | 2 | 3; risco?: 1 | 2 | 3; etapas?: number;
   lat: number; lon: number; url: string; baixo?: number; alto?: number; caixa?: [w: number, s: number, e: number, n: number] };
@@ -134,6 +135,7 @@ export function createTrail(data: Data, id: IslandId, t: Trail, profile: number[
     el("div", { class: "bloco" }, el("h3", {}, "Antes de ires"),
       el("p", {}, "Diz a alguém para onde vais e a que horas contas voltar. Há marcas numeradas de 500 em 500 metros: se precisares de ajuda, liga 112 e diz o número da última."),
       el("p", { class: "ligacoes" }, page("Mapa, folheto e GPS na página oficial"), el("a", { href: `https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}` }, "Como chegar, no Google Maps")), nearStop(id, t.lat, t.lon)),
+    alertsForTrail(t.codigo),
     source,
   ].filter((n): n is HTMLElement => !!n);
 

@@ -15,6 +15,7 @@
     "./travel": "./src/travel.ts",
     "./calendar": "./src/calendar.ts",
     "./useful": "./src/useful.ts",
+    "./follow": "./src/follow.ts",
     "./lang": "./src/lang.ts",
     "./onde": "./src/onde.ts",
     "./touradas": "./src/touradas.ts",

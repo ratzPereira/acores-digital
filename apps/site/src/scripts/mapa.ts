@@ -15,6 +15,7 @@ import { TRAVEL, boundsOf, clearPlaces, createCrossing, crossingOf, drawCrossing
 import { features } from "@acores/core/features";
 import type { Bullfight } from "@acores/core/touradas";
 import { createWhere, fillWhere } from "./onde.ts";
+import { alertsFor } from "./avisar.ts";
 import { clearFeast, drawFeast, feastList, todayLine } from "./festa.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
@@ -342,7 +343,7 @@ function render() {
     board = { nodes: main.nodes, stop: main.stop, set(o) { main.set(o); list.set(o, Date.now()); where.set(o, Date.now()); } };
     // cabeçalho e avisos ficam sempre; por baixo, uma vista de cada vez
     const [title, phrase, alerts, ...rest] = main.nodes as [HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]];
-    const views = { tempo: el("div", {}, where.node, ...rest), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)), festas: el("div", {}, ...feastList(id, now, data.bullfights)) };
+    const views = { tempo: el("div", {}, where.node, ...rest, alertsFor(id, nameOf(id))), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)), festas: el("div", {}, ...feastList(id, now, data.bullfights)) };
     const pick = (t: typeof tab) => {
       tab = t;
       app.dataset.vista = t;

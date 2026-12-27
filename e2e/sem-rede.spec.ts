@@ -83,3 +83,25 @@ test("as touradas estão só na Terceira, com a época e os sinais", async ({ pa
   await page.getByRole("button", { name: "Festas" }).click();
   await expect(page.locator(".touros")).toHaveCount(0);
 });
+
+test("um aviso no telemóvel é escrito com os nossos dados e só com o que se segue", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL: baseURL!, serviceWorkers: "allow", permissions: ["notifications"] }), page = await context.newPage();
+  const warn = (area: string, islands: string[], level: string) => ({ area, islands, type: "Vento", level, text: "", start: iso(-1), end: iso(30) });
+  await serve(context, { ...files(), "warnings.json": file([warn("AOC", ["flores", "corvo"], "orange"), warn("ACE", ["terceira", "graciosa", "sao-jorge", "pico", "faial"], "yellow")]) });
+  await page.goto("/");
+  const cdp = await context.newCDPSession(page), found: string[] = [];
+  cdp.on("ServiceWorker.workerRegistrationUpdated", (e) => found.push(...e.registrations.map((r) => r.registrationId)));
+  await cdp.send("ServiceWorker.enable");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; await (await caches.open("preferencias")).put("/seguir", Response.json({ temas: ["aviso/corvo", "aviso/pico"], en: false })); });
+  await expect.poll(() => found.length).toBeGreaterThan(0);
+  await cdp.send("ServiceWorker.deliverPushMessage", { origin: baseURL!, registrationId: found[0]!, data: "" });
+  await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => n.title))).toEqual(["Aviso laranja: Corvo"]);
+  await context.close();
+});
+
+test("os avisos no telemóvel não aparecem enquanto o serviço não existir", async ({ page }) => {
+  await serve(page, files());
+  await page.goto("/terceira");
+  await expect(page.locator(".onde")).toBeVisible();
+  await expect(page.locator(".avisar")).toHaveCount(0);
+});

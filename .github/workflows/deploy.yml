@@ -14,7 +14,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
       - run: pnpm --filter @acores/site build
-        env: { PUBLIC_DADOS_URL: "${{ vars.PUBLIC_DADOS_URL }}", PUBLIC_RELATOS_URL: "${{ vars.PUBLIC_RELATOS_URL }}" }
+        env: { PUBLIC_DADOS_URL: "${{ vars.PUBLIC_DADOS_URL }}", PUBLIC_RELATOS_URL: "${{ vars.PUBLIC_RELATOS_URL }}", PUBLIC_AVISAR_URL: "${{ vars.PUBLIC_AVISAR_URL }}", PUBLIC_AVISAR_CHAVE: "${{ vars.PUBLIC_AVISAR_CHAVE }}" }
       - run: pnpm dlx wrangler pages deploy apps/site/dist --project-name "$PROJECT" --branch "$BRANCH"
         env:
           PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}

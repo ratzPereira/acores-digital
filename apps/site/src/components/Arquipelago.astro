@@ -29,7 +29,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
 ---
 <Base title={beach ? `${beach.nome}, ${start!.name} · Na Ilha` : start ? `${start.name} · Na Ilha` : "Na Ilha · As nove ilhas dos Açores, agora"}>
   {["now.json", "warnings.json"].map((f) => <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={`${DADOS}/${f}`} />)}
-  <div class="app" data-ilha={island ?? ""} data-url={DADOS} data-relatos={import.meta.env.PUBLIC_RELATOS_URL || ""}>
+  <div class="app" data-ilha={island ?? ""} data-url={DADOS} data-relatos={import.meta.env.PUBLIC_RELATOS_URL || ""} data-avisar={import.meta.env.PUBLIC_AVISAR_URL || ""} data-chave={import.meta.env.PUBLIC_AVISAR_CHAVE || ""}>
     <header class="topo">
       <a class="marca" href="/" data-ir="">Na Ilha</a>
       <p id="resumo" role="status"></p>

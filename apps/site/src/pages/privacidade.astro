@@ -1,6 +1,6 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
-const joining = !!import.meta.env.PUBLIC_RELATOS_URL;
+const joining = !!import.meta.env.PUBLIC_RELATOS_URL, alerting = !!import.meta.env.PUBLIC_AVISAR_URL;
 ---
 <Pagina title="Privacidade · Na Ilha">
     <h1>O que sabemos sobre ti</h1>
@@ -17,6 +17,12 @@ const joining = !!import.meta.env.PUBLIC_RELATOS_URL;
       <p>Guardamos a praia, a resposta, a hora e dois códigos. Um representa-te naquela praia, para não contar a mesma pessoa duas vezes. O outro representa a tua ligação à internet, para travar abusos. São feitos com uma chave secreta, a partir do número ao acaso e do teu endereço IP, que não ficam guardados.</p>
       <p>Tudo isto é apagado ao fim de um dia, no máximo 25 horas. Os outros veem só a resposta, a hora e quantas pessoas disseram o mesmo. Usamos estes dados porque temos interesse legítimo em mostrar respostas verdadeiras, e não os damos a ninguém.</p>
       <p>Para retirar uma resposta, toca nela outra vez.</p>
+    </>}
+
+    {alerting && <>
+      <h2>Quando pedes avisos no telemóvel</h2>
+      <p>Guardamos o endereço de entrega que o teu browser nos dá, e as ilhas e trilhos que escolheste. Não sabemos o teu nome, email nem número. Um código cifrado da tua ligação à internet fica guardado durante cerca de uma hora, para travar abusos.</p>
+      <p>O sinal passa pelo serviço do teu browser, da Google, da Apple, da Mozilla ou da Microsoft. Vai vazio: essas empresas não ficam a saber o que segues. Se desligares tudo, apagamos o que guardámos.</p>
     </>}
 
     <h2>Os teus direitos</h2>

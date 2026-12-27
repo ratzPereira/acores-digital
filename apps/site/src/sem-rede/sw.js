@@ -1,6 +1,6 @@
 /* O que faz o site abrir sem rede. A lista é preenchida na construção (sem-rede.mjs). Só guarda ficheiros do próprio site e os nossos dados. */
 const VERSION = "__VERSAO__", PAGES = "__PAGINAS__", CODE = "__CODIGO__", IMAGES = "__IMAGENS__", DATA_URL = "__DADOS__";
-const SITE = `site-${VERSION}`, DATA = "dados";
+const SITE = `site-${VERSION}`, DATA = "dados", CHOICES = "preferencias";
 const DATA_BASE = new URL(DATA_URL + "/", location.origin).href;
 const DATA_FILES = ["now", "warnings", "hours", "sea", "forecast", "quakes", "felt", "trails", "status"].map((f) => `${DATA_BASE}${f}.json`);
 
@@ -14,7 +14,7 @@ self.addEventListener("install", (e) => e.waitUntil((async () => {
   await Promise.allSettled([...DATA_FILES.map((u) => keep(DATA, u)), ...(navigator.connection?.saveData ? [] : IMAGES.map((u) => keep(SITE, u)))]);
 })()));
 self.addEventListener("activate", (e) => e.waitUntil((async () => {
-  await Promise.all((await caches.keys()).filter((k) => k !== SITE && k !== DATA).map((k) => caches.delete(k)));
+  await Promise.all((await caches.keys()).filter((k) => k !== SITE && k !== DATA && k !== CHOICES).map((k) => caches.delete(k)));
   await self.clients.claim();
 })()));
 
@@ -36,6 +36,30 @@ async function savedPage(path) {
   const en = /^\/en(\/|$)/.test(path), home = en && PAGES.includes("/en") ? "/en" : "/", rest = en ? path.slice(3) : path;
   return (await caches.match(path)) ?? (await caches.match(/^\/util(\/|$)/.test(rest) ? `${en ? "/en" : ""}/util` : home)) ?? caches.match("/");
 }
+
+/* Avisos no telemóvel: chega só um toque, sem texto. A mensagem escreve-se aqui, com os nossos dados e o que esta pessoa segue. */
+const NAMES = { "santa-maria": "Santa Maria", "sao-miguel": "São Miguel", terceira: "Terceira", graciosa: "Graciosa", "sao-jorge": "São Jorge", pico: "Pico", faial: "Faial", flores: "Flores", corvo: "Corvo" };
+const LEVELS = { red: ["vermelho", "Red"], orange: ["laranja", "Orange"], yellow: ["amarelo", "Yellow"] };
+async function messages() {
+  const { temas = [], en = false } = (await (await (await caches.open(CHOICES)).match("/seguir"))?.json()) ?? {}, now = Date.now();
+  const read = async (f) => { try { return (await (await fetch(`${DATA_BASE}${f}.json`, { cache: "no-store" })).json()).data ?? []; } catch { return []; } };
+  const [warnings, trails] = await Promise.all([read("warnings"), read("trails")]);
+  const clock = (iso) => new Intl.DateTimeFormat(en ? "en-GB" : "pt-PT", { timeZone: "Atlantic/Azores", weekday: "long", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  const found = Object.keys(NAMES).flatMap((id) => {
+    const mine = warnings.filter((w) => w.islands.includes(id) && Date.parse(w.end) > now && temas.includes(`${w.level === "yellow" ? "amarelo" : "aviso"}/${id}`)).sort((a, b) => Object.keys(LEVELS).indexOf(a.level) - Object.keys(LEVELS).indexOf(b.level));
+    if (!mine.length) return [];
+    const [w] = mine, name = LEVELS[w.level];
+    return [{ title: en ? `${name[1]} warning: ${NAMES[id]}` : `Aviso ${name[0]}: ${NAMES[id]}`, body: mine.map((x) => `${x.type}. ${en ? "Until" : "Até"} ${clock(x.end)}.`).join(" "), tag: id, url: `${en ? "/en" : ""}/${id}` }];
+  });
+  for (const t of trails) if (t.state === "fechado" && temas.includes(`trilho/${t.code}`)) found.push({ title: en ? "Trail closed" : "Trilho fechado", body: en ? `Trail ${t.code} is on the official closed list.` : `O trilho ${t.code} está na lista oficial de fechados.`, tag: t.code, url: en ? "/en" : "/" });
+  // o telemóvel obriga a mostrar alguma coisa: sem rede para ler os dados, dizemos só que há novidades
+  return found.length ? found : [{ title: "Na Ilha", body: en ? "Something changed on an island you follow. Tap to see." : "Há novidades numa ilha que segues. Toca para ver.", tag: "na-ilha", url: en ? "/en" : "/" }];
+}
+self.addEventListener("push", (e) => e.waitUntil(messages().then(async (list) => {
+  const shown = new Map((await self.registration.getNotifications()).map((n) => [n.tag, n.title + n.body]));
+  await Promise.all(list.map((m) => self.registration.showNotification(m.title, { body: m.body, tag: m.tag, renotify: shown.get(m.tag) !== m.title + m.body, icon: "/icone-192.png", badge: "/icone-192.png", data: m.url })));
+})));
+self.addEventListener("notificationclick", (e) => { e.notification.close(); e.waitUntil(self.clients.openWindow(e.notification.data)); });
 
 self.addEventListener("fetch", (e) => {
   const { request } = e, url = new URL(request.url);

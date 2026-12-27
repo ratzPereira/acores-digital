@@ -201,6 +201,12 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
+  packages/avisar:
+    dependencies:
+      '@acores/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/core:
     dependencies:
       zod:

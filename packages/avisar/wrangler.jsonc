@@ -1,0 +1,11 @@
+// Ver docs/ligar-avisos.md. O segredo CHAVE põe-se com `wrangler secret put`, nunca aqui.
+{
+  "name": "na-ilha-avisar",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": { "ORIGENS": "https://nailha.pt", "DADOS": "por-preencher", "CHAVE_PUBLICA": "por-preencher" },
+  "d1_databases": [{ "binding": "DB", "database_name": "na-ilha-avisar", "database_id": "por-preencher" }],
+  "triggers": { "crons": ["* * * * *"] }
+}
