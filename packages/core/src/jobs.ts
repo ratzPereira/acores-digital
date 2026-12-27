@@ -1,6 +1,10 @@
 /** Sem dependências: é usado no browser. */
-export const JOB_IDS = ["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails"] as const;
-export type JobId = (typeof JOB_IDS)[number];
+import { features } from "./features.ts";
+
+const ALL = ["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails", "cmpv-touradas"] as const;
+export type JobId = (typeof ALL)[number];
+/** As fontes ligadas. As que precisam de autorização só entram com o interruptor de features.ts. */
+export const JOB_IDS: readonly JobId[] = ALL.filter((id) => id !== "cmpv-touradas" || features.touradas);
 export type JobInfo = {
   id: JobId; file: string; label: string; sourceName: string; sourceUrl: string; attribution: string;
   everyMinutes: number; staleMinutes: number;
@@ -29,6 +33,8 @@ export const JOBS: Record<JobId, JobInfo> = {
     everyMinutes: 360, staleMinutes: 1440 },
   "visitazores-trails": { id: "visitazores-trails", file: "trails.json", label: "Trilhos fechados", sourceName: "Turismo dos Açores", attribution: "Fonte: trails.visitazores.com, Turismo dos Açores",
     sourceUrl: "https://trails.visitazores.com/pt-pt/alertas", everyMinutes: 360, staleMinutes: 1440 },
+  "cmpv-touradas": { id: "cmpv-touradas", file: "bullfights.json", label: "Touradas à corda", sourceName: "Câmara Municipal da Praia da Vitória", attribution: "Fonte: agenda da Câmara Municipal da Praia da Vitória",
+    sourceUrl: "https://www.cmpv.pt/index.php?op=agenda&catid=1", everyMinutes: 720, staleMinutes: 2880 },
 };
 
 /** "sem-dados" nunca se confunde com "atual": sem recolha provada, não há dados. */

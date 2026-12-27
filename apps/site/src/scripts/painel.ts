@@ -1,6 +1,7 @@
 /** A ilha aberta: o corte vivo, a régua das horas, os próximos dias e os sismos. Um bloco ilegível di-lo; nunca desaparece calado. */
 import type { DailyForecast, Felt, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
+import type { Bullfight } from "@acores/core/touradas";
 import { WEATHER_TYPES } from "@acores/core/tables";
 import { AZORES_TZ, azoresTime } from "@acores/core/time";
 import { hourAt, lightAt, seaNow, skyText, sunAt, uvName, warningsFor, windName } from "@acores/core/view";
@@ -8,9 +9,9 @@ import { createSection, type Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { createRuler, hourLabel, hourStart, upcoming } from "./horas.ts";
 import { icon, iconFor } from "./icones.ts";
-import { collected, feltItem, type File } from "./sentidos.ts";
+import { clock, collected, feltItem, type File } from "./sentidos.ts";
 
-export type Data = { now: File<Now> | null; hours: File<Hours> | null; sea: File<Sea> | null; warnings: File<Warning> | null; forecast: File<DailyForecast> | null; quakes: File<Quake> | null; felt: File<Felt> | null; trails: File<TrailStatus> | null };
+export type Data = { now: File<Now> | null; hours: File<Hours> | null; sea: File<Sea> | null; warnings: File<Warning> | null; forecast: File<DailyForecast> | null; quakes: File<Quake> | null; felt: File<Felt> | null; trails: File<TrailStatus> | null; bullfights?: File<Bullfight> | null };
 export const LEVEL = { yellow: ["amarelo", "#F7D038"], orange: ["laranja", "#FF9A3C"], red: ["vermelho", "#FF6B5E"] } as const;
 export const NIGHT = { dia: 0, crepusculo: 0.35, noite: 1 } as const;
 
@@ -26,9 +27,11 @@ export const capital = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 /** O estado do tempo na hora escolhida. Na hora atual conta o valor de agora; nas outras, a previsão. */
 export function weatherAt(data: Data, id: IslandId, offset: number, now: number) {
   const t = offset ? hourStart(now) + offset * 3_600_000 : now;
-  const live = data.now?.data.find((x) => x.island === id) ?? null;
-  const w = offset ? hourAt(data.hours?.data ?? [], id, t) : live;
-  const sun = sunAt(data.hours?.data ?? [], id, t) ?? live;
+  // sem rede, o "agora" envelhece: passa a valer a previsão feita para esta hora; seis horas depois de recolhido já não diz nada
+  const got = data.now?.data.find((x) => x.island === id) ?? null, planned = hourAt(data.hours?.data ?? [], id, t), old = data.now ? now - Date.parse(data.now.fetchedAt) : 0;
+  const live = data.now && now <= Date.parse(data.now.staleAfter) ? got : planned ?? (old < 6 * 3_600_000 ? got : null);
+  const w = offset ? planned : live;
+  const sun = sunAt(data.hours?.data ?? [], id, t) ?? got;
   return { t, w, sun, light: sun ? lightAt(sun, t) : ("noite" as const), sea: data.sea ? seaNow(data.sea.data, id, t) : [] };
 }
 
@@ -41,7 +44,7 @@ export function sunSpan(sun: { sunrise: string; sunset: string } | null, t: numb
 export function warningBlocks(file: Data["warnings"], id: IslandId, t: number, offset: number, now: number): HTMLElement[] {
   const view = warningsFor(file, id, now, t);
   if (view.kind === "ilegivel") return [el("p", { class: "aviso ilegivel" }, el("span", {}, "Não conseguimos ler os avisos do IPMA. Vê em ", ipma(), "."))];
-  const stale = view.stale ? ` Avisos das ${azoresTime(view.fetchedAt)}, pode ter mudado.` : "";
+  const stale = view.stale ? ` Avisos das ${clock(view.fetchedAt, now)}, pode ter mudado.` : "";
   if (!view.active.length) return [el("p", { class: "calmo" }, `Sem avisos ${offset ? "emitidos para esta hora" : "para esta ilha"}.${stale}`)];
   return view.active.map((w) => el("p", { class: "aviso", "data-nivel": w.level }, warningIcon(w.level, "#0B2530", LEVEL[w.level][1]),
     el("span", {}, el("strong", {}, `Aviso ${LEVEL[w.level][0]}: ${w.type.toLowerCase()}`),

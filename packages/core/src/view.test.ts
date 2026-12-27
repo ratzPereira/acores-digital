@@ -94,3 +94,12 @@ describe("praias", () => {
     expect([windSide(350, 20), windSide(10, 190), windSide(0, 270), windSide(180, 181)]).toEqual(["mar", "terra", "lado", "mar"]);
   });
 });
+
+it("doze horas depois, uma lista vazia já não quer dizer que não haja avisos", () => {
+  const h = 3_600_000, t = Date.parse("2026-12-26T12:00:00Z"), at = (n: number) => new Date(t + n * h).toISOString();
+  const w: Warning = { area: "ACE", islands: ["terceira"], type: "Vento", level: "yellow", text: "", start: at(-20), end: at(5) };
+  const file = (age: number, data: Warning[]) => ({ fetchedAt: at(-age), staleAfter: at(2 - age), data });
+  expect(warningsFor(file(11, []), "terceira", t)).toMatchObject({ kind: "nenhum", stale: true });
+  expect(warningsFor(file(13, []), "terceira", t)).toEqual({ kind: "ilegivel" });
+  expect(warningsFor(file(13, [w]), "terceira", t)).toMatchObject({ kind: "ativos", stale: true });
+});

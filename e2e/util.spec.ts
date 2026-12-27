@@ -99,7 +99,7 @@ test("os sismos sentidos dizem onde e com que força", async ({ page }) => {
 test("no telemóvel, as letras leem-se e os botões têm tamanho para um dedo", async ({ page }) => {
   test.slow();
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const path of ["/", "/terceira", "/terceira/biscoitos", "/sao-miguel/trilhos/pr04smi", "/faial/viajar/horta-madalena", "/util/terceira", "/sismos"]) {
+  for (const path of ["/", "/terceira", "/terceira/biscoitos", "/sao-miguel/trilhos/pr04smi", "/faial/viajar/horta-madalena", "/util/terceira", "/sismos", "/instalar"]) {
     await page.goto(path);
     await page.waitForTimeout(1200);
     const bad = await page.evaluate(() => {

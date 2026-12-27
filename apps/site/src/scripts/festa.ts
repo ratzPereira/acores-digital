@@ -5,6 +5,9 @@ import boxes from "../data/ilhas.json";
 import { createFair } from "./arraial.ts";
 import { el } from "./dom.ts";
 import { capital } from "./painel.ts";
+import { bullfights } from "./touradas.ts";
+import type { Bullfight } from "@acores/core/touradas";
+import type { File } from "./sentidos.ts";
 
 const svg = (html: string) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild as SVGElement; };
 const fmt = (o: Intl.DateTimeFormatOptions) => { const f = new Intl.DateTimeFormat("pt-PT", { timeZone: "UTC", ...o }); return (day: string) => f.format(new Date(`${day}T12:00:00Z`)); };
@@ -59,7 +62,7 @@ export function drawFeast(node: HTMLElement, id: IslandId, now: number, across: 
 }
 export const clearFeast = (node: HTMLElement) => node.querySelectorAll(".arraial, .vila").forEach((x) => x.remove());
 
-export function feastList(id: IslandId, now: number): HTMLElement[] {
+export function feastList(id: IslandId, now: number, fights: File<Bullfight> | null = null): HTMLElement[] {
   const all = feastsFor(id, now), today = azoresDay(now), name = ISLANDS.find((i) => i.id === id)!.name;
   const next = all.find((f) => !f.costuma)!, same = all.filter((f) => !f.costuma && f.dia === next.dia);
   const row = (f: Dated) => el("li", { class: isHoliday(f) ? "feriado" : "" },
@@ -73,8 +76,9 @@ export function feastList(id: IslandId, now: number): HTMLElement[] {
     el("div", { class: "proxima" },
       el("p", { class: "conta" }, wait(daysBetween(today, next.dia))), el("h3", {}, same.map((f) => f.nome).join(" e ")),
       el("p", {}, `${capital(long(next.dia))}. ${[...new Set(same.map(kind))].join(". ")}.`)),
+    id === "terceira" && bullfights(fights, now),
     ...months.flatMap((m) => [el("h4", { class: "mes" }, capital(m)), el("ul", { class: "festas" }, ...all.filter((f) => monthYear(f.dia) === m).map(row))]),
     el("p", { class: "ligacoes" }, el("a", { href: `/calendario/${id}.ics`, download: `na-ilha-${id}.ics` }, "Guardar as datas certas no meu calendário"), el("a", { href: "https://www.viralagenda.com/pt/acores" }, "Concertos, teatro e cinema, na Viral Agenda")),
     el("p", { class: "nota" }, `Feriados e festas com data fixa ou contada a partir da Páscoa, para ${name}. As câmaras marcam as outras todos os anos: vê o programa no site da câmara. O feriado municipal pode não se aplicar a todas as empresas.`),
-  ];
+  ].filter((n): n is HTMLElement => !!n);
 }

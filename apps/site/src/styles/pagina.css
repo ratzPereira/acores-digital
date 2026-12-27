@@ -35,6 +35,10 @@
 .outros { border-collapse: collapse; margin: 1rem 0; width: 100%; max-width: 34rem; }
 .outros th, .outros td { border-top: 1px solid var(--linha); padding: 0.65rem 0; text-align: left; font-weight: 400; }
 .outros td { text-align: right; font-weight: 700; }
+#instalar { min-height: 3.5rem; padding: 0 2rem; border: 0; border-radius: 2rem; background: var(--texto); color: var(--mar); font: 700 1.25rem "Schibsted Grotesk Variable", system-ui, sans-serif; cursor: pointer; }
+.passos { display: grid; gap: 0.85rem; max-width: 40rem; margin: 1rem 0; padding: 0; list-style: none; counter-reset: passo; }
+.passos li { counter-increment: passo; display: block; position: relative; padding: 0.35rem 0 0 3.5rem; min-height: 2.5rem; }
+.passos li::before { content: counter(passo); position: absolute; left: 0; top: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #FFD36B; color: #0B2530; font-weight: 800; text-align: center; line-height: 2.5rem; }
 .passou { padding: 0.75rem 1rem; border-radius: 0.75rem; background: #FFD36B; color: #0B2530; font-weight: 600; }
 .ilhas { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.5rem 1.25rem; list-style: none; margin: 1.25rem 0 0; padding: 0; }
 .ilhas a { display: grid; justify-items: center; gap: 0.5rem; padding: 0.75rem 0; text-decoration: none; font-weight: 700; font-size: 1.1875rem; }

@@ -1,5 +1,5 @@
 ---
-import { JOBS } from "@acores/core/jobs";
+import { JOBS, JOB_IDS } from "@acores/core/jobs";
 import Pagina from "../layouts/Pagina.astro";
 const every = (min: number) => (min < 60 ? `${min} minutos` : `${min / 60} horas`);
 ---
@@ -9,7 +9,7 @@ const every = (min: number) => (min < 60 ? `${min} minutos` : `${min / 60} horas
     <noscript><p>Esta página precisa de JavaScript para ler o registo. Vê os dados diretamente em cada fonte.</p></noscript>
 
     <ol id="recolhas" data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
-      {Object.values(JOBS).map((j) => (
+      {JOB_IDS.map((id) => JOBS[id]).map((j) => (
         <li data-job={j.id}>
           <h2>{j.label}</h2>
           <p class="estado">Por ler</p>

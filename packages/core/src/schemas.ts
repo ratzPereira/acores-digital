@@ -84,6 +84,11 @@ export const TrailStatus = z.strictObject({
   code: z.string().regex(/^(?:PR|GR)C?\d\d[A-Z]{3}$/), state: z.enum(["fechado", "parcial", "manutencao"]), note: z.string().nullable(),
 });
 
+/** Uma tourada à corda licenciada. O que a câmara não escreveu de forma reconhecível fica a null. */
+export const Bullfight = z.strictObject({
+  date: z.iso.date(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(), kind: text, parish: text.nullable(), place: text.nullable(), url: httpsUrl,
+});
+
 export const Shortcut = z.strictObject({
   id: text, islands: z.array(island).min(1), label: text, url: httpsUrl, kind: text, note: z.string().optional(),
 });
@@ -114,6 +119,7 @@ export const FILES = {
   "quakes.json": envelope(z.array(Quake)),
   "felt.json": envelope(z.array(Felt)),
   "trails.json": envelope(z.array(TrailStatus)),
+  "bullfights.json": envelope(z.array(Bullfight)),
   "news.json": envelope(z.array(NewsItem).max(40)),
   "status.json": Status,
 } as const;

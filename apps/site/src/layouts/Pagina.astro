@@ -3,7 +3,7 @@ import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "../styles/pagina.css";
 import Base from "./Base.astro";
 interface Props { title: string }
-const LINKS = [["/util", "Telefones e combustíveis"], ["/sismos", "Sismos sentidos"], ["/fontes", "Fontes"], ["/sobre", "Sobre"], ["/estado", "De quando são os dados"], ["/privacidade", "Privacidade"]] as const;
+const LINKS = [["/util", "Telefones e combustíveis"], ["/sismos", "Sismos sentidos"], ["/instalar", "Pôr no telemóvel"], ["/fontes", "Fontes"], ["/sobre", "Sobre"], ["/estado", "De quando são os dados"], ["/privacidade", "Privacidade"]] as const;
 const here = Astro.url.pathname.replace(/(?:\.html)?\/?$/, "");
 ---
 <Base title={Astro.props.title}>

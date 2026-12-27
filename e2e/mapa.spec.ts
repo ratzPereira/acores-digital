@@ -51,7 +51,7 @@ for (const [name, width, height] of SCREENS)
 
     await page.locator(".ilha[data-id=terceira] > a").first().click();
     await expect(page).toHaveURL(/\/terceira$/);
-    await expect(page.locator("h2")).toHaveText("Terceira");
+    await expect(page.locator(".painel h2")).toHaveText("Terceira");
     await expect(page.locator(".conteudo")).toContainText("2,3 m");
     await expect(page.locator(".sismo")).toHaveCount(1);
     await page.waitForTimeout(900);
@@ -108,7 +108,7 @@ for (const [name, width, height] of SCREENS)
     await shot(page, `praias-${name}`);
     await page.locator(".praias a[data-praia=biscoitos]").click();
     await expect(page).toHaveURL(/\/terceira\/biscoitos$/);
-    await expect(page.locator("h2")).toHaveText("Biscoitos");
+    await expect(page.locator(".painel h2")).toHaveText("Biscoitos");
     await expect(page.locator(".veredito")).toHaveText("Ondas grandes, mais altas do que uma pessoa.");
     await expect(page.locator(".conteudo")).toContainText("Não temos informação sobre caravelas");
     await expect(page.locator(".sinal-nome")).toHaveText([/^As ondas vêm daqui/, /^O vento vem daqui/]);
@@ -140,7 +140,7 @@ test("teclado: Enter abre, Escape volta à mesma ilha", async ({ page }) => {
   await page.goto("/");
   await page.locator(".ilha[data-id=corvo] > a").first().focus();
   await page.keyboard.press("Enter");
-  await expect(page.locator("h2")).toHaveText("Corvo");
+  await expect(page.locator(".painel h2")).toHaveText("Corvo");
   await page.keyboard.press("Escape");
   await expect(page.locator(".ilha[data-id=corvo] > a").first()).toBeFocused();
 });
@@ -177,7 +177,7 @@ test.describe("sem JavaScript", () => {
     await page.goto("/");
     await page.locator(".ilha[data-id=faial] > a").first().click();
     await expect(page).toHaveURL(/\/faial\/?$/);
-    await expect(page.locator("h2")).toHaveText("Faial");
+    await expect(page.locator(".painel h2")).toHaveText("Faial");
   });
 });
 
@@ -257,7 +257,7 @@ for (const [name, width, height] of SCREENS)
     await shot(page, `trilhos-${name}`);
     await page.locator(".praias a", { hasText: "Lagoa das Furnas" }).click();
     await expect(page).toHaveURL(/\/sao-miguel\/trilhos\/prc06smi$/);
-    await expect(page.locator("h2")).toHaveText("Lagoa das Furnas");
+    await expect(page.locator(".painel h2")).toHaveText("Lagoa das Furnas");
     await expect(page.locator(".conteudo")).toContainText("Não está na lista oficial de trilhos fechados.");
     await expect(page.locator(".leitura")).toHaveText(/^Ao fim de 0,0\skm estás a \d+\sm de altitude\.$/);
     await page.getByRole("slider", { name: "Posição no trilho" }).fill("100");
@@ -284,7 +284,7 @@ test("sem a lista de fechados, um trilho nunca parece aberto", async ({ page }) 
   await serve(page, { ...ALL, "trails.json": undefined as never });
   await page.goto("/pico/trilhos/pr19pic");
   await expect(page.locator(".aviso.ilegivel").first()).toContainText("Não conseguimos ler se este trilho está fechado");
-  await expect(page.locator("h2")).toHaveText("Caminho das Lagoas");
+  await expect(page.locator(".painel h2")).toHaveText("Caminho das Lagoas");
   await expect(page.locator(".conteudo")).toContainText("O traçado do Pico ainda não está nos dados abertos");
   await page.keyboard.press("Escape");
   await expect(page.locator(".conteudo")).toContainText("Não conseguimos ler que trilhos estão fechados");
@@ -321,7 +321,7 @@ for (const [name, width, height] of SCREENS)
     await shot(page, `viajar-${name}`);
     await page.locator("a[data-praia='viajar/horta-madalena']").click();
     await expect(page).toHaveURL(/\/faial\/viajar\/horta-madalena$/);
-    await expect(page.locator("h2")).toHaveText("Horta → Madalena");
+    await expect(page.locator(".painel h2")).toHaveText("Horta → Madalena");
     await expect(page.locator(".veredito")).toHaveText("Mar agitado ao largo.");
     await expect(page.locator(".conteudo")).toContainText("O barco sai?Não sabemos.");
     await expect(page.locator(".conteudo")).not.toContainText("Fora de época");
@@ -339,7 +339,7 @@ for (const [name, width, height] of SCREENS)
 test("a mesma travessia lê-se ao contrário na outra ilha, e sem mar não inventa", async ({ page }) => {
   await serve(page, { ...ALL, "sea.json": undefined as never });
   await page.goto("/pico/viajar/horta-madalena");
-  await expect(page.locator("h2")).toHaveText("Madalena → Horta");
+  await expect(page.locator(".painel h2")).toHaveText("Madalena → Horta");
   await expect(page.locator(".veredito")).toHaveText("Não conseguimos ler o estado do mar.");
 });
 
@@ -479,6 +479,7 @@ for (const [name, width, height] of SCREENS)
     await page.setViewportSize({ width, height });
     for (const id of ["sao-miguel", "pico"]) {
       await page.goto(`/${id}`);
+      await expect(page.locator("#resumo")).not.toBeEmpty();
       await page.getByRole("button", { name: "Festas", exact: true }).click();
       await page.waitForTimeout(900);
       const clash = await page.locator(".vila b").evaluateAll((list) => {

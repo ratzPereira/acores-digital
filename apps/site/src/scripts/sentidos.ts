@@ -5,8 +5,10 @@ import { spelledOut, strength } from "@acores/core/useful";
 import { decimal, el } from "./dom.ts";
 
 export type File<T> = { fetchedAt: string; staleAfter: string; data: T[] };
+/** "14:20", ou "14:20 de 24 de dezembro" quando não foi hoje. */
+export const clock = (at: string, now: number) => { const day = new Intl.DateTimeFormat("pt-PT", { timeZone: AZORES_TZ, day: "numeric", month: "long" }), d = day.format(new Date(at)); return azoresTime(at) + (d === day.format(now) ? "" : ` de ${d}`); };
 export const collected = (f: File<unknown>, now: number) =>
-  now > Date.parse(f.staleAfter) ? `dados das ${azoresTime(f.fetchedAt)}, pode ter mudado` : `recolhido às ${azoresTime(f.fetchedAt)}`;
+  now > Date.parse(f.staleAfter) ? `dados das ${clock(f.fetchedAt, now)}, pode ter mudado` : `recolhido às ${clock(f.fetchedAt, now)}`;
 
 /** O que as pessoas perguntam depois de um abanão: sentiu-se onde e com que força. */
 export function feltItem(f: Felt): HTMLElement {

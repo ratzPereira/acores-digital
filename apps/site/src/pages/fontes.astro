@@ -1,9 +1,9 @@
 ---
-import { JOBS } from "@acores/core/jobs";
+import { JOBS, JOB_IDS } from "@acores/core/jobs";
 import Pagina from "../layouts/Pagina.astro";
 const CC = { nome: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }, ODBL = { nome: "ODbL", url: "https://www.openstreetmap.org/copyright" };
 type Source = { nome: string; url: string; usa: string; licenca?: { nome: string; url: string }; nota?: string };
-const live = (name: string) => Object.values(JOBS).filter((j) => j.sourceName === name).map((j) => j.label.toLowerCase());
+const live = (name: string) => JOB_IDS.map((id) => JOBS[id]).filter((j) => j.sourceName === name).map((j) => j.label.toLowerCase());
 const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} e ${a.at(-1)}` : a[0]!);
 const GROUPS: { titulo: string; fontes: Source[] }[] = [
   { titulo: "O que muda todos os dias", fontes: [

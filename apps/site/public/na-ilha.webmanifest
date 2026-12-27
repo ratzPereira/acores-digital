@@ -1,0 +1,10 @@
+{
+  "id": "/", "name": "Na Ilha", "short_name": "Na Ilha", "description": "O dia a dia das nove ilhas dos Açores.", "lang": "pt-PT",
+  "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#0B2530", "theme_color": "#0B2530",
+  "icons": [
+    { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icone-cheio-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Telefones úteis", "url": "/util" }, { "name": "Sismos sentidos", "url": "/sismos" }]
+}

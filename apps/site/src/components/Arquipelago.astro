@@ -83,6 +83,13 @@ const at = (id: IslandId, lat: number, lon: number) =>
       <button type="button" data-zoom="1.6" aria-label="Aproximar">+</button>
       <button type="button" id="todas">Ver as nove ilhas</button>
     </div>
+    <button type="button" id="onde-abrir">Onde se está bem<span> agora</span>?</button>
+    <dialog id="onde" aria-labelledby="onde-nome">
+      <div class="folha">
+        <div class="cabeca"><h2 id="onde-nome">Onde se está bem?</h2><button type="button" class="fechar">Fechar</button></div>
+        <div id="onde-lista"><p>A ler o tempo e o mar…</p></div>
+      </div>
+    </dialog>
     <section class="tempo" aria-label="Hora do mapa" hidden>
       <label for="hora">Vê o arquipélago <strong id="hora-texto">agora</strong></label>
       <input id="hora" type="range" min="0" max="24" step="1" value="0" />
@@ -90,6 +97,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
     <footer>
       <span class="escala">As distâncias e os tamanhos não estão à escala.</span>
       <a href="/estado">De quando são os dados</a>
+      <a class="so-largo" href="/instalar">Pôr no telemóvel</a>
       <a class="so-largo" href="/fontes">Fontes</a>
       <a href="/sobre">Sobre</a>
       <a class="so-largo" href="/privacidade">Privacidade</a>

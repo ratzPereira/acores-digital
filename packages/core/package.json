@@ -14,7 +14,11 @@
     "./trails": "./src/trails.ts",
     "./travel": "./src/travel.ts",
     "./calendar": "./src/calendar.ts",
-    "./useful": "./src/useful.ts"
+    "./useful": "./src/useful.ts",
+    "./lang": "./src/lang.ts",
+    "./onde": "./src/onde.ts",
+    "./touradas": "./src/touradas.ts",
+    "./features": "./src/features.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"
