@@ -41,7 +41,7 @@ describe("runJobs", () => {
   it("respeita as frequências e repete logo quem falhou", async () => {
     await runJobs({ store, collectors: { ...good(), "ipma-forecast": fail }, now: at(0) });
     expect((await runJobs({ store, collectors: good(), now: at(10) })).ran).toEqual(["ipma-forecast"]);
-    expect((await runJobs({ store, collectors: good(), now: at(30) })).ran).toEqual(["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now"]);
+    expect((await runJobs({ store, collectors: good(), now: at(30) })).ran).toEqual(["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "noaa-metar"]);
   });
   it("se não consegue ler o estado, para sem escrever nada", async () => {
     await expect(runJobs({ store: { ...store, read: fail }, collectors: good() })).rejects.toThrow();

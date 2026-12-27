@@ -1,3 +1,4 @@
+import { TOWNS, type TownName } from "@acores/core/calendar";
 import { Contact, FuelPrice } from "@acores/core";
 import { ISLAND_IDS, type IslandId } from "@acores/core/islands";
 import { fuelAt, fuelIsCurrent } from "@acores/core/useful";
@@ -28,3 +29,11 @@ export const LINES = [
   { tel: "800292800", ver: "800 292 800", nome: ["SOS Ambiente", "SOS Environment"], para: ["Um animal selvagem ferido, lixo despejado ou poluição. A qualquer hora.", "An injured wild animal, dumped rubbish or pollution. At any time."] },
   { tel: "295401400", ver: "295 401 400", nome: ["Proteção Civil dos Açores", "Azores Civil Protection"], para: ["Para informações, das 08:30 às 12:30 e das 13:30 às 16:30. Se há perigo, liga 112.", "For information, 08:30 to 12:30 and 13:30 to 16:30. If there is danger, call 112."] },
 ] as const;
+
+/** A página de cada concelho em farmaciasdeservico.net. Só a ligação: o conteúdo é deles (docs/confirmacoes.md, 2026-12-27). */
+const DUTY: Record<TownName, string> = {
+  "Vila do Porto": "vila_do_porto", "Ponta Delgada": "ponta_delgada", Lagoa: "lagoa_(raa)", "Ribeira Grande": "ribeira_grande", "Vila Franca do Campo": "vila_franca_do_campo", "Povoação": "povoacao", Nordeste: "nordeste",
+  "Angra do Heroísmo": "angra_do_heroismo", "Praia da Vitória": "vila_da_praia_da_vitoria", "Santa Cruz da Graciosa": "santa_cruz_da_graciosa", Velas: "velas", Calheta: "calheta_(raa)", Madalena: "madalena",
+  "São Roque do Pico": "sao_roque_do_pico", "Lajes do Pico": "lajes_do_pico", Horta: "horta", "Santa Cruz das Flores": "santa_cruz_das_flores", "Lajes das Flores": "lages_das_flores", Corvo: "corvo",
+};
+export const onDuty = (island: IslandId) => TOWNS.filter((t) => t.ilha === island).map((t) => ({ nome: t.nome, url: `https://www.farmaciasdeservico.net/localidade/acores/${DUTY[t.nome]}` }));

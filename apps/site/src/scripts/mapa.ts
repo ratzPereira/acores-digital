@@ -370,6 +370,7 @@ function render() {
 function usefulLinks(id: IslandId, now: number) {
   const [petrol, diesel] = fuelAt(fuel, now).map((f) => f.now) as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? tr("Preço máximo", "Maximum price") : tr(`Preço máximo de ${monthName(petrol.validFrom)}, já antigo`, `Maximum price from ${monthName(petrol.validFrom)}, out of date`);
   return el("div", { class: "util" },
+    el("a", { href: `${ROOT}/hoje/${id}` }, el("strong", {}, tr("Tudo sobre hoje, numa página", "Everything about today, on one page")), el("span", {}, tr("Miradouros destapados, almoço ao ar livre, o céu da noite e um cartão para o WhatsApp", "Clear viewpoints, lunch outdoors, the night sky and a card for WhatsApp"))),
     el("a", { href: `${ROOT}/util/${id}` }, el("strong", {}, tr("Telefones úteis", "Useful phone numbers")), el("span", {}, tr("Saúde, bombeiros, polícia e farmácias", "Health, fire, police and pharmacies"))),
     el("a", { href: `${ROOT}/util/${id}#combustiveis` }, el("strong", {}, tr(`${petrol.product} a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`, `Petrol 95 ${euros(petrol.priceEur)}, diesel ${euros(diesel.priceEur)}`)), el("span", {}, tr(`${when}, por litro`, `${when}, per litre`))),
     !matchMedia("(display-mode: standalone)").matches && el("a", { href: `${ROOT}/instalar` }, el("strong", {}, tr("Pôr o Na Ilha no telemóvel", "Add Na Ilha to your phone")), el("span", {}, tr("Abre com um ícone e funciona sem rede", "Opens from an icon and works offline"))),

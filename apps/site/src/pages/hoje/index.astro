@@ -1,0 +1,11 @@
+---
+import { ISLANDS } from "@acores/core/islands";
+import Pagina from "../../layouts/Pagina.astro";
+import { tongue } from "../../lingua";
+const { root, t } = tongue(Astro.url);
+---
+<Pagina title={t("Hoje na minha ilha · Na Ilha", "Today on my island · Na Ilha")}>
+  <h1>{t("Hoje na minha ilha", "Today on my island")}</h1>
+  <p class="entrada">{t("O tempo, os avisos, os miradouros, as festas e o céu da noite, tudo numa página. Escolhe a ilha.", "The weather, warnings, viewpoints, festivals and the night sky, all on one page. Choose your island.")}</p>
+  <ul class="ilhas">{ISLANDS.map((i) => <li><a href={`${root}/hoje/${i.id}`}><img src={`/ilhas/${i.id}-320.webp`} alt="" /><span>{i.name}</span></a></li>)}</ul>
+</Pagina>

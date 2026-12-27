@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/util", "/util/sao-miguel", "/util/santa-maria", "/util/graciosa", "/fontes", "/sobre", "/privacidade", "/sismos"];
+const PAGES = ["/util", "/util/sao-miguel", "/util/santa-maria", "/util/graciosa", "/fontes", "/sobre", "/privacidade", "/sismos", "/hoje", "/natureza"];
 for (const path of PAGES)
   test(`${path} lê-se no telemóvel e passa na acessibilidade`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
@@ -52,7 +52,7 @@ test("quando já se sabe o preço do mês seguinte, a página diz quanto muda e 
 
 test("do mapa chega-se aos telefones da ilha aberta", async ({ page }) => {
   await page.goto("/terceira");
-  await page.locator(".util a").first().click();
+  await page.locator(".util a[href$=\"/util/terceira\"]").click();
   await expect(page).toHaveURL(/\/util\/terceira\/?$/);
   await expect(page.locator("h1")).toContainText("Terceira");
 });

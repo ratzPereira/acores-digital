@@ -27,6 +27,8 @@
 .numeros small { grid-column: 1; font-size: 1rem; color: #C3D0D4; max-width: 46ch; }
 .numeros b { grid-column: 2; grid-row: 1 / span 2; font-size: 1.5rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: #FFD36B; }
 .numeros a:hover b, .ilhas a:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
+.servico a { text-decoration: underline; font-weight: 600; }
+.servico + .nota { margin-top: 1.5rem; }
 .precos { display: flex; flex-wrap: wrap; gap: 1.25rem clamp(2rem, 7vw, 5rem); margin: 1.25rem 0; }
 .precos div { display: flex; flex-direction: column-reverse; }
 .precos dt { font-size: 1.0625rem; }

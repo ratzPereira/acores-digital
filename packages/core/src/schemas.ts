@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ISLAND_IDS, WARNING_AREAS, islandsInArea } from "./islands.ts";
+import { AIRPORT, ISLAND_IDS, WARNING_AREAS, islandsInArea } from "./islands.ts";
 
 const island = z.enum(ISLAND_IDS);
 /** Só UTC com "Z": uma hora sem fuso é rejeitada. */
@@ -89,6 +89,12 @@ export const Bullfight = z.strictObject({
   date: z.iso.date(), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable(), kind: text, parish: text.nullable(), place: text.nullable(), url: httpsUrl,
 });
 
+/** O que se mede no aeroporto. As alturas das nuvens são acima do mar, em metros; sem camadas, não há nuvens baixas. */
+export const Airport = z.strictObject({
+  island, station: z.enum(Object.values(AIRPORT)), time: utc, visibilityM: z.number().min(0).nullable(),
+  layers: z.array(z.strictObject({ cover: z.enum(["FEW", "SCT", "BKN", "OVC", "VV"]), baseM: z.number().min(0) })),
+}).refine((a) => AIRPORT[a.island] === a.station, "o aeroporto não é desta ilha");
+
 export const Shortcut = z.strictObject({
   id: text, islands: z.array(island).min(1), label: text, url: httpsUrl, kind: text, note: z.string().optional(),
 });
@@ -119,6 +125,7 @@ export const FILES = {
   "quakes.json": envelope(z.array(Quake)),
   "felt.json": envelope(z.array(Felt)),
   "trails.json": envelope(z.array(TrailStatus)),
+  "clouds.json": envelope(z.array(Airport)),
   "bullfights.json": envelope(z.array(Bullfight)),
   "news.json": envelope(z.array(NewsItem).max(40)),
   "status.json": Status,
@@ -131,6 +138,7 @@ export type Warning = z.infer<typeof Warning>;
 export type Sea = z.infer<typeof Sea>;
 export type Tide = z.infer<typeof Tide>;
 export type Quake = z.infer<typeof Quake>;
+export type Airport = z.infer<typeof Airport>;
 export type Felt = z.infer<typeof Felt>;
 export type NewsItem = z.infer<typeof NewsItem>;
 export type FuelPrice = z.infer<typeof FuelPrice>;

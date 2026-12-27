@@ -227,3 +227,32 @@ Autorizam o uso dessa lista? E podem partilhar a rua e a hora de cada tourada, p
 
 Obrigado,
 [nome]
+
+## farmaciasdeservico.net
+
+**Para:** o contacto que está em farmaciasdeservico.net
+**Assunto:** Farmácias de serviço dos Açores num site gratuito
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Por agora, em cada concelho, temos só uma ligação para a vossa página. Gostava de mostrar no próprio site a farmácia que está de serviço nos 19 concelhos, com o vosso nome e a ligação. Bastava uma leitura por dia, depois das 9 da manhã.
+
+Vi que têm um serviço pago. Existe alguma condição para um projeto gratuito como este?
+
+Obrigado,
+[nome]
+
+## AZ Praias
+
+**Assunto:** Trabalharmos juntos nas praias dos Açores
+
+Olá,
+
+Estou a criar um site gratuito e sem publicidade com o dia a dia das nove ilhas: tempo, mar, avisos, trilhos e festas. Conheço o vosso trabalho com o estado das praias e não quero fazer pela segunda vez o que já fazem bem.
+
+Têm interesse em falar? Por exemplo, podíamos mostrar o estado das praias que recolhem, com o vosso nome e a ligação, e vocês usarem o que nós recolhemos.
+
+Obrigado,
+[nome]

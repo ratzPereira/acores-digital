@@ -5,6 +5,7 @@ import { parseJson } from "../lib/http.ts";
 import { parse as forecast } from "./ipma-forecast/parse.ts";
 import { parse as seismic } from "./ipma-seismic/parse.ts";
 import { parse as warnings } from "./ipma-warnings/parse.ts";
+import { parse as clouds } from "./noaa-metar/parse.ts";
 import { parse as hours } from "./openmeteo-hours/parse.ts";
 import { parse as now } from "./openmeteo-now/parse.ts";
 import { parse as sea } from "./openmeteo-sea/parse.ts";
@@ -15,7 +16,7 @@ const real = (id: string) => JSON.parse(readFileSync(new URL(`./${id}/fixtures/r
 const terceira = ISLANDS.find((i) => i.id === "terceira")!;
 const parsers = {
   "ipma-warnings": warnings, "ipma-seismic": seismic, "ipma-forecast": (r: unknown) => forecast(r, terceira),
-  "prociv-felt": felt, "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea,
+  "prociv-felt": felt, "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea, "noaa-metar": clouds,
 };
 
 describe.each(Object.entries(parsers))("%s", (_id, parse) => {
@@ -183,4 +184,19 @@ describe("sismos sentidos", () => {
     expect(f).toMatchObject({ magnitude: null, epicentre: null, intensity: null, islands: ["sao-jorge"], text: "Crise sísmica em curso na ilha de São Jorge." });
   });
   it("só avisos do tempo dá uma lista vazia", () => expect(felt(raw.filter((a) => a.codigo_tipo === "1"))).toEqual([]));
+});
+
+describe("nuvens nos aeroportos", () => {
+  const raw = real("noaa-metar") as { icaoId: string; rawOb: string; clouds: unknown[] }[];
+  it("passa os pés a metros acima do mar e cada aeroporto fica na sua ilha", () => {
+    const out = clouds(raw);
+    expect(FILES["clouds.json"].shape.data.parse(out)).toHaveLength(9);
+    expect(out.find((a) => a.island === "terceira")).toMatchObject({ station: "LPLA", time: "2026-12-27T12:00:00.000Z", layers: [{ cover: "BKN", baseM: 182 }, { cover: "SCT", baseM: 426 }] });
+    expect(out.find((a) => a.island === "pico")!.visibilityM).toBe(2205);
+  });
+  it("sem camadas, só é céu limpo se a medição o disser", () => {
+    const one = { ...raw[0]!, clouds: [] };
+    expect(() => clouds([{ ...one, rawOb: "METAR LPAZ 271200Z 13009KT 9000 ///// 19/16 Q1037" }])).toThrow();
+    expect(clouds([{ ...one, rawOb: "METAR LPAZ 271200Z 13009KT CAVOK 19/16 Q1037" }])[0]!.layers).toEqual([]);
+  });
 });

@@ -1,0 +1,31 @@
+---
+import "../styles/hoje.css";
+import { ISLANDS } from "@acores/core/islands";
+import { NATURE } from "@acores/core/outings";
+import Pagina from "../layouts/Pagina.astro";
+import { tongue } from "../lingua";
+const { en, root, t } = tongue(Astro.url);
+const month = (m: number, style: "long" | "short" | "narrow") => new Intl.DateTimeFormat(en ? "en-GB" : "pt-PT", { month: style, timeZone: "UTC" }).format(Date.UTC(2027, m - 1, 15));
+const span = (ms: readonly number[]) => (ms.length === 12 ? t("Todo o ano", "All year") : ms.length === 1 ? month(ms[0]!, "long") : t(`De ${month(ms[0]!, "long")} a ${month(ms.at(-1)!, "long")}`, `${month(ms[0]!, "long")} to ${month(ms.at(-1)!, "long")}`)).replace(/^./, (c) => c.toUpperCase());
+const items = [...NATURE].sort((a, b) => Number(a.months.length === 12) - Number(b.months.length === 12) || a.months[0]! - b.months[0]!);
+---
+<Pagina title={t("A natureza por mês · Na Ilha", "Nature by month · Na Ilha")}>
+  <h1>{t("A natureza por mês", "Nature by month")}</h1>
+  <p class="entrada">{t("O que podes ver nas ilhas em cada altura do ano. As épocas mudam um pouco de ano para ano.", "What you can see on the islands at each time of year. The seasons shift a little every year.")}</p>
+  <ul class="ano">{items.map((n) => { const k = en ? 1 : 0; return <li><h2>{n.name[k]}</h2><p>{n.text[k]}</p>
+    <p><strong>{span(n.months)}</strong>{n.best && t(`, sobretudo em ${n.best.map((m) => month(m, "long")).join(" e ")}`, `, especially in ${n.best.map((m) => month(m, "long")).join(" and ")}`)}{n.islands !== "todas" && `. ${n.islands.map((i) => ISLANDS.find((x) => x.id === i)!.name).join(", ")}`}.</p>
+    <ol class="meses" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <li data-mes={i + 1} class:list={[n.months.includes(i + 1) && "sim", n.best?.includes(i + 1) && "auge"]}>{month(i + 1, "narrow")}</li>)}</ol></li>; })}</ul>
+  <section class="cagarro" id="cagarro">
+    <h2>{t("Encontraste um cagarro no chão?", "Found a shearwater on the ground?")}</h2>
+    <p>{t("Acontece sobretudo de 1 de outubro a 15 de novembro, à noite, ao pé das luzes.", "It happens mostly from 1 October to 15 November, at night, near lights.")}</p>
+    <ol>
+      <li>{t("Aproxima-te devagar, por trás, e tapa-o com um casaco ou uma toalha.", "Approach slowly from behind and cover it with a coat or towel.")}</li>
+      <li>{t("Mete-o numa caixa de cartão com furos, num sítio calmo e escuro.", "Put it in a cardboard box with holes, somewhere quiet and dark.")}</li>
+      <li>{t("De manhã, pousa-o junto ao mar. Não o atires ao ar.", "In the morning, set it down by the sea. Do not throw it into the air.")}</li>
+      <li>{t("Se estiver ferido ou tiveres dúvidas, liga para a Linha SOS Cagarro:", "If it is hurt or you are not sure, call the SOS Cagarro line:")} <a href="tel:+351800292800">800 292 800</a>.</li>
+    </ol>
+    <p class="nota">{t("Campanha SOS Cagarro do", "SOS Cagarro campaign by the")} <a href="https://educarparaoambiente.azores.gov.pt/epas/13/campanha-sos-cagarro">{t("Governo dos Açores", "Government of the Azores")}</a>.</p>
+  </section>
+  <p><a class="toque" href={`${root}/hoje`}>{t("Hoje na minha ilha", "Today on my island")}</a></p>
+</Pagina>
+<script>const now = new Date().getMonth() + 1; for (const e of document.querySelectorAll(`[data-mes="${now}"]`)) e.classList.add("agora");</script>

@@ -17,6 +17,8 @@
     "./useful": "./src/useful.ts",
     "./follow": "./src/follow.ts",
     "./lang": "./src/lang.ts",
+    "./outings": "./src/outings.ts",
+    "./sky": "./src/sky.ts",
     "./onde": "./src/onde.ts",
     "./touradas": "./src/touradas.ts",
     "./features": "./src/features.ts"

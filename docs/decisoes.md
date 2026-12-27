@@ -110,3 +110,13 @@
 - **Inglês em `/en`, com as mesmas páginas.** Cada frase tem as duas línguas lado a lado no código (`tr` nos programas, `t` nas páginas). `apps/site/ingles.mjs` cria os endereços. Um teste percorre as páginas em inglês à procura de português esquecido.
 - **Ninguém é mudado de língua à força.** A ligação "English" ou "Português" fica na mesma página.
 - **O que não traduzimos:** nomes de sítios, de trilhos e de serviços, e o texto escrito pelo IPMA e pelo CIVISA, marcados como português para os leitores de ecrã. O ficheiro de calendário é só em português.
+
+## Hoje na minha ilha (2026-12-27)
+
+- **Uma página por ilha em `/hoje/<ilha>`**, em letra grande, com atalhos no topo. Só se atualiza quando se volta a ela, para nada mudar debaixo dos dedos.
+- **"Está destapado?" só responde para agora.** A previsão para mais tarde foi comparada com um ano de medições e falhou (números em `confirmacoes.md`). Compara-se a altura das nuvens medida no aeroporto com a altitude do miradouro. A medição vale duas horas; depois disso dizemos que não sabemos.
+- **Não medimos o erro nas serras.** Só há medições nos aeroportos. A página diz que é uma estimativa e que as serras costumam ter mais nuvens.
+- **O cartão é desenhado no telemóvel**, com a hora, porque anda de mão em mão e fica velho. Se os avisos não se conseguirem ler, o cartão manda ver em ipma.pt.
+- **Horários dos parques:** o que a fonte não diz aparece como "por confirmar", nunca como aberto.
+- **Farmácia de serviço:** só a ligação para a página de cada concelho, até haver autorização.
+- **A lua é calculada por nós** e conferida nos testes com a tabela da International Meteor Organization.

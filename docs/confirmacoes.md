@@ -167,3 +167,16 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 - **Sinais e duração:** Decreto Legislativo Regional 5/2018/A, lido no Diário da República. Um foguete: touro na rua. Dois: touro recolhido. No máximo quatro touros e três horas na Terceira.
 - ⚠️ **Época, de 1 de maio a 15 de outubro:** vem do resumo da lei num motor de busca. O Decreto Legislativo Regional 16/2023/A, artigo 49, não foi lido por inteiro.
 - ⚠️ **Lista das touradas tradicionais** (Resolução 38/2017): está no Jornal Oficial, que recusa programas. Não foi lida.
+
+### Miradouros, parques, céu e natureza (2026-12-27)
+
+- **NOAA, Aviation Weather Center** (`aviationweather.gov/api/data/metar`): medições METAR dos nove aeroportos, de 30 em 30 minutos. Domínio público, uso livre; não se pode dizer que é nosso, sugerir apoio da NOAA nem apresentar dados alterados como oficiais (weather.gov/disclaimer). Sem robots.txt. Nem todos os aeroportos medem de noite.
+- **Validação da previsão das nuvens:** medições arquivadas (Iowa State University) de Ponta Delgada, Lajes e Horta, de 1 de janeiro a 20 de dezembro de 2026, das 8 às 20 h UTC, contra a previsão do Open-Meteo, a 500, 750 e 900 m. Quando a previsão dizia "tapado", acertava só 16 a 46% das vezes. **Não se publica.**
+- **Quanto dura uma medição:** ao fim de 1 hora continua certa em 89 a 96% dos casos; ao fim de 2 horas, em 86 a 94%. Quando diz "tapado", acerta menos: 66 a 80% ao fim de 1 hora e 57 a 70% ao fim de 2. Daí o limite de 2 horas e a palavra "deve". ⚠️ Medido à altitude do aeroporto, não nas serras.
+- **Miradouros:** localização do OpenStreetMap (ODbL), altitude do Copernicus DEM, nomes cruzados com o catálogo do Governo (viewpoints.azores.gov.pt) e com a Câmara do Corvo. ⚠️ O catálogo passou a pedir verificação humana em 2 das 123 páginas: parámos e não se volta lá com programas.
+- **Parques de merendas:** Recursos Florestais (drrf.azores.gov.pt, sem robots.txt): horários, equipamentos e coordenadas. No catálogo IDEiA, as Reservas Florestais de Recreio têm licença CC-BY 4.0. Fora da lista: Fajã do Rodrigo (encerrada temporariamente) e Viveiro das Furnas (sem merendas). Corvo: nenhum confirmado.
+- **Chuvas de estrelas:** calendário de 2027 da International Meteor Organization, tabela 5. Fases da lua conferidas com a tabela 4.
+- **SOS Cagarro:** campanha de 1 de outubro a 15 de novembro, linha 800 292 800 (educarparaoambiente.azores.gov.pt). O que fazer com um cagarro caído: SPEA Açores e folheto da campanha.
+- **Épocas da natureza:** ⚠️ vêm de guias e notícias, não de uma fonte oficial única. Cagarros e garajaus: SPEA e Observador. Baleias: Universidade do Porto e Visit Portugal. Hortênsias e aves americanas: guias de viagem. Camélias: whatson.azores.gov.pt.
+- **farmaciasdeservico.net:** vende o acesso automático. Usamos só a ligação para cada concelho. A lista é válida das 9 às 9 h.
+- **Não usados:** Geofabrik (o robots.txt proíbe os ficheiros), serviço WFS das reservas florestais (devolve uma página, não dados) e turismo.azores.gov.pt (robots.txt com regras próprias para programas, não lidas).

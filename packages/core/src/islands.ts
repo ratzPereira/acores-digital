@@ -43,3 +43,8 @@ export const ISLANDS: readonly Island[] = [
 
 export const islandsInArea = (area: WarningArea): IslandId[] =>
   ISLANDS.filter((i) => i.warningArea === area).map((i) => i.id);
+
+/** O aeroporto de cada ilha, com o código internacional. */
+export const AIRPORT: Record<IslandId, string> = {
+  "santa-maria": "LPAZ", "sao-miguel": "LPPD", terceira: "LPLA", graciosa: "LPGR", "sao-jorge": "LPSJ", pico: "LPPI", faial: "LPHR", flores: "LPFL", corvo: "LPCR",
+};

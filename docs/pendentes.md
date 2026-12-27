@@ -16,6 +16,11 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 - [ ] **Preço dos combustíveis.** A partir do dia 29, o GitHub abre uma issue a lembrar o que falta. Vês os preços no [Jornal Oficial](https://jo.azores.gov.pt/), I Série, e escreve-los [neste formulário](https://github.com/ratzPereira/acores-digital/actions/workflows/combustiveis.yml), no botão "Run workflow". Podes pô-los antes do dia 1: o site troca-os sozinho à meia-noite. Enquanto o site não tiver publicação automática, é preciso correr também o "Deploy".
 
+## Uma vez por ano, em dezembro
+
+- [ ] **Chuvas de estrelas:** pôr as datas do ano seguinte em `packages/core/src/sky.ts`, do calendário da International Meteor Organization. As que lá estão são de 2027.
+- [ ] **Horários dos parques de merendas:** confirmar em drrf.azores.gov.pt e atualizar `tools/passeios/gerar.py`.
+
 ## Pedidos para enviar (rascunhos em `pedidos.md`)
 
 - [ ] IPMA, jornais e Instituto Hidrográfico.
@@ -28,10 +33,15 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 - [ ] **Câmaras da Praia da Vitória e de Angra:** autorização para mostrar as datas das touradas à corda. A recolha da Praia já está pronta: quando disserem que sim, avisa-me para a ligar.
 
+- [ ] **farmaciasdeservico.net:** autorização para mostrar a farmácia de serviço no nosso site. Até lá, ligamos à página de cada concelho.
+- [ ] **AZ Praias (Faial):** propor parceria nas condições das praias. Confirma primeiro o contacto na aplicação deles.
+
 - [ ] **Viral Agenda** (viral@viralagenda.com): pedir a chave da API, para mostrar concertos, teatro e cinema. É a única fonte de eventos com API que encontrei.
 
 ## Para confirmar com quem conhece
 
+- [ ] **Miradouros:** os da tua ilha estão certos? Falta algum importante? E o "está destapado?" costuma acertar? Compara quando passares por lá.
+- [ ] **Parques de merendas:** no Corvo não confirmei nenhum. Muitos merendários de São Miguel, do Faial e de outras ilhas estão com "horário por confirmar".
 - [ ] **Inglês:** se tiveres família emigrada, pede-lhe que leia algumas páginas em `/en` e diga o que soa mal.
 - [ ] **Touradas:** a época é mesmo de 1 de maio a 15 de outubro?
 - [ ] **Festas:** falta alguma festa grande na tua ilha? E a altura do ano está certa? A lista está em `packages/core/src/calendar.ts`.

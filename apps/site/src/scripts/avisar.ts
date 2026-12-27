@@ -3,7 +3,7 @@ import { EN, tr, ROOT } from "@acores/core/lang";
 import type { IslandId } from "@acores/core/islands";
 import { el } from "./dom.ts";
 
-const box = document.querySelector<HTMLElement>(".app")!, url = box.dataset.avisar ?? "", key = box.dataset.chave ?? "";
+const box = document.querySelector<HTMLElement>(".app"), url = box?.dataset.avisar ?? "", key = box?.dataset.chave ?? "";
 export const alerting = url !== "" && key !== "";
 /** O que se segue fica num sítio que o programa sem rede (sw.js) também lê, para escrever a mensagem. */
 const STORE = "preferencias", AT = "/seguir";

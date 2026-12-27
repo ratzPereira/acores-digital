@@ -1,0 +1,25 @@
+---
+import "../../styles/hoje.css";
+import { ISLANDS, type Island } from "@acores/core/islands";
+import Pagina from "../../layouts/Pagina.astro";
+import { tongue } from "../../lingua";
+const { root, t } = tongue(Astro.url);
+export const getStaticPaths = () => ISLANDS.map((island) => ({ params: { ilha: island.id }, props: { island } }));
+interface Props { island: Island }
+const { island } = Astro.props;
+---
+<Pagina title={t(`${island.name}, hoje · Na Ilha`, `${island.name} today · Na Ilha`)}>
+  <div class="hoje-capa"><div><h1>{t(`${island.name}, hoje`, `${island.name} today`)}</h1><p id="dia"></p>
+    <p class="outra"><label for="ilha">{t("Outra ilha", "Another island")}</label><select id="ilha">{ISLANDS.map((i) => <option value={`${root}/hoje/${i.id}`} selected={i.id === island.id}>{i.name}</option>)}</select></p></div>
+    <img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
+  <div id="hoje" data-ilha={island.id} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"} aria-busy="true"><p role="status">{t("A ver como está a ilha…", "Checking the island…")}</p></div>
+  <noscript><p>{t("Esta página precisa de JavaScript. Os avisos do tempo estão em", "This page needs JavaScript. Weather warnings are at")} <a href="https://www.ipma.pt/">ipma.pt</a>.</p></noscript>
+  <p><a class="toque" href={`${root}/${island.id}`}>{t("Ver a ilha no mapa", "See the island on the map")}</a></p>
+</Pagina>
+<script>
+  import "../../scripts/hoje.ts";
+  const select = document.querySelector<HTMLSelectElement>("#ilha")!;
+  // ao voltar atrás, o browser guardava a escolha anterior
+  select.value = [...select.options].find((o) => o.defaultSelected)!.value;
+  select.addEventListener("change", () => { location.href = select.value; });
+</script>

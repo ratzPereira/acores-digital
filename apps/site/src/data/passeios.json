@@ -1,0 +1,147 @@
+{
+  "santa-maria": {
+    "miradouros": [
+      {"id": "pico-alto", "nome": "Pico Alto", "alt": 567, "lat": 36.98355, "lon": -25.09036},
+      {"id": "miradouro-das-fontinhas", "nome": "Miradouro das Fontinhas", "alt": 415, "lat": 36.9647, "lon": -25.0778},
+      {"id": "miradouro-da-pedra-rija", "nome": "Miradouro da Pedra Rija", "alt": 367, "lat": 36.97581, "lon": -25.07601},
+      {"id": "miradouro-da-macela", "nome": "Miradouro da Macela", "alt": 91, "lat": 36.95352, "lon": -25.10352}
+    ],
+    "parques": [
+      {"id": "valverde", "nome": "Valverde", "lat": 36.95822, "lon": -25.13394, "tem": ["wc", "infantil"], "horas": [["06-01", "10-31", "09:00-21:00", "09:00-21:00"], ["11-01", "05-31", "09:00-19:00", "09:00-19:00"]]},
+      {"id": "fontinhas", "nome": "Fontinhas", "lat": 36.96131, "lon": -25.07397, "tem": ["wc", "infantil"], "horas": [["06-01", "09-30", "09:00-19:00", "09:00-19:00"], ["10-01", "05-31", null, null]]},
+      {"id": "merendario-da-macela", "nome": "Merendário da Macela", "lat": 36.95352, "lon": -25.10352, "tem": ["grelhadores", "wc"]}
+    ]
+  },
+  "sao-miguel": {
+    "miradouros": [
+      {"id": "miradouro-da-serra-da-barrosa", "nome": "Miradouro da Serra da Barrosa", "alt": 892, "lat": 37.76377, "lon": -25.49487},
+      {"id": "miradouro-da-boca-do-inferno", "nome": "Miradouro da Boca do Inferno", "alt": 764, "lat": 37.84293, "lon": -25.76361},
+      {"id": "miradouro-do-salto-do-cavalo", "nome": "Miradouro do Salto do Cavalo", "alt": 746, "lat": 37.78735, "lon": -25.28371},
+      {"id": "miradouro-da-lagoa-do-fogo", "nome": "Miradouro da Lagoa do Fogo", "alt": 699, "lat": 37.76942, "lon": -25.48829},
+      {"id": "miradouro-da-tronqueira", "nome": "Miradouro da Tronqueira", "alt": 654, "lat": 37.79645, "lon": -25.18478},
+      {"id": "miradouro-da-bela-vista", "nome": "Miradouro da Bela Vista", "alt": 569, "lat": 37.77813, "lon": -25.49552},
+      {"id": "miradouro-da-vista-do-rei", "nome": "Miradouro da Vista do Rei", "alt": 561, "lat": 37.83935, "lon": -25.79487},
+      {"id": "miradouro-do-pico-do-ferro", "nome": "Miradouro do Pico do Ferro", "alt": 534, "lat": 37.77153, "lon": -25.33434},
+      {"id": "miradouro-do-cerrado-das-freiras", "nome": "Miradouro do Cerrado das Freiras", "alt": 511, "lat": 37.85381, "lon": -25.77593},
+      {"id": "miradouro-da-lagoa-de-santiago", "nome": "Miradouro da Lagoa de Santiago", "alt": 471, "lat": 37.85151, "lon": -25.77724},
+      {"id": "miradouro-do-pico-longo", "nome": "Miradouro do Pico Longo", "alt": 407, "lat": 37.76463, "lon": -25.2119},
+      {"id": "miradouro-das-pedras-do-galego", "nome": "Miradouro das Pedras do Galego", "alt": 390, "lat": 37.78091, "lon": -25.3185},
+      {"id": "miradouro-do-por-do-sol", "nome": "Miradouro do Pôr do Sol", "alt": 325, "lat": 37.75343, "lon": -25.2194},
+      {"id": "miradouro-da-ponta-da-madrugada", "nome": "Miradouro da Ponta da Madrugada", "alt": 261, "lat": 37.78958, "lon": -25.14533},
+      {"id": "miradouro-de-santa-iria", "nome": "Miradouro de Santa Iria", "alt": 215, "lat": 37.82402, "lon": -25.46237},
+      {"id": "miradouro-do-escalvado", "nome": "Miradouro do Escalvado", "alt": 211, "lat": 37.87123, "lon": -25.84144}
+    ],
+    "parques": [
+      {"id": "pinhal-da-paz", "nome": "Pinhal da Paz", "lat": 37.78766, "lon": -25.63419, "tem": ["wc", "infantil"], "horas": [["10-01", "03-31", "08:00-16:00", "10:00-17:00"], ["04-01", "09-30", "08:00-19:00", "09:00-20:00"]]},
+      {"id": "agua-retorta", "nome": "Água Retorta", "lat": 37.77099, "lon": -25.17497, "tem": ["wc", "infantil"], "horas": [["05-01", "09-30", "08:00-23:00", "09:00-23:00"], ["10-01", "04-30", "08:00-21:30", "09:00-21:30"]]},
+      {"id": "cancela-do-cinzeiro", "nome": "Cancela do Cinzeiro", "lat": 37.80062, "lon": -25.1659, "tem": ["wc", "infantil"], "horas": [["05-01", "09-30", "08:00-23:00", "09:00-23:00"], ["10-01", "04-30", "08:00-21:30", "09:00-21:30"]]},
+      {"id": "cerrado-dos-bezerros", "nome": "Cerrado dos Bezerros", "lat": 37.74456, "lon": -25.36653, "tem": ["wc", "infantil", "gamos"], "horas": [["10-01", "03-31", "08:00-16:00", "09:00-17:00"], ["04-01", "09-30", "08:00-19:00", "09:00-20:00"]]},
+      {"id": "cha-da-macela", "nome": "Chã da Macela", "lat": 37.76238, "lon": -25.53104, "tem": ["wc", "infantil"], "horas": [["10-01", "03-31", "08:00-16:00", "09:00-17:00"], ["04-01", "09-30", "08:00-19:00", "09:00-20:00"]]},
+      {"id": "viveiro-do-nordeste", "nome": "Viveiro do Nordeste", "lat": 37.82822, "lon": -25.14911, "tem": ["wc", "infantil", "gamos"], "horas": [["05-01", "09-30", "08:00-23:00", "09:00-23:00"], ["10-01", "04-30", "08:00-21:30", "09:00-21:30"]]},
+      {"id": "merendario-do-linho", "nome": "Merendário do Linho", "lat": 37.8201, "lon": -25.4934, "tem": ["grelhadores", "infantil", "agua", "cobertos"]},
+      {"id": "merendario-do-charquinho-das-mocas", "nome": "Merendário do Charquinho das Moças", "lat": 37.79526, "lon": -25.73488, "tem": ["grelhadores", "wc", "agua", "cobertos"]},
+      {"id": "merendario-da-ponte-nova", "nome": "Merendário da Ponte Nova", "lat": 37.90282, "lon": -25.77399, "tem": ["grelhadores", "agua"]},
+      {"id": "merendario-das-feteiras", "nome": "Merendário das Feteiras", "lat": 37.80408, "lon": -25.78614, "tem": ["grelhadores", "agua", "cobertos"]},
+      {"id": "ponta-da-madrugada", "nome": "Ponta da Madrugada", "lat": 37.78956, "lon": -25.14569, "tem": ["grelhadores", "wc", "agua", "cobertos"]},
+      {"id": "salto-da-farinha", "nome": "Salto da Farinha", "lat": 37.85382, "lon": -25.2977, "tem": ["grelhadores", "wc", "agua", "cobertos"]},
+      {"id": "despe-te-que-suas", "nome": "Despe-te que Suas", "lat": 37.85354, "lon": -25.22401, "tem": ["grelhadores", "wc", "agua", "cobertos"]},
+      {"id": "mare-nostrum", "nome": "Mare Nostrum", "lat": 37.71588, "lon": -25.48873, "tem": ["grelhadores", "wc", "agua", "cobertos"]}
+    ]
+  },
+  "terceira": {
+    "miradouros": [
+      {"id": "serra-de-santa-barbara", "nome": "Serra de Santa Bárbara", "alt": 1022, "lat": 38.72969, "lon": -27.31852},
+      {"id": "serra-do-cume", "nome": "Serra do Cume", "alt": 542, "lat": 38.7126, "lon": -27.11405},
+      {"id": "miradouro-do-raminho", "nome": "Miradouro do Raminho", "alt": 147, "lat": 38.78032, "lon": -27.35752},
+      {"id": "miradouro-dos-moinhos", "nome": "Miradouro dos Moinhos", "alt": 52, "lat": 38.79043, "lon": -27.22977}
+    ],
+    "parques": [
+      {"id": "lagoa-das-patas", "nome": "Lagoa das Patas", "lat": 38.71757, "lon": -27.28825, "tem": ["wc"], "horas": "sempre"},
+      {"id": "mata-da-serreta", "nome": "Mata da Serreta", "lat": 38.77033, "lon": -27.35469, "tem": ["wc", "infantil"], "horas": "sempre"},
+      {"id": "monte-brasil", "nome": "Monte Brasil", "lat": 38.64434, "lon": -27.22574, "tem": ["wc", "infantil", "gamos"], "horas": "militar"},
+      {"id": "viveiro-da-falca", "nome": "Viveiro da Falca", "lat": 38.71147, "lon": -27.28255, "tem": ["wc", "infantil"], "horas": "sempre"}
+    ]
+  },
+  "graciosa": {
+    "miradouros": [
+      {"id": "miradouro-da-ponta-da-barca", "nome": "Miradouro da Ponta da Barca", "alt": 3, "lat": 39.0935, "lon": -28.04907}
+    ],
+    "parques": [
+      {"id": "caldeira", "nome": "Caldeira", "lat": 39.02821, "lon": -27.97678, "tem": ["wc", "infantil", "gamos"], "horas": "sempre"}
+    ]
+  },
+  "faial": {
+    "miradouros": [
+      {"id": "cabeco-gordo", "nome": "Cabeço Gordo", "alt": 1035, "lat": 38.57621, "lon": -28.71256},
+      {"id": "miradouro-da-caldeira", "nome": "Miradouro da Caldeira", "alt": 900, "lat": 38.58069, "lon": -28.70656},
+      {"id": "miradouro-do-piolho", "nome": "Miradouro do Piolho", "alt": 456, "lat": 38.6133, "lon": -28.69841},
+      {"id": "miradouro-da-ribeira-funda", "nome": "Miradouro da Ribeira Funda", "alt": 308, "lat": 38.61679, "lon": -28.73205},
+      {"id": "miradouro-da-ribeira-das-cabras", "nome": "Miradouro da Ribeira das Cabras", "alt": 304, "lat": 38.60829, "lon": -28.74973},
+      {"id": "miradouro-do-mirante", "nome": "Miradouro do Mirante", "alt": 204, "lat": 38.5561, "lon": -28.63503},
+      {"id": "miradouro-de-nossa-senhora-da-conceicao", "nome": "Miradouro de Nossa Senhora da Conceição", "alt": 153, "lat": 38.54768, "lon": -28.61621},
+      {"id": "miradouro-do-monte-da-guia", "nome": "Miradouro do Monte da Guia", "alt": 90, "lat": 38.52068, "lon": -28.62837}
+    ],
+    "parques": [
+      {"id": "cabouco-velho", "nome": "Cabouco Velho", "lat": 38.59861, "lon": -28.6814, "tem": ["wc", "infantil"], "horas": "sempre"},
+      {"id": "falca", "nome": "Falca", "lat": 38.56307, "lon": -28.68365, "tem": ["infantil"], "horas": [["06-01", "09-30", "08:30-16:30", "09:00-21:00"], ["10-01", "05-31", null, null]]},
+      {"id": "capelo", "nome": "Capelo", "lat": 38.58368, "lon": -28.78363, "tem": ["wc", "infantil", "gamos"], "horas": [["08-01", "08-31", "08:30-21:00", "08:30-21:00"], ["06-01", "09-30", "08:30-16:30", "08:30-21:00"], ["10-01", "05-31", "08:30-16:30", "?"]]},
+      {"id": "parque-de-merendas-do-cedro", "nome": "Parque de Merendas do Cedro", "lat": 38.5986, "lon": -28.76897, "tem": ["grelhadores", "agua", "cobertos"]},
+      {"id": "parque-de-merendas-de-santana", "nome": "Parque de Merendas de Santana", "lat": 38.58887, "lon": -28.78658, "tem": ["grelhadores"]},
+      {"id": "parque-de-merendas-da-lajinha", "nome": "Parque de Merendas da Lajinha", "lat": 38.52366, "lon": -28.65837, "tem": ["grelhadores", "agua"]},
+      {"id": "parque-de-merendas-5-de-outubro", "nome": "Parque de Merendas 5 de Outubro", "lat": 38.54423, "lon": -28.63125, "tem": ["grelhadores", "wc", "agua", "cobertos"]}
+    ]
+  },
+  "pico": {
+    "miradouros": [
+      {"id": "miradouro-corre-agua", "nome": "Miradouro Corre Água", "alt": 719, "lat": 38.48231, "lon": -28.29101},
+      {"id": "miradouro-da-terra-alta", "nome": "Miradouro da Terra Alta", "alt": 407, "lat": 38.44524, "lon": -28.11925},
+      {"id": "miradouro-do-arrife", "nome": "Miradouro do Arrife", "alt": 173, "lat": 38.38875, "lon": -28.2219},
+      {"id": "miradouro-de-sao-miguel-arcanjo", "nome": "Miradouro de São Miguel Arcanjo", "alt": 156, "lat": 38.50308, "lon": -28.2857}
+    ],
+    "parques": [
+      {"id": "misterio-de-sao-joao", "nome": "Mistério de São João", "lat": 38.41727, "lon": -28.36163, "tem": ["wc", "infantil", "gamos"], "horas": "sempre"},
+      {"id": "prainha", "nome": "Prainha", "lat": 38.48542, "lon": -28.24288, "tem": ["wc", "infantil", "gamos", "grelhadores"], "horas": "sempre"},
+      {"id": "santa-luzia", "nome": "Santa Luzia", "lat": 38.54192, "lon": -28.42926, "tem": ["wc", "infantil", "gamos"], "horas": "sempre"},
+      {"id": "quinta-das-rosas", "nome": "Quinta das Rosas", "lat": 38.52669, "lon": -28.49432, "tem": ["wc", "infantil", "grelhadores", "cobertos"], "horas": [["10-01", "04-30", "08:00-16:00", null], ["05-01", "05-31", "08:00-19:00", "10:00-19:00"], ["06-01", "08-31", "08:00-20:00", "10:00-20:00"], ["09-01", "09-30", "08:00-19:00", "10:00-19:00"]]}
+    ]
+  },
+  "sao-jorge": {
+    "miradouros": [
+      {"id": "pico-da-esperanca", "nome": "Pico da Esperança", "alt": 1044, "lat": 38.65057, "lon": -28.07405},
+      {"id": "miradouro-da-faja-dos-cubres", "nome": "Miradouro da Fajã dos Cubres", "alt": 394, "lat": 38.6475, "lon": -27.98817},
+      {"id": "miradouro-das-velas", "nome": "Miradouro das Velas", "alt": 220, "lat": 38.68067, "lon": -28.19743},
+      {"id": "miradouro-da-rua-de-baixo", "nome": "Miradouro da Rua de Baixo", "alt": 142, "lat": 38.60355, "lon": -28.01223},
+      {"id": "miradouro-do-canavial", "nome": "Miradouro do Canavial", "alt": 119, "lat": 38.68872, "lon": -28.21379}
+    ],
+    "parques": [
+      {"id": "sete-fontes", "nome": "Sete Fontes", "lat": 38.73408, "lon": -28.26186, "tem": ["wc", "infantil", "gamos"], "horas": "sempre"},
+      {"id": "silveira", "nome": "Silveira", "lat": 38.61414, "lon": -27.97795, "tem": ["wc", "infantil", "gamos"], "horas": "sempre"},
+      {"id": "macelas", "nome": "Macelas", "lat": 38.67853, "lon": -28.16551, "tem": ["infantil"], "horas": "sempre"}
+    ]
+  },
+  "flores": {
+    "miradouros": [
+      {"id": "miradouro-das-lagoas", "nome": "Miradouro das Lagoas", "alt": 553, "lat": 39.44022, "lon": -31.22369},
+      {"id": "miradouro-da-pedrinha", "nome": "Miradouro da Pedrinha", "alt": 511, "lat": 39.49479, "lon": -31.19513},
+      {"id": "miradouro-craveiro-lopes", "nome": "Miradouro Craveiro Lopes", "alt": 473, "lat": 39.42681, "lon": -31.23843},
+      {"id": "miradouro-do-pico-da-casinha", "nome": "Miradouro do Pico da Casinha", "alt": 434, "lat": 39.45015, "lon": -31.16137},
+      {"id": "miradouro-da-rocha-dos-bordoes", "nome": "Miradouro da Rocha dos Bordões", "alt": 346, "lat": 39.40993, "lon": -31.2451},
+      {"id": "miradouro-de-ponta-delgada", "nome": "Miradouro de Ponta Delgada", "alt": 323, "lat": 39.50689, "lon": -31.21679},
+      {"id": "miradouro-do-portal", "nome": "Miradouro do Portal", "alt": 320, "lat": 39.42944, "lon": -31.2582},
+      {"id": "miradouro-da-faja-do-conde", "nome": "Miradouro da Fajã do Conde", "alt": 261, "lat": 39.43988, "lon": -31.14677},
+      {"id": "miradouro-da-fajazinha", "nome": "Miradouro da Fajãzinha", "alt": 167, "lat": 39.43243, "lon": -31.24815}
+    ],
+    "parques": [
+      {"id": "luis-paulo-camacho", "nome": "Luís Paulo Camacho", "lat": 39.46215, "lon": -31.15802, "tem": ["wc", "infantil", "gamos"], "horas": [["11-01", "04-30", null, null], ["05-01", "06-30", "09:00-17:00", "11:00-20:00"], ["07-01", "08-31", "09:00-20:00", "10:00-20:00"], ["09-01", "09-30", "09:00-18:00", "10:00-19:00"], ["10-01", "10-31", "09:00-17:00", "11:00-17:00"]]},
+      {"id": "boca-da-baleia", "nome": "Boca da Baleia", "lat": 39.39396, "lon": -31.20778, "tem": ["infantil"], "horas": "sempre"}
+    ]
+  },
+  "corvo": {
+    "miradouros": [
+      {"id": "miradouro-do-caldeirao", "nome": "Miradouro do Caldeirão", "alt": 548, "lat": 39.70835, "lon": -31.09874},
+      {"id": "miradouro-da-cara-do-indio", "nome": "Miradouro da Cara do Índio", "alt": 329, "lat": 39.68467, "lon": -31.1158},
+      {"id": "miradouro-do-sitio-do-portao", "nome": "Miradouro do Sítio do Portão", "alt": 138, "lat": 39.67503, "lon": -31.1086}
+    ],
+    "parques": []
+  }
+}

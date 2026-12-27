@@ -59,12 +59,12 @@ export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trai
 const link = (id: IslandId, c: Choice) => el("a", { href: `${ROOT}/${id}/${c.to}`, "data-ir": id, "data-praia": c.to }, el("strong", named(), c.name), el("span", {}, c.why));
 
 /** O bloco no cimo do painel da ilha. Muda com a hora escolhida. */
-export function createWhere(data: Data, id: IslandId, beaches: Beach[], trails: Trail[]) {
+export function createWhere(data: Data, id: IslandId, beaches: Beach[], trails: Trail[], level: "h2" | "h3" = "h3") {
   const node = el("section", { class: "onde", "aria-labelledby": "onde-titulo" });
   return { node, set(offset: number, now: number) {
     const a = whereNow(data, id, beaches, trails, offset, now), t = hourStart(now) + offset * H;
     node.dataset.estado = a.mood;
-    node.replaceChildren(el("h3", { id: "onde-titulo" }, tr(`Onde se está bem ${hourLabel(t, offset, now)}`, `Good places ${offset ? hourLabel(t, offset, now) : "right now"}`)), el("p", {}, [a.text, a.when].filter(Boolean).join(" ")),
+    node.replaceChildren(el(level, { id: "onde-titulo" }, tr(`Onde se está bem ${hourLabel(t, offset, now)}`, `Good places ${offset ? hourLabel(t, offset, now) : "right now"}`)), el("p", {}, [a.text, a.when].filter(Boolean).join(" ")),
       ...(a.choices.length ? [el("ul", { class: "escolhas" }, ...a.choices.map((c) => el("li", {}, link(id, c)))), el("p", { class: "nota" }, tr("Não diz se é seguro nadar.", "This does not say whether it is safe to swim."))] : []));
   } };
 }

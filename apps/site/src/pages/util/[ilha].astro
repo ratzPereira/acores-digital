@@ -4,7 +4,7 @@ import { phone } from "@acores/core/useful";
 import Combustiveis from "../../components/Combustiveis.astro";
 import Numero from "../../components/Numero.astro";
 import Socorro from "../../components/Socorro.astro";
-import { KINDS, LINES, PHONES } from "../../data/util";
+import { KINDS, LINES, PHONES, onDuty } from "../../data/util";
 import Pagina from "../../layouts/Pagina.astro";
 import { tongue } from "../../lingua";
 const { en, root, t } = tongue(Astro.url);
@@ -23,6 +23,9 @@ const groups = KINDS.map((k) => ({ ...k, list: PHONES[island.id].filter((c) => c
     {g.list.length ? <ul class="numeros">{g.list.map((c) => <Numero tel={c.telefone} ver={phone(c.telefone)} nome={c.nome} />)}</ul> : <p>{g.falta[k]}</p>}
     {g.tipo === "farmacia" && g.list.length > 0 && <p class="nota">{t("Pode haver mais farmácias. Só mostramos as que confirmámos em duas fontes. Para saber qual está de serviço, liga", "There may be more pharmacies. We only show those confirmed in two sources. To find out which one is open now, call")} <a href="tel:+351808246024">808 24 60 24</a>.</p>}
   </section>)}
+  <h2 id="servico">{t("Farmácia de serviço", "Pharmacy on duty")}</h2>
+  <p>{t("Vê qual está aberta agora no teu concelho, no farmaciasdeservico.net. A lista muda todos os dias às 9 da manhã.", "See which one is open now in your town, on farmaciasdeservico.net (in Portuguese). The list changes every day at 9 in the morning.")}</p>
+  <ul class="numeros servico">{onDuty(island.id).map((d) => <li><a href={d.url}><span lang={en ? "pt" : undefined}>{d.nome}</span></a></li>)}</ul>
   <p class="nota">{t("Números da", "Numbers from")} <a href="https://www.prociv.azores.gov.pt/proximidades">{t("Proteção Civil dos Açores", "Azores Civil Protection")}</a>{t(", comparados com o OpenStreetMap em dezembro de 2026.", ", checked against OpenStreetMap in December 2026.")}</p>
   <Combustiveis />
   <p><a class="toque" href={`${root}/util`}>{t("Todas as ilhas", "All the islands")}</a></p>

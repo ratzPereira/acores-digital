@@ -4,7 +4,7 @@ import { KINDS, REPORTS, current, shownAs, type ReportCount, type ReportKind, ty
 import { azoresTime } from "@acores/core/time";
 import { el } from "./dom.ts";
 
-const url = document.querySelector<HTMLElement>(".app")!.dataset.relatos ?? "";
+const url = document.querySelector<HTMLElement>(".app")?.dataset.relatos ?? "";
 export const joining = url !== "";
 /** null: não conseguimos ler. */
 let reports: Reports | null = null;

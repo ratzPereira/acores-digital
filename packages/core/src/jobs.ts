@@ -2,7 +2,7 @@
 import { features } from "./features.ts";
 import { EN } from "./lang.ts";
 
-const ALL = ["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails", "cmpv-touradas"] as const;
+const ALL = ["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails", "noaa-metar", "cmpv-touradas"] as const;
 export type JobId = (typeof ALL)[number];
 /** As fontes ligadas. As que precisam de autorização só entram com o interruptor de features.ts. */
 export const JOB_IDS: readonly JobId[] = ALL.filter((id) => id !== "cmpv-touradas" || features.touradas);
@@ -34,11 +34,13 @@ export const JOBS: Record<JobId, JobInfo> = {
     everyMinutes: 360, staleMinutes: 1440 },
   "visitazores-trails": { id: "visitazores-trails", file: "trails.json", label: "Trilhos fechados", sourceName: "Turismo dos Açores", attribution: "Fonte: trails.visitazores.com, Turismo dos Açores",
     sourceUrl: "https://trails.visitazores.com/pt-pt/alertas", everyMinutes: 360, staleMinutes: 1440 },
+  "noaa-metar": { id: "noaa-metar", file: "clouds.json", label: "Nuvens nos aeroportos", sourceName: "NOAA", attribution: "Medições dos aeroportos, distribuídas pelo Aviation Weather Center da NOAA",
+    sourceUrl: "https://aviationweather.gov/", everyMinutes: 30, staleMinutes: 120 },
   "cmpv-touradas": { id: "cmpv-touradas", file: "bullfights.json", label: "Touradas à corda", sourceName: "Câmara Municipal da Praia da Vitória", attribution: "Fonte: agenda da Câmara Municipal da Praia da Vitória",
     sourceUrl: "https://www.cmpv.pt/index.php?op=agenda&catid=1", everyMinutes: 720, staleMinutes: 2880 },
 };
 
-export const LABELS_EN: Record<JobId, string> = { "ipma-warnings": "Weather warnings", "ipma-seismic": "Earthquakes", "prociv-felt": "Felt earthquakes", "openmeteo-now": "Weather now", "openmeteo-hours": "Next hours", "ipma-forecast": "Next days", "openmeteo-sea": "Sea conditions", "visitazores-trails": "Closed trails", "cmpv-touradas": "Street bullfights" };
+export const LABELS_EN: Record<JobId, string> = { "ipma-warnings": "Weather warnings", "ipma-seismic": "Earthquakes", "prociv-felt": "Felt earthquakes", "openmeteo-now": "Weather now", "openmeteo-hours": "Next hours", "ipma-forecast": "Next days", "openmeteo-sea": "Sea conditions", "noaa-metar": "Clouds at the airports", "visitazores-trails": "Closed trails", "cmpv-touradas": "Street bullfights" };
 
 /** "sem-dados" nunca se confunde com "atual": sem recolha provada, não há dados. */
 export type Freshness = "atual" | "antigo" | "sem-dados";

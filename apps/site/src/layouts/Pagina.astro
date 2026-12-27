@@ -5,7 +5,7 @@ import Base from "./Base.astro";
 import { tongue } from "../lingua";
 const { en, root, home, other, bare, t } = tongue(Astro.url);
 interface Props { title: string }
-const LINKS = [["/util", t("Telefones e combustíveis", "Phones and fuel")], ["/sismos", t("Sismos sentidos", "Felt earthquakes")], ["/instalar", t("Pôr no telemóvel", "Add to your phone")], ["/fontes", t("Fontes", "Sources")], ["/sobre", t("Sobre", "About")], ["/estado", t("De quando são os dados", "How recent the data is")], ["/privacidade", t("Privacidade", "Privacy")]] as const;
+const LINKS = [["/hoje", t("Hoje na minha ilha", "Today on my island")], ["/natureza", t("A natureza por mês", "Nature by month")], ["/util", t("Telefones e combustíveis", "Phones and fuel")], ["/sismos", t("Sismos sentidos", "Felt earthquakes")], ["/instalar", t("Pôr no telemóvel", "Add to your phone")], ["/fontes", t("Fontes", "Sources")], ["/sobre", t("Sobre", "About")], ["/estado", t("De quando são os dados", "How recent the data is")], ["/privacidade", t("Privacidade", "Privacy")]] as const;
 ---
 <Base title={Astro.props.title}>
   <div class="pagina">

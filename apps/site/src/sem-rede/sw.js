@@ -2,7 +2,7 @@
 const VERSION = "__VERSAO__", PAGES = "__PAGINAS__", CODE = "__CODIGO__", IMAGES = "__IMAGENS__", DATA_URL = "__DADOS__";
 const SITE = `site-${VERSION}`, DATA = "dados", CHOICES = "preferencias";
 const DATA_BASE = new URL(DATA_URL + "/", location.origin).href;
-const DATA_FILES = ["now", "warnings", "hours", "sea", "forecast", "quakes", "felt", "trails", "status"].map((f) => `${DATA_BASE}${f}.json`);
+const DATA_FILES = ["now", "warnings", "hours", "sea", "forecast", "quakes", "felt", "trails", "clouds", "status"].map((f) => `${DATA_BASE}${f}.json`);
 
 // uma resposta que passou por um redirecionamento não pode servir para abrir uma página
 const clean = (r) => (r.redirected ? new Response(r.body, { status: r.status, headers: r.headers }) : r);
