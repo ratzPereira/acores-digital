@@ -1,16 +1,19 @@
 ---
 import { fuelAt } from "@acores/core/useful";
 import { FUEL } from "../data/util";
-import { fuelText } from "../scripts/combustiveis";
-const now = Date.now(), text = fuelText(FUEL, now), products = fuelAt(FUEL, now).map((f) => f.now);
+import { fuelName, fuelText } from "../scripts/combustiveis";
+import { tongue } from "../lingua";
+const { en, t } = tongue(Astro.url);
+const now = Date.now(), text = fuelText(FUEL, now, en), products = fuelAt(FUEL, now).map((f) => f.now);
 const main = products.slice(0, 2), rest = products.slice(2);
+const per = (unit: string) => (en ? `per ${unit === "litro" ? "litre" : "kilo"}` : `por ${unit}`);
 ---
 <div id="combustiveis-caixa" data-precos={JSON.stringify(FUEL)}>
 <h2 id="combustiveis" data-t="titulo">{text.titulo}</h2>
 <p class="passou" id="passou" data-t="passou" hidden={!text.passou}>{text.passou}</p>
-<dl class="precos">{main.map((f) => <div><dt>{f.product}, por {f.unit}<small data-t={`muda:${f.product}`}>{text[`muda:${f.product}`]}</small></dt><dd data-t={f.product}>{text[f.product]}</dd></div>)}</dl>
-<table class="outros"><tbody>{rest.map((f) => <tr><th scope="row">{f.product}<small data-t={`muda:${f.product}`}>{text[`muda:${f.product}`]}</small></th><td><span data-t={f.product}>{text[f.product]}</span> por {f.unit}</td></tr>)}</tbody></table>
-<p class="nota">São os preços máximos nas nove ilhas. Uma bomba pode vender mais barato. O Governo Regional muda-os no dia 1 de cada mês. <a href={products[0]!.actUrl}>Ver no Jornal Oficial</a>.{products[0]!.via && <> Gasolina e gasóleo lidos em <a href={products[0]!.via}>combustivel.com.pt</a>.</>}</p>
+<dl class="precos">{main.map((f) => <div><dt>{fuelName(f.product, en)}, {per(f.unit)}<small data-t={`muda:${f.product}`}>{text[`muda:${f.product}`]}</small></dt><dd data-t={f.product}>{text[f.product]}</dd></div>)}</dl>
+<table class="outros"><tbody>{rest.map((f) => <tr><th scope="row">{fuelName(f.product, en)}<small data-t={`muda:${f.product}`}>{text[`muda:${f.product}`]}</small></th><td><span data-t={f.product}>{text[f.product]}</span> {per(f.unit)}</td></tr>)}</tbody></table>
+<p class="nota">{t("São os preços máximos nas nove ilhas. Uma bomba pode vender mais barato. O Governo Regional muda-os no dia 1 de cada mês.", "These are the maximum prices on the nine islands. A station may charge less. The Regional Government changes them on the 1st of each month.")} <a href={products[0]!.actUrl}>{t("Ver no Jornal Oficial", "See the Official Journal")}</a>.{products[0]!.via && <> {t("Gasolina e gasóleo lidos em", "Petrol and diesel prices read from")} <a href={products[0]!.via}>combustivel.com.pt</a>.</>}</p>
 </div>
 <script>
   import { fuelText } from "../scripts/combustiveis";

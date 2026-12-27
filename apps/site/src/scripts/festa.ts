@@ -1,5 +1,6 @@
 /** Festas e feriados: o calendário de uma ilha e o arraial de luzes por cima dela. */
-import { TOWNS, azoresDay, daysBetween, feastsFor, feastsToday, inTown, isHoliday, type Dated } from "@acores/core/calendar";
+import { LOCALE, tr } from "@acores/core/lang";
+import { TOWNS, azoresDay, daysBetween, feastText, feastsFor, feastsToday, inTown, isHoliday, type Dated } from "@acores/core/calendar";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import boxes from "../data/ilhas.json";
 import { createFair } from "./arraial.ts";
@@ -10,17 +11,17 @@ import type { Bullfight } from "@acores/core/touradas";
 import type { File } from "./sentidos.ts";
 
 const svg = (html: string) => { const t = document.createElement("template"); t.innerHTML = html; return t.content.firstChild as SVGElement; };
-const fmt = (o: Intl.DateTimeFormatOptions) => { const f = new Intl.DateTimeFormat("pt-PT", { timeZone: "UTC", ...o }); return (day: string) => f.format(new Date(`${day}T12:00:00Z`)); };
+const fmt = (o: Intl.DateTimeFormatOptions) => { const f = new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", ...o }); return (day: string) => f.format(new Date(`${day}T12:00:00Z`)); };
 const weekday = fmt({ weekday: "long" }), dayNumber = fmt({ day: "numeric" }), monthYear = fmt({ month: "long", year: "numeric" }), monthName = fmt({ month: "long" }), long = fmt({ weekday: "long", day: "numeric", month: "long" });
 const short = (day: string) => `${dayNumber(day)} ${monthName(day).slice(0, 3)}`;
-const kind = (f: Dated) => (f.tipo === "nacional" ? "Feriado nacional" : f.tipo === "regional" ? "Feriado em todas as ilhas" : f.tipo === "municipal" ? `Feriado ${inTown(f.concelho!)}` : f.concelho ?? "Festa");
-const wait = (n: number) => (n === 0 ? "É hoje" : n === 1 ? "É amanhã" : `Faltam ${n} dias`);
+const kind = (f: Dated) => (f.tipo === "nacional" ? tr("Feriado nacional", "National holiday") : f.tipo === "regional" ? tr("Feriado em todas as ilhas", "Holiday on all the islands") : f.tipo === "municipal" ? tr(`Feriado ${inTown(f.concelho!)}`, `Holiday ${inTown(f.concelho!)}`) : f.concelho ?? tr("Festa", "Festival"));
+const wait = (n: number) => (n === 0 ? tr("É hoje", "It is today") : n === 1 ? tr("É amanhã", "It is tomorrow") : tr(`Faltam ${n} dias`, `${n} days to go`));
 
 /** Uma linha por cima dos separadores, só nos dias de festa. */
 export function todayLine(id: IslandId, now: number): HTMLElement | null {
   const list = feastsToday(id, now);
   if (!list.length) return null;
-  return el("p", { class: "hoje" }, "Hoje: ", list.map((f) => (isHoliday(f) ? `${f.nome}, ${kind(f).replace("Feriado", "feriado")}` : f.nome)).join("; "), ".");
+  return el("p", { class: "hoje" }, tr("Hoje: ", "Today: "), list.map((f) => (isHoliday(f) ? `${feastText(f.nome)}, ${kind(f).replace(/^./, (c) => c.toLowerCase())}` : feastText(f.nome))).join("; "), ".");
 }
 
 /** Um cordão de lâmpadas preso em pontos, com a folga de um arraial. */
@@ -66,19 +67,19 @@ export function feastList(id: IslandId, now: number, fights: File<Bullfight> | n
   const all = feastsFor(id, now), today = azoresDay(now), name = ISLANDS.find((i) => i.id === id)!.name;
   const next = all.find((f) => !f.costuma)!, same = all.filter((f) => !f.costuma && f.dia === next.dia);
   const row = (f: Dated) => el("li", { class: isHoliday(f) ? "feriado" : "" },
-    f.costuma ? el("span", { class: "data vaga" }, "data por marcar") : el("span", { class: "data" }, el("b", {}, dayNumber(f.dia)), el("small", {}, weekday(f.dia).replace("-feira", ""))),
-    el("div", {}, el("strong", {}, f.nome), el("span", {}, kind(f)), (f.costuma || f.nota) && el("small", {}, [f.costuma && `Costuma ser ${f.costuma}.`, f.nota].filter(Boolean).join(" "))));
+    f.costuma ? el("span", { class: "data vaga" }, tr("data por marcar", "date to be set")) : el("span", { class: "data" }, el("b", {}, dayNumber(f.dia)), el("small", {}, weekday(f.dia).replace("-feira", ""))),
+    el("div", {}, el("strong", {}, feastText(f.nome)), el("span", {}, kind(f)), (f.costuma || f.nota) && el("small", {}, [f.costuma && tr(`Costuma ser ${f.costuma}.`, `Usually ${feastText(f.costuma)}.`), f.nota && feastText(f.nota)].filter(Boolean).join(" "))));
   const months = [...new Set(all.map((f) => monthYear(f.dia)))];
   const fair = el("canvas", { "aria-hidden": "true" }) as HTMLCanvasElement;
   if (fair.getContext("2d")) createFair(fair);
   return [
     el("div", { class: "postal" }, fair),
     el("div", { class: "proxima" },
-      el("p", { class: "conta" }, wait(daysBetween(today, next.dia))), el("h3", {}, same.map((f) => f.nome).join(" e ")),
+      el("p", { class: "conta" }, wait(daysBetween(today, next.dia))), el("h3", {}, same.map((f) => feastText(f.nome)).join(tr(" e ", " and "))),
       el("p", {}, `${capital(long(next.dia))}. ${[...new Set(same.map(kind))].join(". ")}.`)),
     id === "terceira" && bullfights(fights, now),
     ...months.flatMap((m) => [el("h4", { class: "mes" }, capital(m)), el("ul", { class: "festas" }, ...all.filter((f) => monthYear(f.dia) === m).map(row))]),
-    el("p", { class: "ligacoes" }, el("a", { href: `/calendario/${id}.ics`, download: `na-ilha-${id}.ics` }, "Guardar as datas certas no meu calendário"), el("a", { href: "https://www.viralagenda.com/pt/acores" }, "Concertos, teatro e cinema, na Viral Agenda")),
-    el("p", { class: "nota" }, `Feriados e festas com data fixa ou contada a partir da Páscoa, para ${name}. As câmaras marcam as outras todos os anos: vê o programa no site da câmara. O feriado municipal pode não se aplicar a todas as empresas.`),
+    el("p", { class: "ligacoes" }, el("a", { href: `/calendario/${id}.ics`, download: `na-ilha-${id}.ics` }, tr("Guardar as datas certas no meu calendário", "Save the fixed dates to my calendar (in Portuguese)")), el("a", { href: "https://www.viralagenda.com/pt/acores" }, tr("Concertos, teatro e cinema, na Viral Agenda", "Concerts, theatre and cinema, on Viral Agenda (in Portuguese)"))),
+    el("p", { class: "nota" }, tr(`Feriados e festas com data fixa ou contada a partir da Páscoa, para ${name}. As câmaras marcam as outras todos os anos: vê o programa no site da câmara. O feriado municipal pode não se aplicar a todas as empresas.`, `Holidays and festivals with a fixed date, or counted from Easter, for ${name}. Councils set the others every year: see the programme on the council website. Municipal holidays may not apply to every business.`)),
   ].filter((n): n is HTMLElement => !!n);
 }

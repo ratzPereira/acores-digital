@@ -1,4 +1,5 @@
 /** Viajar: as linhas de barco no mapa, a lista de uma ilha e a ficha de cada travessia. */
+import { ROOT, tr } from "@acores/core/lang";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { lasts } from "@acores/core/trails";
 import { deckName, inSeason, metres, roughly } from "@acores/core/travel";
@@ -6,7 +7,7 @@ import { windForce, windName, worstSea } from "@acores/core/view";
 import { TALL, WIDE } from "../data/mapa";
 import boxes from "../data/ilhas.json";
 import raw from "../data/viagens.json";
-import { decimal, el } from "./dom.ts";
+import { decimal, named, el } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
 import { capital, warningBlocks, weatherAt, type Data } from "./painel.ts";
 import { collected } from "./sentidos.ts";
@@ -87,7 +88,7 @@ export function nearStop(id: IslandId, lat: number, lon: number): HTMLElement {
   void stopsOf(id).then((list) => {
     const m = Math.min(...list.map(([a, o]) => metres(lat, lon, a, o)));
     if (m > 1500) return;
-    p.textContent = `Há uma paragem de autocarro a cerca de ${roughly(m)}, em linha reta.`;
+    p.textContent = tr(`Há uma paragem de autocarro a cerca de ${roughly(m)}, em linha reta.`, `There is a bus stop about ${roughly(m)} away, in a straight line.`);
     p.hidden = false;
   });
   return p;
@@ -98,55 +99,55 @@ const picture = (id: IslandId) => el("img", { src: `/ilhas/${id}-320.webp`, alt:
 const voyage = (a: IslandId, b: IslandId) => el("div", { class: "travessia", "aria-hidden": "true" }, picture(a),
   svg('<svg viewBox="0 0 200 60"><path class="linha" d="M4 34Q100 6 196 34"/><g class="barquinho"><path d="M-15 0H15L10 8H-10Z" fill="#F6F3EC"/><path d="M-8 -7H6V0H-8Z" fill="#FFB547"/><path d="M-3 -12H1V-7H-3Z" fill="#F6F3EC"/></g></svg>'), picture(b));
 const link = (href: string, text: string) => el("a", { href }, text);
-const and = (list: string[]) => list.join(", ").replace(/, ([^,]*)$/, " e $1");
-const summer = "Só de junho a setembro";
+const and = (list: string[]) => list.join(", ").replace(/, ([^,]*)$/, tr(" e $1", " and $1"));
+const summer = tr("Só de junho a setembro", "June to September only");
 function buses(id: IslandId): HTMLElement[] {
   const n = raw.paragens[id];
-  if (id === "corvo") return [el("p", {}, "O Corvo não tem carreiras de autocarro.")];
-  const site = id === "sao-miguel" ? link("https://azoresbus.pt/", "Linhas e horários, na AzoresBus") : id === "terceira" ? link("https://www.mobiazores.pt/", "Linhas e horários, na MobiAzores") : link(PORTAL, "Empresas e percursos, no Portal dos Transportes");
-  return [n >= 20 ? el("p", {}, `O mapa mostra ${n} paragens. Pode haver mais: foram marcadas por voluntários.`) : el("p", {}, "Ainda há poucas paragens desta ilha no mapa."), el("p", { class: "ligacoes" }, site)];
+  if (id === "corvo") return [el("p", {}, tr("O Corvo não tem carreiras de autocarro.", "Corvo has no bus service."))];
+  const site = id === "sao-miguel" ? link("https://azoresbus.pt/", tr("Linhas e horários, na AzoresBus", "Lines and timetables, on AzoresBus")) : id === "terceira" ? link("https://www.mobiazores.pt/", tr("Linhas e horários, na MobiAzores", "Lines and timetables, on MobiAzores")) : link(PORTAL, tr("Empresas e percursos, no Portal dos Transportes", "Companies and routes, on the Transport Portal (in Portuguese)"));
+  return [n >= 20 ? el("p", {}, tr(`O mapa mostra ${n} paragens. Pode haver mais: foram marcadas por voluntários.`, `The map shows ${n} stops. There may be more: volunteers marked them.`)) : el("p", {}, tr("Ainda há poucas paragens desta ilha no mapa.", "Few stops on this island are on the map yet.")), el("p", { class: "ligacoes" }, site)];
 }
 
 export function travelList(id: IslandId): HTMLElement[] {
   const all = CROSSINGS.filter((c) => c.ilhas.includes(id)).sort((a, b) => a.minutos - b.minutos), air = raw.aeroportos[id];
-  const item = (c: Crossing) => { const f = from(c, id); return el("li", { class: "destino" }, el("a", { href: `/${id}/${TRAVEL}${c.id}`, "data-ir": id, "data-praia": TRAVEL + c.id }, picture(f.to), el("strong", {}, nameOf(f.to)), el("span", {}, lasts(c.minutos)), el("small", { class: "dito" }, `${f.start} → ${f.end}${f.stops.length ? `, passa por ${and(f.stops)}` : ""}`))); };
+  const item = (c: Crossing) => { const f = from(c, id); return el("li", { class: "destino" }, el("a", { href: `${ROOT}/${id}/${TRAVEL}${c.id}`, "data-ir": id, "data-praia": TRAVEL + c.id }, picture(f.to), el("strong", {}, nameOf(f.to)), el("span", {}, lasts(c.minutos)), el("small", { class: "dito" }, `${f.start} → ${f.end}${f.stops.length ? tr(`, passa por ${and(f.stops)}`, `, via ${and(f.stops)}`) : ""}`))); };
   const group = (title: string, list: Crossing[]) => (list.length ? [el("h4", {}, title), el("ul", { class: "praias" }, ...list.map(item))] : []);
   const flights = (mode: "departure" | "arrival") => `https://www.azoresairlines.pt/pt-pt/flight-status?mode=${mode}&${mode}=${air.iata}&date=TD`;
   return [
-    el("div", { class: "bloco" }, el("h3", {}, "De barco"),
-      ...(all.length ? [...group("Todo o ano", all.filter((c) => !c.verao)), ...group(summer, all.filter((c) => c.verao)),
-        el("p", { class: "ligacoes" }, link(FERRY, "Horários, bilhetes e cancelamentos, na Atlânticoline"))]
-        : [el("p", {}, `Não encontrámos barcos regulares de passageiros entre ${nameOf(id)} e outra ilha.`)])),
-    el("div", { class: "bloco" }, el("h3", {}, "De avião"), el("p", {}, `${air.nome} (${air.iata}).`),
-      el("p", { class: "ligacoes" }, link(flights("departure"), "Partidas de hoje, na SATA"), link(flights("arrival"), "Chegadas de hoje, na SATA"),
-        id === "sao-miguel" && link("https://www.aeroportopontadelgada.pt/pt/pdl/voos-e-destinos/encontrar-voos/partidas-em-tempo-real", "Partidas de todas as companhias, no aeroporto")),
-      el("p", { class: "nota" }, "As páginas da SATA dizem se o voo está atrasado ou cancelado. Ainda não temos autorização para mostrar os voos aqui.")),
-    el("div", { class: "bloco" }, el("h3", {}, "De autocarro"), ...buses(id)),
-    el("p", { class: "nota" }, "Linhas de barco, durações, aeroportos e paragens: © contribuidores do OpenStreetMap. Podem mudar: confirma sempre em quem faz a viagem."),
+    el("div", { class: "bloco" }, el("h3", {}, tr("De barco", "By ferry")),
+      ...(all.length ? [...group(tr("Todo o ano", "All year"), all.filter((c) => !c.verao)), ...group(summer, all.filter((c) => c.verao)),
+        el("p", { class: "ligacoes" }, link(FERRY, tr("Horários, bilhetes e cancelamentos, na Atlânticoline", "Timetables, tickets and cancellations, on Atlânticoline")))]
+        : [el("p", {}, tr(`Não encontrámos barcos regulares de passageiros entre ${nameOf(id)} e outra ilha.`, `We found no regular passenger ferries between ${nameOf(id)} and another island.`))])),
+    el("div", { class: "bloco" }, el("h3", {}, tr("De avião", "By plane")), el("p", named(), `${air.nome} (${air.iata}).`),
+      el("p", { class: "ligacoes" }, link(flights("departure"), tr("Partidas de hoje, na SATA", "Today's departures, on SATA")), link(flights("arrival"), tr("Chegadas de hoje, na SATA", "Today's arrivals, on SATA")),
+        id === "sao-miguel" && link("https://www.aeroportopontadelgada.pt/pt/pdl/voos-e-destinos/encontrar-voos/partidas-em-tempo-real", tr("Partidas de todas as companhias, no aeroporto", "Departures of all airlines, at the airport"))),
+      el("p", { class: "nota" }, tr("As páginas da SATA dizem se o voo está atrasado ou cancelado. Ainda não temos autorização para mostrar os voos aqui.", "The SATA pages say whether a flight is delayed or cancelled. We do not have permission to show flights here yet."))),
+    el("div", { class: "bloco" }, el("h3", {}, tr("De autocarro", "By bus")), ...buses(id)),
+    el("p", { class: "nota" }, tr("Linhas de barco, durações, aeroportos e paragens: © contribuidores do OpenStreetMap. Podem mudar: confirma sempre em quem faz a viagem.", "Ferry lines, durations, airports and stops: © OpenStreetMap contributors. They may change: always check with the operator.")),
   ];
 }
 
 export function createCrossing(data: Data, id: IslandId, c: Crossing, now: number, onHour: (offset: number) => void) {
   const f = from(c, id), hours = data.hours?.data.find((h) => h.island === id);
   const verdict = el("p", { class: "veredito" }), wind = el("p", { class: "porque" }), sea = el("dl", { class: "factos dois" }), alerts = el("div", { class: "avisos" }), source = el("p", { class: "nota" });
-  const when = el("h3", { class: "quando" }), back = el("button", { type: "button", class: "voltar" }, "Voltar a agora");
+  const when = el("h3", { class: "quando" }), back = el("button", { type: "button", class: "voltar" }, tr("Voltar a agora", "Back to now"));
   back.addEventListener("click", () => { onHour(0); ruler?.input.focus(); });
   const ruler = hours && upcoming([hours], id, now).length ? createRuler(hours, now, onHour) : null;
   const fact = (k: string, v: string, note: string) => el("div", {}, el("dt", {}, k), el("dd", {}, v, el("small", {}, note)));
   const nodes = [
-    el("p", { class: "caminho" }, el("a", { href: `/${id}`, "data-ir": id }, `← ${nameOf(id)}`)),
+    el("p", { class: "caminho" }, el("a", { href: `${ROOT}/${id}`, "data-ir": id }, `← ${nameOf(id)}`)),
     el("h2", { class: "praia" }, `${f.start} → ${f.end}`),
-    el("p", { class: "tipo" }, `De barco, ${nameOf(id)} → ${nameOf(f.to)}${f.stops.length ? `, passa por ${and(f.stops)}` : ", sem paragens"}.`),
+    el("p", { class: "tipo" }, tr(`De barco, ${nameOf(id)} → ${nameOf(f.to)}${f.stops.length ? tr(`, passa por ${and(f.stops)}`, `, via ${and(f.stops)}`) : ", sem paragens"}.`, `By ferry, ${nameOf(id)} → ${nameOf(f.to)}${f.stops.length ? `, via ${and(f.stops)}` : ", non-stop"}.`)),
     voyage(id, f.to),
     inSeason(c.verao, now) ? null : el("p", { class: "aviso trilho-fechado" }, svg('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0B2530"/><path d="M6.5 12h11" stroke="#F6F3EC" stroke-width="3.4" stroke-linecap="round"/></svg>'),
-      el("span", {}, el("strong", {}, "Fora de época"), `${summer}, segundo o OpenStreetMap. Confirma na Atlânticoline.`)),
-    el("dl", { class: "factos" }, fact("Duração", lasts(c.minutos), "aproximada"), fact("Distância", `${c.km}`, "quilómetros"), fact("Época", c.verao ? "Verão" : "Anual", c.verao ? "junho a setembro" : "todo o ano")),
-    el("div", { class: "bloco" }, el("h3", {}, "Como está o mar"), verdict, wind, sea),
+      el("span", {}, el("strong", {}, tr("Fora de época", "Out of season")), tr(`${summer}, segundo o OpenStreetMap. Confirma na Atlânticoline.`, `${summer}, according to OpenStreetMap. Check with Atlânticoline.`))),
+    el("dl", { class: "factos" }, fact(tr("Duração", "Duration"), lasts(c.minutos), tr("aproximada", "approximate")), fact(tr("Distância", "Distance"), `${c.km}`, tr("quilómetros", "kilometres")), fact(tr("Época", "Season"), c.verao ? tr("Verão", "Summer") : tr("Anual", "All year"), c.verao ? tr("junho a setembro", "June to September") : tr("todo o ano", "every month"))),
+    el("div", { class: "bloco" }, el("h3", {}, tr("Como está o mar", "How the sea is")), verdict, wind, sea),
     alerts,
-    el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, "Não conseguimos ler a previsão das próximas horas.")])),
-    el("div", { class: "bloco" }, el("h3", {}, "O barco sai?"),
-      el("p", {}, "Não sabemos. Com mau tempo, as viagens podem ser canceladas. Confirma com a Atlânticoline antes de ires para o porto."),
-      el("p", { class: "ligacoes" }, link(FERRY, "Horários, bilhetes e cancelamentos, na Atlânticoline"))),
+    el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, tr("Não conseguimos ler a previsão das próximas horas.", "We could not read the forecast for the next hours."))])),
+    el("div", { class: "bloco" }, el("h3", {}, tr("O barco sai?", "Will the ferry sail?")),
+      el("p", {}, tr("Não sabemos. Com mau tempo, as viagens podem ser canceladas. Confirma com a Atlânticoline antes de ires para o porto.", "We don't know. Trips may be cancelled in bad weather. Check with Atlânticoline before going to the harbour.")),
+      el("p", { class: "ligacoes" }, link(FERRY, tr("Horários, bilhetes e cancelamentos, na Atlânticoline", "Timetables, tickets and cancellations, on Atlânticoline")))),
     source,
   ].filter((n): n is HTMLElement => !!n);
 
@@ -154,15 +155,15 @@ export function createCrossing(data: Data, id: IslandId, c: Crossing, now: numbe
     const { t: at, w } = weatherAt(data, id, offset, now), waves = c.ilhas.map((i) => ({ i, s: data.sea && worstSea(data.sea.data, i, at) }));
     if (f.back) waves.reverse();
     const known = waves.flatMap((x) => (x.s ? [x.s.height] : []));
-    verdict.textContent = known.length ? `${deckName(Math.max(...known))}.` : "Não conseguimos ler o estado do mar.";
-    wind.textContent = w ? `Vento ${windForce(w.wind)} de ${windName(w.windDirDeg)}, a ${Math.round(w.wind)}\u00a0km/h, com rajadas até ${Math.round(w.gust)}\u00a0km/h.` : "Sem previsão de vento para esta hora.";
-    sea.replaceChildren(...waves.map(({ i, s }) => fact(nameOf(i), s ? `${decimal(s.height)} m` : "sem dados", s ? (s.fromDeg === null ? "ondas ao largo" : `ondas de ${windName(s.fromDeg)}`) : "não conseguimos ler")));
+    verdict.textContent = known.length ? `${deckName(Math.max(...known))}.` : tr("Não conseguimos ler o estado do mar.", "We could not read the sea conditions.");
+    wind.textContent = w ? tr(`Vento ${windForce(w.wind)} de ${windName(w.windDirDeg)}, a ${Math.round(w.wind)}\u00a0km/h, com rajadas até ${Math.round(w.gust)}\u00a0km/h.`, `${capital(windForce(w.wind))} wind from the ${windName(w.windDirDeg)} at ${Math.round(w.wind)}\u00a0km/h, gusts up to ${Math.round(w.gust)}\u00a0km/h.`) : tr("Sem previsão de vento para esta hora.", "No wind forecast for this hour.");
+    sea.replaceChildren(...waves.map(({ i, s }) => fact(nameOf(i), s ? `${decimal(s.height)} m` : tr("sem dados", "no data"), s ? (s.fromDeg === null ? tr("ondas ao largo", "waves offshore") : tr(`ondas de ${windName(s.fromDeg)}`, `waves from the ${windName(s.fromDeg)}`)) : tr("não conseguimos ler", "could not be read"))));
     alerts.replaceChildren(...warningBlocks(data.warnings, id, at, offset, now));
-    when.textContent = offset ? capital(hourLabel(at, offset, now)) : "Próximas 24 horas";
+    when.textContent = offset ? capital(hourLabel(at, offset, now)) : tr("Próximas 24 horas", "Next 24 hours");
     back.hidden = !offset;
     ruler?.set(offset);
-    source.textContent = [data.sea && `Mar e vento: Open-Meteo, estimativa do mar aberto de cada ilha, ${collected(data.sea, now)}. Entre ilhas pode ser diferente. Não usar para navegação.`,
-      "Linha e duração: © contribuidores do OpenStreetMap. O barco no mapa é só um desenho, não a posição real."].filter(Boolean).join(" ");
+    source.textContent = [data.sea && tr(`Mar e vento: Open-Meteo, estimativa do mar aberto de cada ilha, ${collected(data.sea, now)}. Entre ilhas pode ser diferente. Não usar para navegação.`, `Sea and wind: Open-Meteo, estimate for the open sea off each island, ${collected(data.sea, now)}. It may be different between islands. Not for navigation.`),
+      tr("Linha e duração: © contribuidores do OpenStreetMap. O barco no mapa é só um desenho, não a posição real.", "Line and duration: © OpenStreetMap contributors. The boat on the map is only a drawing, not its real position.")].filter(Boolean).join(" ");
   }
   return { nodes, set, stop() {} };
 }

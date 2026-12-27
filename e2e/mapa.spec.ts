@@ -488,6 +488,7 @@ for (const [name, width, height] of SCREENS)
       });
       expect(clash).toEqual([]);
       const lowest = await page.locator(".vila b").evaluateAll((list) => Math.max(...list.map((n) => n.getBoundingClientRect().bottom)));
-      expect(lowest).toBeLessThan(width > height ? height : (await page.locator(".conteudo h2").boundingBox())!.y);
+      // o painel começa a tapar o mapa 24 píxeis abaixo do seu topo; o título não serve de medida, porque desliza
+      expect(lowest).toBeLessThan(width > height ? height : (await page.locator(".painel").boundingBox())!.y + 24);
     }
   });

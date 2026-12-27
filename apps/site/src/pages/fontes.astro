@@ -1,38 +1,40 @@
 ---
-import { JOBS, JOB_IDS } from "@acores/core/jobs";
+import { JOBS, JOB_IDS, LABELS_EN } from "@acores/core/jobs";
 import Pagina from "../layouts/Pagina.astro";
+import { tongue } from "../lingua";
+const { en, root, t } = tongue(Astro.url);
 const CC = { nome: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" }, ODBL = { nome: "ODbL", url: "https://www.openstreetmap.org/copyright" };
 type Source = { nome: string; url: string; usa: string; licenca?: { nome: string; url: string }; nota?: string };
-const live = (name: string) => JOB_IDS.map((id) => JOBS[id]).filter((j) => j.sourceName === name).map((j) => j.label.toLowerCase());
-const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} e ${a.at(-1)}` : a[0]!);
+const live = (name: string) => JOB_IDS.map((id) => JOBS[id]).filter((j) => j.sourceName === name).map((j) => (en ? LABELS_EN[j.id] : j.label).toLowerCase());
+const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} ${t("e", "and")} ${a.at(-1)}` : a[0]!);
 const GROUPS: { titulo: string; fontes: Source[] }[] = [
-  { titulo: "O que muda todos os dias", fontes: [
-    { nome: "IPMA, Instituto Português do Mar e da Atmosfera", url: "https://www.ipma.pt/", usa: `Usamos: ${list(live("IPMA"))}.` },
-    { nome: "Open-Meteo", url: "https://open-meteo.com/", usa: `Usamos: ${list(live("Open-Meteo"))}.`, licenca: CC, nota: "Entre as ilhas, as nuvens e o vento do mapa são calculados por nós a partir destes dados." },
-    { nome: "CIVISA e Proteção Civil dos Açores", url: "https://www.prociv.azores.gov.pt/alertas", usa: "Comunicados dos sismos sentidos: onde, quando e com que força." },
-    { nome: "Turismo dos Açores", url: "https://trails.visitazores.com/pt-pt", usa: "Usamos: nomes, graus e tempos dos trilhos, e a lista de trilhos fechados." },
+  { titulo: t("O que muda todos os dias", "What changes every day"), fontes: [
+    { nome: t("IPMA, Instituto Português do Mar e da Atmosfera", "IPMA, Portuguese Institute for Sea and Atmosphere"), url: "https://www.ipma.pt/", usa: `${t("Usamos", "We use")}: ${list(live("IPMA"))}.` },
+    { nome: "Open-Meteo", url: "https://open-meteo.com/", usa: `${t("Usamos", "We use")}: ${list(live("Open-Meteo"))}.`, licenca: CC, nota: t("Entre as ilhas, as nuvens e o vento do mapa são calculados por nós a partir destes dados.", "Between the islands, the clouds and wind on the map are our own calculation from this data.") },
+    { nome: t("CIVISA e Proteção Civil dos Açores", "CIVISA and Azores Civil Protection"), url: "https://www.prociv.azores.gov.pt/alertas", usa: t("Comunicados dos sismos sentidos: onde, quando e com que força.", "Statements on felt earthquakes: where, when and how strong.") },
+    { nome: t("Turismo dos Açores", "Visit Azores"), url: "https://trails.visitazores.com/pt-pt", usa: t("Usamos: nomes, graus e tempos dos trilhos, e a lista de trilhos fechados.", "We use: trail names, grades and times, and the list of closed trails.") },
   ] },
-  { titulo: "O mapa", fontes: [
-    { nome: "Fotografia aérea do Governo dos Açores", url: "https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/3003697b-38aa-4338-b345-05c76882d15c", usa: "Imagem das nove ilhas: ortofotomapas de 2024 da IDEiA Açores, e de 2021 à volta da Lagoa do Fogo. Tratámos a cor e a luz, e reforçámos a cor das lagoas.", licenca: CC },
-    { nome: "Copernicus DEM GLO-30", url: "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM", usa: "Relevo das ilhas e subidas dos trilhos. © DLR e Airbus, fornecido pela União Europeia e pela ESA." },
-    { nome: "NASA Black Marble", url: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/", usa: "Luzes da noite, de 2016." },
-    { nome: "OpenStreetMap", url: "https://www.openstreetmap.org/", usa: "Localização de praias, linhas de barco, aeroportos e paragens, contornos das lagoas, e segunda confirmação dos telefones. © contribuidores do OpenStreetMap.", licenca: ODBL },
+  { titulo: t("O mapa", "The map"), fontes: [
+    { nome: t("Fotografia aérea do Governo dos Açores", "Aerial photography from the Government of the Azores"), url: "https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/3003697b-38aa-4338-b345-05c76882d15c", usa: t("Imagem das nove ilhas: ortofotomapas de 2024 da IDEiA Açores, e de 2021 à volta da Lagoa do Fogo. Tratámos a cor e a luz, e reforçámos a cor das lagoas.", "Imagery of the nine islands: 2024 orthophotos from IDEiA Açores, and 2021 around Lagoa do Fogo. We adjusted colour and light, and enhanced the colour of the lakes."), licenca: CC },
+    { nome: "Copernicus DEM GLO-30", url: "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM", usa: t("Relevo das ilhas e subidas dos trilhos. © DLR e Airbus, fornecido pela União Europeia e pela ESA.", "Relief of the islands and trail climbs. © DLR and Airbus, provided by the European Union and ESA.") },
+    { nome: "NASA Black Marble", url: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/", usa: t("Luzes da noite, de 2016.", "Night lights, from 2016.") },
+    { nome: "OpenStreetMap", url: "https://www.openstreetmap.org/", usa: t("Localização de praias, linhas de barco, aeroportos e paragens, contornos das lagoas, e segunda confirmação dos telefones. © contribuidores do OpenStreetMap.", "Location of beaches, ferry lines, airports and stops, lake outlines, and a second check of phone numbers. © OpenStreetMap contributors."), licenca: ODBL },
   ] },
-  { titulo: "Sítios, festas e telefones", fontes: [
-    { nome: "Jornal Oficial dos Açores", url: "https://jo.azores.gov.pt/", usa: "Lista oficial das praias de 2026 e preços máximos dos combustíveis." },
-    { nome: "Agência Portuguesa do Ambiente", url: "https://apambiente.pt/", usa: "Localização das praias." },
-    { nome: "Direção Regional do Turismo, na IDEiA Açores", url: "https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc", usa: "Traçado dos trilhos, em dados abertos." },
-    { nome: "Proteção Civil dos Açores", url: "https://www.prociv.azores.gov.pt/", usa: "Telefones de saúde, bombeiros, polícia e farmácias." },
-    { nome: "Festas e feriados", url: "https://zavo.pt/feriados-municipais/distrito/acores", usa: "Feriados municipais comparados em duas listas públicas. As datas móveis são calculadas a partir da Páscoa." },
+  { titulo: t("Sítios, festas e telefones", "Places, festivals and phone numbers"), fontes: [
+    { nome: t("Jornal Oficial dos Açores", "Azores Official Journal"), url: "https://jo.azores.gov.pt/", usa: t("Lista oficial das praias de 2026 e preços máximos dos combustíveis.", "Official 2026 list of beaches and maximum fuel prices.") },
+    { nome: t("Agência Portuguesa do Ambiente", "Portuguese Environment Agency"), url: "https://apambiente.pt/", usa: t("Localização das praias.", "Location of the beaches.") },
+    { nome: t("Direção Regional do Turismo, na IDEiA Açores", "Regional Directorate for Tourism, on IDEiA Açores"), url: "https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc", usa: t("Traçado dos trilhos, em dados abertos.", "Trail routes, as open data.") },
+    { nome: t("Proteção Civil dos Açores", "Azores Civil Protection"), url: "https://www.prociv.azores.gov.pt/", usa: t("Telefones de saúde, bombeiros, polícia e farmácias.", "Phone numbers for health, fire, police and pharmacies.") },
+    { nome: t("Festas e feriados", "Festivals and holidays"), url: "https://zavo.pt/feriados-municipais/distrito/acores", usa: t("Feriados municipais comparados em duas listas públicas. As datas móveis são calculadas a partir da Páscoa.", "Municipal holidays compared in two public lists. Movable dates are counted from Easter.") },
   ] },
 ];
 ---
-<Pagina title="Fontes · Na Ilha">
-  <h1>De onde vem a informação</h1>
-  <p class="entrada">Recolhemos os dados nestas fontes. O teu telemóvel só fala connosco, nunca com elas.</p>
+<Pagina title={t("Fontes · Na Ilha", "Sources · Na Ilha")}>
+  <h1>{t("De onde vem a informação", "Where the information comes from")}</h1>
+  <p class="entrada">{t("Recolhemos os dados nestas fontes. O teu telemóvel só fala connosco, nunca com elas.", "We collect the data from these sources. Your phone only talks to us, never to them.")}</p>
   {GROUPS.map((g) => <section class="fontes">
     <h2>{g.titulo}</h2>
-    {g.fontes.map((f) => <><h3><a href={f.url}>{f.nome}</a></h3><p>{f.usa}</p>{f.nota && <p class="nota">{f.nota}</p>}{f.licenca && <p class="nota">Licença <a href={f.licenca.url}>{f.licenca.nome}</a>.</p>}</>)}
+    {g.fontes.map((f) => <><h3><a href={f.url}>{f.nome}</a></h3><p>{f.usa}</p>{f.nota && <p class="nota">{f.nota}</p>}{f.licenca && <p class="nota">{t("Licença", "Licence:")} <a href={f.licenca.url}>{f.licenca.nome}</a>.</p>}</>)}
   </section>)}
-  <p>Vê <a href="/estado">de quando são os dados</a> que estão no site.</p>
+  <p>{t("Vê", "See")} <a href={`${root}/estado`}>{t("de quando são os dados", "how recent the data is")}</a> {t("que estão no site.", "on this site.")}</p>
 </Pagina>

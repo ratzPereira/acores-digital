@@ -1,6 +1,7 @@
+import { EN, ROOT, tr } from "@acores/core/lang";
 import type { DailyForecast, Felt, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
-import { skyText, warningsFor, worstSea } from "@acores/core/view";
+import { skyText, warningType, warningsFor, worstSea } from "@acores/core/view";
 import { euros, fuelAt, fuelIsCurrent, monthName } from "@acores/core/useful";
 import fuel from "../../../../content/combustiveis.json";
 import boxes from "../data/ilhas.json";
@@ -20,7 +21,7 @@ import { clearFeast, drawFeast, feastList, todayLine } from "./festa.ts";
 import type { Slice } from "./corte.ts";
 import { decimal, el } from "./dom.ts";
 import { SPAN, daylight, hourLabel, hourStart, upcoming } from "./horas.ts";
-import { LEVEL, NIGHT, createPanel, warningIcon, weatherAt, type Data } from "./painel.ts";
+import { LEVEL, NIGHT, capital, createPanel, warningIcon, weatherAt, type Data } from "./painel.ts";
 import { clock, type File } from "./sentidos.ts";
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -160,6 +161,8 @@ const aim = (): View => (open ? (beach ? diving(open, beach) : framing(open)) : 
 const tripName = (id: IslandId) => { const c = crossingOf(id, beach), f = c && leaving(c, id); return f && `${f.start} → ${f.end}`; };
 const titleOf = () => (beach && open ? tripName(open) ?? `${pinOf(open, beach)?.querySelector("span")?.textContent}, ${nameOf(open)}` : open ? nameOf(open) : null);
 
+/** A mesma página na outra língua. */
+const switchTongue = () => { const a = $<HTMLAnchorElement>("#lingua"), here = location.pathname.replace(/^\/en(?=\/|$)/, ""); a.href = EN ? here || "/" : `/en${here === "/" ? "" : here}`; };
 function show(id: IslandId | null, ms: number, b: string | null = null) {
   const hop = open !== null && id !== null && open !== id;
   if (b) tab = b.startsWith(TRAIL) ? "trilhos" : b.startsWith(TRAVEL) ? "viajar" : "praias";
@@ -167,6 +170,7 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   app.dataset.vista = tab;
   open = id;
   beach = id && b && (pinOf(id, b) || crossingOf(id, b)) ? b : null;
+  switchTongue();
   app.classList.toggle("na-praia", beach !== null);
   app.classList.toggle("perto", id !== null);
   $(".painel").hidden = id === null;
@@ -179,8 +183,8 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
     for (const p of n.querySelectorAll<HTMLElement>(".praia-ponto")) p.classList.toggle("aqui", k === id && p.dataset.praia === beach);
   }
   paintTravel();
-  document.title = id ? `${titleOf()} · Na Ilha` : "Na Ilha · As nove ilhas dos Açores, agora";
-  $("h1").textContent = id ? titleOf() : "As nove ilhas dos Açores, agora";
+  document.title = id ? `${titleOf()} · Na Ilha` : tr("Na Ilha · As nove ilhas dos Açores, agora", "Na Ilha · The nine islands of the Azores, right now");
+  $("h1").textContent = id ? titleOf() : tr("As nove ilhas dos Açores, agora", "The nine islands of the Azores, right now");
   const to = aim();
   if (id) for (const x of photos.get(id)!.querySelectorAll<HTMLImageElement | HTMLSourceElement>("source, picture img"))
     x.sizes = `${Math.ceil(nodes.get(id)!.offsetWidth * to.z)}px`;
@@ -191,12 +195,12 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
 function go(id: IslandId | null, b: string | null = null) {
   if (id === open && b === beach) return camera.fly(aim(), 400);
   const from = open, up = id !== null && id === open && beach !== null && !b;
-  history.pushState(null, "", id ? (b ? `/${id}/${b}` : `/${id}`) : "/");
+  history.pushState(null, "", ROOT + (id ? (b ? `/${id}/${b}` : `/${id}`) : ROOT ? "" : "/"));
   show(id, up ? 800 : 500, b);
   if (id) content.focus({ preventScroll: true });
   else if (from) nodes.get(from)!.querySelector("a")!.focus({ preventScroll: true });
 }
-const fromUrl = (): [IslandId | null, string | null] => { const [, s, ...b] = location.pathname.replace(/\/$/, "").split("/"); return isIsland(s) ? [s, b.join("/") || null] : [null, null]; };
+const fromUrl = (): [IslandId | null, string | null] => { const [, s, ...b] = location.pathname.replace(/^\/en(?=\/|$)/, "").replace(/\/$/, "").split("/"); return isIsland(s) ? [s, b.join("/") || null] : [null, null]; };
 
 /* A minha ilha: só um atalho, nunca um redirecionamento. */
 const KEY = "minha-ilha";
@@ -214,15 +218,15 @@ function paint(now: number) {
     const top = view.kind === "ativos" ? view.active[0]! : null;
     if (top) active.set(id, top.level);
     const label = node.querySelector(".agora")!;
-    const spoken = [n && skyText(n), view.kind === "ilegivel" ? "avisos por ler" : top && `aviso ${LEVEL[top.level][0]} de ${top.type.toLowerCase()}`].filter(Boolean);
-    label.replaceChildren(...[top && warningIcon(top.level), n ? `${Math.round(n.temp)}°` : "sem dados",
+    const spoken = [n && skyText(n), view.kind === "ilegivel" ? tr("avisos por ler", "warnings could not be read") : top && tr(`aviso ${LEVEL[top.level][0]} de ${warningType(top.type)}`, `${LEVEL[top.level][0]} ${warningType(top.type)} warning`)].filter(Boolean);
+    label.replaceChildren(...[top && warningIcon(top.level), n ? `${Math.round(n.temp)}°` : tr("sem dados", "no data"),
       spoken.length ? el("span", { class: "so-leitor" }, `, ${spoken.join(", ")}`) : null].filter((x) => x !== null));
 
     const seaFresh = data.sea && now < Date.parse(data.sea.staleAfter) ? data.sea.data : null;
     for (const point of node.querySelectorAll<HTMLElement>(".ponto")) {
       const c = seaFresh && coasts.find((x) => x.coast === point.dataset.costa);
       point.firstElementChild!.replaceChildren(...(c && c.height !== null
-        ? [el("em", {}, `Mar a ${c.coast}`), `${decimal(c.height)} m${c.seaTemp === null ? "" : ` · ${Math.round(c.seaTemp)}°`}`] : []));
+        ? [el("em", {}, tr(`Mar a ${c.coast}`, c.coast === "norte" ? "Sea, north" : "Sea, south")), `${decimal(c.height)} m${c.seaTemp === null ? "" : ` · ${Math.round(c.seaTemp)}°`}`] : []));
     }
     node.querySelectorAll(".sismo").forEach((x) => x.remove());
     const b = boxes[id];
@@ -236,9 +240,11 @@ function paint(now: number) {
   const any = warningsFor(data.warnings, "terceira", now, offset ? hourStart(now) + offset * 3_600_000 : now);
   const worst = (["red", "orange", "yellow"] as const).find((l) => [...active.values()].includes(l));
   app.classList.toggle("sem-rede", saved !== null);
-  $("#resumo").textContent = (saved ? `Sem rede. Dados das ${clock(saved, now)}. ` : "") + (any.kind === "ilegivel" ? "Não conseguimos ler os avisos do IPMA."
-    : (worst ? `Aviso ${LEVEL[worst][0]} em ${[...active.values()].filter((l) => l === worst).length === 1 ? nameOf([...active].find(([, l]) => l === worst)![0]) : `${[...active.values()].filter((l) => l === worst).length} ilhas`}.` : offset ? "Sem avisos emitidos para esta hora." : "Sem avisos nas nove ilhas.")
-      + (any.stale && !saved ? " Dados antigos, pode ter mudado." : ""));
+  const hit = [...active].filter(([, l]) => l === worst), where = hit.length === 1 ? nameOf(hit[0]![0]) : tr(`${hit.length} ilhas`, `${hit.length} islands`);
+  const text = any.kind === "ilegivel" ? tr("Não conseguimos ler os avisos do IPMA.", "We could not read the weather warnings.")
+    : (worst ? tr(`Aviso ${LEVEL[worst][0]} em ${where}.`, `${capital(LEVEL[worst][0])} warning on ${where}.`) : offset ? tr("Sem avisos emitidos para esta hora.", "No warnings issued for this hour.") : tr("Sem avisos nas nove ilhas.", "No warnings on the nine islands."))
+      + (any.stale && !saved ? tr(" Dados antigos, pode ter mudado.", " Old data, may have changed.") : "");
+  $("#resumo").textContent = (saved ? tr(`Sem rede. Dados das ${clock(saved, now)}. `, `Offline. Data from ${clock(saved, now)}. `) : "") + text;
   document.documentElement.style.setProperty("--noite", String(items[ROUTE.indexOf(open ?? "terceira")]!.weather?.night === 1 ? 1 : app.dataset.luz === "crepusculo" ? 0.55 : 0));
   if (app.dataset.luz !== "dia") lights();
   if (open) { paintBeaches(open, now); void paintTrails(open); }
@@ -315,7 +321,7 @@ function render() {
   if (sheet.open) fillWhere($("#onde-lista"), data, beaches ?? {}, trails ?? {}, home, offset, now);
   const link = $<HTMLAnchorElement>("#minha");
   link.hidden = !home || home === open;
-  if (home) { link.href = `/${home}`; link.dataset.ir = home; link.textContent = `A minha ilha: ${nameOf(home)}`; }
+  if (home) { link.href = `${ROOT}/${home}`; link.dataset.ir = home; link.textContent = tr(`A minha ilha: ${nameOf(home)}`, `My island: ${nameOf(home)}`); }
   const spot = open && beach ? beaches?.[open]?.find((b) => b.id === beach) : null;
   const trail = open ? trailOf(open, beach) : null, trip = open ? crossingOf(open, beach) : null;
   if (loaded && open && trail) {
@@ -335,9 +341,9 @@ function render() {
     board.set(offset);
   } else if (loaded && open) {
     const id = open, k = ROUTE.indexOf(id);
-    const save = el("button", { type: "button", "aria-pressed": String(home === id) }, home === id ? "É a minha ilha" : "Guardar como a minha ilha");
+    const save = el("button", { type: "button", "aria-pressed": String(home === id) }, home === id ? tr("É a minha ilha", "This is my island") : tr("Guardar como a minha ilha", "Save as my island"));
     save.addEventListener("click", () => { mine.set(mine.get() === id ? null : id); render(); content.querySelector<HTMLElement>(".acoes button")!.focus(); });
-    const next = (d: number) => { const t = ROUTE[(k + d + ROUTE.length) % ROUTE.length]!; return el("a", { href: `/${t}`, "data-ir": t }, d < 0 ? `← ${nameOf(t)}` : `${nameOf(t)} →`); };
+    const next = (d: number) => { const t = ROUTE[(k + d + ROUTE.length) % ROUTE.length]!; return el("a", { href: `${ROOT}/${t}`, "data-ir": t }, d < 0 ? `← ${nameOf(t)}` : `${nameOf(t)} →`); };
     board?.stop();
     const main = createPanel(data, id, slices?.[id] ?? null, now, setHour), list = beachList(data, id, beaches?.[id] ?? []), where = createWhere(data, id, beaches?.[id] ?? [], trails?.[id] ?? []);
     board = { nodes: main.nodes, stop: main.stop, set(o) { main.set(o); list.set(o, Date.now()); where.set(o, Date.now()); } };
@@ -351,22 +357,23 @@ function render() {
       void paintTrails(id);
       paintTravel();
     };
-    const buttons = { tempo: el("button", { type: "button" }, "Tempo"), praias: el("button", { type: "button" }, "Praias"), trilhos: el("button", { type: "button" }, "Trilhos"), viajar: el("button", { type: "button" }, "Viajar"), festas: el("button", { type: "button" }, "Festas") };
+    const buttons = { tempo: el("button", { type: "button" }, tr("Tempo", "Weather")), praias: el("button", { type: "button" }, tr("Praias", "Beaches")), trilhos: el("button", { type: "button" }, tr("Trilhos", "Trails")), viajar: el("button", { type: "button" }, tr("Viajar", "Travel")), festas: el("button", { type: "button" }, tr("Festas", "Events")) };
     for (const t of TABS) buttons[t].addEventListener("click", () => { const wide = (tab === "viajar") !== (t === "viajar"); pick(t); if (wide) camera.fly(aim(), 900); });
     pick(tab);
     const feast = todayLine(id, now);
-    content.replaceChildren(title, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": "O que mostrar" }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, usefulLinks(id, now), el("div", { class: "acoes" }, save, next(-1), next(1)));
+    content.replaceChildren(title, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": tr("O que mostrar", "What to show") }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, usefulLinks(id, now), el("div", { class: "acoes" }, save, next(-1), next(1)));
     board.set(offset);
   }
 }
 
 /** Ao fundo do painel, em todos os separadores. */
 function usefulLinks(id: IslandId, now: number) {
-  const [petrol, diesel] = fuelAt(fuel, now).map((f) => f.now) as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? "Preço máximo" : `Preço máximo de ${monthName(petrol.validFrom)}, já antigo`;
+  const [petrol, diesel] = fuelAt(fuel, now).map((f) => f.now) as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? tr("Preço máximo", "Maximum price") : tr(`Preço máximo de ${monthName(petrol.validFrom)}, já antigo`, `Maximum price from ${monthName(petrol.validFrom)}, out of date`);
   return el("div", { class: "util" },
-    el("a", { href: `/util/${id}` }, el("strong", {}, "Telefones úteis"), el("span", {}, "Saúde, bombeiros, polícia e farmácias")),
-    el("a", { href: `/util/${id}#combustiveis` }, el("strong", {}, `${petrol.product} a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`), el("span", {}, `${when}, por litro`)),
-    !matchMedia("(display-mode: standalone)").matches && el("a", { href: "/instalar" }, el("strong", {}, "Pôr o Na Ilha no telemóvel"), el("span", {}, "Abre com um ícone e funciona sem rede")));
+    el("a", { href: `${ROOT}/util/${id}` }, el("strong", {}, tr("Telefones úteis", "Useful phone numbers")), el("span", {}, tr("Saúde, bombeiros, polícia e farmácias", "Health, fire, police and pharmacies"))),
+    el("a", { href: `${ROOT}/util/${id}#combustiveis` }, el("strong", {}, tr(`${petrol.product} a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`, `Petrol 95 ${euros(petrol.priceEur)}, diesel ${euros(diesel.priceEur)}`)), el("span", {}, tr(`${when}, por litro`, `${when}, per litre`))),
+    !matchMedia("(display-mode: standalone)").matches && el("a", { href: `${ROOT}/instalar` }, el("strong", {}, tr("Pôr o Na Ilha no telemóvel", "Add Na Ilha to your phone")), el("span", {}, tr("Abre com um ícone e funciona sem rede", "Opens from an icon and works offline"))),
+    el("a", { class: "so-telemovel", href: `${EN ? "" : "/en"}/${id}`, lang: EN ? "pt" : "en", hreflang: EN ? "pt" : "en" }, el("strong", {}, EN ? "Português" : "English"), el("span", {}, EN ? "Ver esta ilha em português" : "See this island in English")));
 }
 
 async function load() {

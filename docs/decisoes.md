@@ -99,3 +99,14 @@
 - **O mundo do mapa é desenhado 8 vezes maior, não mais.** Com 32 vezes, o Chrome desfocava a fotografia nalguns tamanhos, sem erro nenhum. O filtro neutro `brightness(1)` nas fotografias evita o mesmo a 8 vezes; um teste mede a nitidez das nove ilhas.
 - **O arraial do separador Festas é um desenho igual em todas as ilhas.** Não mostra uma igreja nem uma festa em concreto. Os foguetes abrem de 2,6 em 2,6 segundos, sem piscar depressa, e param para quem pede menos movimento.
 - **Telemóvel, a pensar em quem vê pior (2026-12-26).** Texto de 15 píxeis ou mais, com 14 só nas marcas do gráfico, e alvos de toque de 44 píxeis. Numa rede de 400 kbit/s, o tempo e os avisos carregam antes das fotografias, e a página de uma ilha não descarrega as outras oito.
+
+## Onde se está bem, telemóvel sem rede, touradas, avisos e inglês (2026-12-26)
+
+- **"Onde se está bem agora?" não dá notas às ilhas.** Diz por palavras onde está seco e onde o mar está mais calmo, com as regras em `packages/core/src/onde.ts`. Nunca sugere uma praia ou um trilho com aviso laranja ou vermelho, nem diz que é seguro.
+- **Sem rede:** o telemóvel guarda as páginas de texto, o mapa, as fotografias pequenas e os últimos dados. A fotografia ao pormenor só com rede. Uma faixa amarela diz de que horas são os dados.
+- **Dados velhos sem rede:** ao fim de 6 horas o tempo de "agora" vem da previsão guardada, e uma lista de avisos vazia com mais de 12 horas passa a "não conseguimos ler", nunca a "sem avisos".
+- **Touradas à corda, só na Terceira.** Por agora: a época, os sinais e as ligações às câmaras. A recolha das datas da Praia da Vitória está pronta e desligada em `features.touradas`, à espera de autorização.
+- **Avisos no telemóvel:** prontos e escondidos até haver conta na Cloudflare (`ligar-avisos.md`). O toque vai vazio e a mensagem escreve-se no telemóvel, por isso a Google e a Apple não sabem o que cada pessoa segue.
+- **Inglês em `/en`, com as mesmas páginas.** Cada frase tem as duas línguas lado a lado no código (`tr` nos programas, `t` nas páginas). `apps/site/ingles.mjs` cria os endereços. Um teste percorre as páginas em inglês à procura de português esquecido.
+- **Ninguém é mudado de língua à força.** A ligação "English" ou "Português" fica na mesma página.
+- **O que não traduzimos:** nomes de sítios, de trilhos e de serviços, e o texto escrito pelo IPMA e pelo CIVISA, marcados como português para os leitores de ecrã. O ficheiro de calendário é só em português.

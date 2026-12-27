@@ -195,3 +195,35 @@ Também me ajudava muito se juntassem à página o gasóleo agrícola, o gasóle
 
 Obrigado,
 [nome]
+
+## Câmara Municipal da Praia da Vitória
+
+**Para:** contacto geral, no site da câmara
+**Assunto:** Mostrar a agenda das touradas à corda num site gratuito
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar o dia, a hora, a freguesia, a rua e o ganadeiro das touradas à corda que publicam na vossa agenda, sempre com o nome da câmara e a ligação para a vossa página. O programa lê a agenda poucas vezes por dia.
+
+Autorizam este uso? E há uma forma de saber quando uma tourada é adiada ou cancelada?
+
+Obrigado,
+[nome]
+
+## Câmara Municipal de Angra do Heroísmo
+
+**Para:** contacto geral, no site da câmara
+**Assunto:** Lista das touradas à corda
+
+Boa tarde,
+
+Estou a criar um site gratuito, sem publicidade e sem fins lucrativos, com informação diária para quem vive nas nove ilhas dos Açores.
+
+Gostava de mostrar as touradas à corda do concelho, com o nome da câmara e a ligação para a vossa página. A lista anual que publicam não tem a rua nem a hora.
+
+Autorizam o uso dessa lista? E podem partilhar a rua e a hora de cada tourada, por exemplo numa folha de cálculo?
+
+Obrigado,
+[nome]

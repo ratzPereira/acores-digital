@@ -6,22 +6,24 @@ import Numero from "../../components/Numero.astro";
 import Socorro from "../../components/Socorro.astro";
 import { KINDS, LINES, PHONES } from "../../data/util";
 import Pagina from "../../layouts/Pagina.astro";
+import { tongue } from "../../lingua";
+const { en, root, t } = tongue(Astro.url);
 export const getStaticPaths = () => ISLANDS.map((island) => ({ params: { ilha: island.id }, props: { island } }));
 interface Props { island: Island }
-const { island } = Astro.props;
+const { island } = Astro.props, k = en ? 1 : 0, heading = `${t("Telefones úteis", "Useful phone numbers")}, ${island.name}`;
 const groups = KINDS.map((k) => ({ ...k, list: PHONES[island.id].filter((c) => c.tipo === k.tipo) }));
 ---
-<Pagina title={`Telefones úteis, ${island.name} · Na Ilha`}>
-  <div class="capa"><h1>Telefones úteis, {island.name}</h1><img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
+<Pagina title={`${heading} · Na Ilha`}>
+  <div class="capa"><h1>{heading}</h1><img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
   <Socorro />
-  <h2>A qualquer hora</h2>
+  <h2>{t("A qualquer hora", "At any time")}</h2>
   <ul class="numeros">{LINES.slice(0, 4).map((l) => <Numero {...l} />)}</ul>
   {groups.map((g) => <section data-tipo={g.tipo}>
-    <h2>{g.titulo}</h2>
-    {g.list.length ? <ul class="numeros">{g.list.map((c) => <Numero tel={c.telefone} ver={phone(c.telefone)} nome={c.nome} />)}</ul> : <p>{g.falta}</p>}
-    {g.tipo === "farmacia" && g.list.length > 0 && <p class="nota">Pode haver mais farmácias. Só mostramos as que confirmámos em duas fontes. Para saber qual está de serviço, liga <a href="tel:+351808246024">808 24 60 24</a>.</p>}
+    <h2>{g.titulo[k]}</h2>
+    {g.list.length ? <ul class="numeros">{g.list.map((c) => <Numero tel={c.telefone} ver={phone(c.telefone)} nome={c.nome} />)}</ul> : <p>{g.falta[k]}</p>}
+    {g.tipo === "farmacia" && g.list.length > 0 && <p class="nota">{t("Pode haver mais farmácias. Só mostramos as que confirmámos em duas fontes. Para saber qual está de serviço, liga", "There may be more pharmacies. We only show those confirmed in two sources. To find out which one is open now, call")} <a href="tel:+351808246024">808 24 60 24</a>.</p>}
   </section>)}
-  <p class="nota">Números da <a href="https://www.prociv.azores.gov.pt/proximidades">Proteção Civil dos Açores</a>, comparados com o OpenStreetMap em dezembro de 2026.</p>
+  <p class="nota">{t("Números da", "Numbers from")} <a href="https://www.prociv.azores.gov.pt/proximidades">{t("Proteção Civil dos Açores", "Azores Civil Protection")}</a>{t(", comparados com o OpenStreetMap em dezembro de 2026.", ", checked against OpenStreetMap in December 2026.")}</p>
   <Combustiveis />
-  <p><a class="toque" href="/util">Todas as ilhas</a></p>
+  <p><a class="toque" href={`${root}/util`}>{t("Todas as ilhas", "All the islands")}</a></p>
 </Pagina>

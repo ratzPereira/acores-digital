@@ -1,12 +1,12 @@
 /** "Onde se está bem agora?": a resposta para uma ilha e a comparação das nove. */
 import { ISLANDS, type IslandId } from "@acores/core/islands";
-import { tr } from "@acores/core/lang";
+import { tr, ROOT } from "@acores/core/lang";
 import { calmSide, calmest, moodOf, nextOpening, seaWarning, type Mood } from "@acores/core/onde";
 import { azoresTime } from "@acores/core/time";
 import { daylightFor, lasts, trailState, walkWeather } from "@acores/core/trails";
-import { reachName, warningsFor } from "@acores/core/view";
+import { reachName, warningType, warningsFor } from "@acores/core/view";
 import { ROUTE } from "../data/mapa";
-import { decimal, el } from "./dom.ts";
+import { decimal, named, el } from "./dom.ts";
 import { SPAN, hourLabel, hourStart } from "./horas.ts";
 import { LEVEL, weatherAt, type Data } from "./painel.ts";
 import { beachAt, type Beach } from "./praia.ts";
@@ -56,7 +56,7 @@ export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trai
   ] };
 }
 
-const link = (id: IslandId, c: Choice) => el("a", { href: `/${id}/${c.to}`, "data-ir": id, "data-praia": c.to }, el("strong", {}, c.name), el("span", {}, c.why));
+const link = (id: IslandId, c: Choice) => el("a", { href: `${ROOT}/${id}/${c.to}`, "data-ir": id, "data-praia": c.to }, el("strong", named(), c.name), el("span", {}, c.why));
 
 /** O bloco no cimo do painel da ilha. Muda com a hora escolhida. */
 export function createWhere(data: Data, id: IslandId, beaches: Beach[], trails: Trail[]) {
@@ -75,8 +75,8 @@ export function fillWhere(box: HTMLElement, data: Data, beaches: Record<string, 
   const row = ({ id, a }: (typeof rows)[number]) => {
     const view = warningsFor(data.warnings, id, now, offset ? hourStart(now) + offset * H : now), top = view.kind === "ativos" ? view.active[0]! : null;
     const best = a.choices[0];
-    return el("li", {}, el("a", { href: `/${id}`, "data-ir": id }, el("img", { src: `/ilhas/${id}-320.avif`, alt: "" }), el("strong", {}, ISLANDS.find((i) => i.id === id)!.name, id === mine && el("small", {}, tr("a minha ilha", "my island"))),
-      el("span", {}, a.mood === "bem" ? (best ? `${best.name}. ${best.why}.` : a.text) : [a.text, a.when].filter(Boolean).join(" ")), top?.level === "yellow" && el("small", { class: "dito" }, tr(`Aviso amarelo: ${top.type.toLowerCase()}`, `Yellow warning: ${top.type.toLowerCase()}`))));
+    return el("li", {}, el("a", { href: `${ROOT}/${id}`, "data-ir": id }, el("img", { src: `/ilhas/${id}-320.avif`, alt: "" }), el("strong", {}, ISLANDS.find((i) => i.id === id)!.name, id === mine && el("small", {}, tr("a minha ilha", "my island"))),
+      el("span", {}, a.mood === "bem" ? (best ? `${best.name}. ${best.why}.` : a.text) : [a.text, a.when].filter(Boolean).join(" ")), top?.level === "yellow" && el("small", { class: "dito" }, tr(`Aviso amarelo: ${warningType(top.type)}`, `Yellow warning: ${warningType(top.type)}`))));
   };
   const good = rows.filter((r) => r.a.mood === "bem"), rest = rows.filter((r) => r.a.mood !== "bem");
   const group = (title: string, list: typeof rows) => (list.length ? [el("h3", {}, title), el("ul", {}, ...list.map(row))] : []);

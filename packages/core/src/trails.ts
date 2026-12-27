@@ -1,4 +1,5 @@
 /** Regras dos trilhos. Sem dependências: é usado no browser. */
+import { tr } from "./lang.ts";
 import type { Hours, TrailStatus } from "./schemas.ts";
 
 type File<T> = { fetchedAt: string; staleAfter: string; data: T };
@@ -31,5 +32,5 @@ export function walkWeather(hours: Hours["hours"] | null, start: number, minutes
 }
 
 /** Os graus oficiais (trails.visitazores.com, "Ética e Segurança"), resumidos. */
-export const EFFORT = { 1: "É quase plano.", 2: "Tem subidas e descidas pouco acentuadas.", 3: "Tem subidas e descidas íngremes: pede boa forma física." } as const;
-export const RISK = { 1: "Não tem grandes riscos, com as devidas cautelas.", 2: "Tem alguns riscos: não é para crianças, pessoas de idade ou com limitações físicas.", 3: "É perigoso: só para quem tem prática de montanha." } as const;
+export const EFFORT = { 1: tr("É quase plano.", "It is almost flat."), 2: tr("Tem subidas e descidas pouco acentuadas.", "It has gentle ups and downs."), 3: tr("Tem subidas e descidas íngremes: pede boa forma física.", "It has steep ups and downs: you need to be fit.") } as const;
+export const RISK = { 1: tr("Não tem grandes riscos, com as devidas cautelas.", "No major risks, if you take care."), 2: tr("Tem alguns riscos: não é para crianças, pessoas de idade ou com limitações físicas.", "It has some risks: not for children, older people or anyone with limited mobility."), 3: tr("É perigoso: só para quem tem prática de montanha.", "It is dangerous: only for people with mountain experience.") } as const;

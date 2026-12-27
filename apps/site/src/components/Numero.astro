@@ -1,5 +1,7 @@
 ---
-interface Props { tel: string; ver: string; nome: string; para?: string }
-const { tel, ver, nome, para } = Astro.props;
+import { tongue } from "../lingua";
+/** `nome` só em português é o nome próprio de um sítio: na versão inglesa fica como está na porta. */
+interface Props { tel: string; ver: string; nome: string | readonly [string, string]; para?: readonly [string, string] }
+const { tel, ver, nome, para } = Astro.props, { en } = tongue(Astro.url), k = en ? 1 : 0;
 ---
-<li><a href={`tel:+351${tel}`}><span>{nome}</span>{para && <small>{para}</small>}<b>{ver}</b></a></li>
+<li><a href={`tel:+351${tel}`}><span lang={en && typeof nome === "string" ? "pt" : undefined}>{typeof nome === "string" ? nome : nome[k]}</span>{para && <small>{para[k]}</small>}<b>{ver}</b></a></li>

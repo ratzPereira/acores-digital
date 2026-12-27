@@ -29,9 +29,9 @@ export const COLOURS: Record<IslandId, string> = {
 export const ROUTE: IslandId[] = ["corvo", "flores", "faial", "pico", "sao-jorge", "graciosa", "terceira", "sao-miguel", "santa-maria"];
 
 /** Nomes de mar, como nas cartas náuticas. */
-export const SEAS: { name: string; wide: [number, number]; tall: [number, number]; tilt?: number }[] = [
-  { name: "Grupo Ocidental", wide: [372, 322], tall: [186, 100] },
-  { name: "Grupo Central", wide: [985, 468], tall: [316, 322] },
-  { name: "Grupo Oriental", wide: [1235, 735], tall: [108, 628] },
-  { name: "Oceano Atlântico", wide: [470, 760], tall: [92, 700] },
+export const SEAS: { name: string; en: string; wide: [number, number]; tall: [number, number]; tilt?: number }[] = [
+  { name: "Grupo Ocidental", en: "Western Group", wide: [372, 322], tall: [186, 100] },
+  { name: "Grupo Central", en: "Central Group", wide: [985, 468], tall: [316, 322] },
+  { name: "Grupo Oriental", en: "Eastern Group", wide: [1235, 735], tall: [108, 628] },
+  { name: "Oceano Atlântico", en: "Atlantic Ocean", wide: [470, 760], tall: [92, 700] },
 ];

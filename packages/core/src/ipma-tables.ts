@@ -1,3 +1,4 @@
+import { EN } from "./lang.ts";
 /** Cópia das tabelas de https://api.ipma.pt/ (2026-12-25). O código -99 é "sem valor". */
 export const WEATHER_TYPES: Record<number, string> = {
   "0": "Sem informação",
@@ -46,3 +47,7 @@ export const RAIN_CLASSES: Record<number, string> = {
   "2": "Moderado",
   "3": "Forte"
 };
+
+/** A nossa tradução. */
+const ENGLISH = ["No information", "Clear sky", "Partly cloudy", "Sunny intervals", "Cloudy or overcast", "High cloud", "Showers or rain", "Light showers or rain", "Heavy showers or rain", "Rain or showers", "Light rain or drizzle", "Heavy rain or showers", "Rain at times", "Light rain at times", "Heavy rain at times", "Drizzle", "Mist", "Fog or low cloud", "Snow", "Thunderstorms", "Showers, possible thunder", "Hail", "Frost", "Rain, possible thunder", "Convective cloud", "Cloudy spells", "Fog", "Cloudy", "Snow showers", "Rain and snow", "Rain and snow"];
+export const weatherName = (type: number | null): string | null => (type === null || !WEATHER_TYPES[type] ? null : EN ? ENGLISH[type] ?? null : WEATHER_TYPES[type]);

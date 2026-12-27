@@ -1,7 +1,35 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
+import { tongue } from "../lingua";
+const { en, t } = tongue(Astro.url);
 ---
-<Pagina title="Pôr no telemóvel · Na Ilha">
+<Pagina title={t("Pôr no telemóvel · Na Ilha", "Add to your phone · Na Ilha")}>
+{en ? <Fragment>
+  <h1>Add Na Ilha to your phone</h1>
+  <p class="entrada">It gets an icon, like your other apps. It is free and takes up very little space.</p>
+  <button type="button" id="instalar" hidden>Install now</button>
+  <p id="instalado" class="passou" hidden>Done. Look for the “Na Ilha” icon on your phone.</p>
+
+  <h2>On an iPhone</h2>
+  <ol class="passos">
+    <li>Open this page in Safari.</li>
+    <li>Tap <strong>Share</strong>, the square with an arrow pointing up. If you can't see it, tap the three dots first.</li>
+    <li>Choose <strong>Add to Home Screen</strong>.</li>
+    <li>Tap <strong>Add</strong>.</li>
+  </ol>
+
+  <h2>On an Android phone</h2>
+  <ol class="passos">
+    <li>Open this page in Chrome.</li>
+    <li>Tap the <strong>three dots</strong> in the top corner.</li>
+    <li>Choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+    <li>Confirm with <strong>Install</strong>.</li>
+  </ol>
+
+  <h2>When there is no signal</h2>
+  <p>Once you have opened the site, you keep the emergency numbers, the map and the last forecast your phone received. We always tell you what time the data is from.</p>
+  <p>Without a connection, no new warnings arrive. In a storm, also listen to the radio and follow Civil Protection.</p>
+</Fragment> : <Fragment>
   <h1>Põe o Na Ilha no teu telemóvel</h1>
   <p class="entrada">Fica com um ícone, como as outras aplicações. É grátis e quase não ocupa espaço.</p>
   <button type="button" id="instalar" hidden>Instalar agora</button>
@@ -26,4 +54,5 @@ import Pagina from "../layouts/Pagina.astro";
   <h2>Quando não há rede</h2>
   <p>Depois de abrires o site uma vez, continuas a ter os telefones de emergência, o mapa e a última previsão que o telemóvel recebeu. Dizemos-te sempre de que horas são os dados.</p>
   <p>Sem rede não chegam avisos novos. Num temporal, ouve também a rádio e segue o que disser a Proteção Civil.</p>
+</Fragment>}
 </Pagina>

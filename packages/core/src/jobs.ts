@@ -1,5 +1,6 @@
 /** Sem dependências: é usado no browser. */
 import { features } from "./features.ts";
+import { EN } from "./lang.ts";
 
 const ALL = ["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "openmeteo-hours", "ipma-forecast", "openmeteo-sea", "visitazores-trails", "cmpv-touradas"] as const;
 export type JobId = (typeof ALL)[number];
@@ -37,6 +38,8 @@ export const JOBS: Record<JobId, JobInfo> = {
     sourceUrl: "https://www.cmpv.pt/index.php?op=agenda&catid=1", everyMinutes: 720, staleMinutes: 2880 },
 };
 
+export const LABELS_EN: Record<JobId, string> = { "ipma-warnings": "Weather warnings", "ipma-seismic": "Earthquakes", "prociv-felt": "Felt earthquakes", "openmeteo-now": "Weather now", "openmeteo-hours": "Next hours", "ipma-forecast": "Next days", "openmeteo-sea": "Sea conditions", "visitazores-trails": "Closed trails", "cmpv-touradas": "Street bullfights" };
+
 /** "sem-dados" nunca se confunde com "atual": sem recolha provada, não há dados. */
 export type Freshness = "atual" | "antigo" | "sem-dados";
 export function freshness(lastSuccessAt: string | null | undefined, staleMinutes: number, now: number): Freshness {
@@ -47,6 +50,7 @@ export function freshness(lastSuccessAt: string | null | undefined, staleMinutes
 
 export function ago(iso: string, now: number): string {
   const min = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
+  if (EN) return min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} days ago`;
   if (min < 1) return "agora mesmo";
   if (min < 60) return `há ${min} min`;
   if (min < 48 * 60) return `há ${Math.floor(min / 60)} h`;

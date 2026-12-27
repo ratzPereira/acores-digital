@@ -1,8 +1,36 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
+import { tongue } from "../lingua";
+const { en, t } = tongue(Astro.url);
 const joining = !!import.meta.env.PUBLIC_RELATOS_URL, alerting = !!import.meta.env.PUBLIC_AVISAR_URL;
 ---
-<Pagina title="Privacidade · Na Ilha">
+<Pagina title={t("Privacidade · Na Ilha", "Privacy · Na Ilha")}>
+{en ? <Fragment>
+    <h1>What we know about you</h1>
+    <p class="entrada">Almost nothing. There are no accounts, ads, cookies or visitor counting.</p>
+
+    <h2>On your device</h2>
+    <p>If you choose “Save as my island”, the name of the island stays in your browser. {joining && "If you answer questions at a beach, a random number is kept there too, so you can change your answer. "}A copy of the site and the latest data is also kept, so it opens without a connection. You can delete all of it by clearing this site's data in your browser.</p>
+
+    <h2>When you open the site</h2>
+    <p>The site is hosted on Cloudflare. As with any page on the internet, the service receives your IP address so it can reply to you. We don't keep it. The data sources, such as IPMA and Open-Meteo, don't know you were here: your browser only talks to us.</p>
+
+    {joining && <>
+      <h2>When you tell us what you see at a beach</h2>
+      <p>We keep the beach, the answer, the time and two codes. One stands for you at that beach, so we don't count the same person twice. The other stands for your internet connection, to stop abuse. They are made with a secret key from the random number and your IP address, which are not kept.</p>
+      <p>All of this is deleted after a day, 25 hours at most. Other people only see the answer, the time and how many people said the same. We use this data because we have a legitimate interest in showing genuine answers, and we give it to nobody.</p>
+      <p>To take back an answer, tap it again.</p>
+    </>}
+
+    {alerting && <>
+      <h2>When you ask for alerts on your phone</h2>
+      <p>We keep the delivery address your browser gives us, and the islands and trails you chose. We don't know your name, email or number. An encrypted code of your internet connection is kept for about an hour, to stop abuse.</p>
+      <p>The signal goes through your browser's own service, run by Google, Apple, Mozilla or Microsoft. It is empty: those companies don't learn what you follow. If you turn everything off, we delete what we kept.</p>
+    </>}
+
+    <h2>Your rights</h2>
+    <p>You can ask to see or delete your data, and complain to the <a href="https://www.cnpd.pt/">Portuguese data protection authority</a>. {joining && "As we don't know who you are, we can only find an answer if it was given from the same device."}</p>
+</Fragment> : <Fragment>
     <h1>O que sabemos sobre ti</h1>
     <p class="entrada">Quase nada. Não há contas, publicidade, cookies nem contagem de visitas.</p>
 
@@ -27,4 +55,5 @@ const joining = !!import.meta.env.PUBLIC_RELATOS_URL, alerting = !!import.meta.e
 
     <h2>Os teus direitos</h2>
     <p>Podes pedir para ver ou apagar dados teus, e apresentar queixa à <a href="https://www.cnpd.pt/">Comissão Nacional de Proteção de Dados</a>. {joining && "Como não sabemos quem és, só conseguimos encontrar uma resposta se for feita a partir do mesmo aparelho."}</p>
+</Fragment>}
 </Pagina>

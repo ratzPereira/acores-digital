@@ -6,9 +6,10 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 - [ ] **Conta Cloudflare e R2**, para os dados se atualizarem sozinhos: `configurar-r2.md`.
 - [ ] **Ligar a participação** nas praias: `ligar-participacao.md`. Precisa da mesma conta.
+- [ ] **Ligar os avisos no telemóvel:** `ligar-avisos.md`. Precisa da mesma conta.
 - [ ] **Contacto na página de privacidade.** Tem de dizer quem é o responsável e como lhe escrever. Diz-me que nome e que email queres públicos.
 - [ ] **Ler a página `/privacidade`** e confirmar que concordas. Não é um parecer jurídico.
-- [ ] **Domínio** nailha.pt.
+- [ ] **Domínio** nailha.pt. Depois, pôr o endereço na variável `PUBLIC_SITIO`, para os motores de busca ligarem as páginas em português às de inglês.
 - [ ] **Página `/sobre`:** queres dizer quem faz o site? O email de contacto entra na variável `PUBLIC_CONTACTO`.
 
 ## Todos os meses, no dia 1
@@ -25,10 +26,14 @@ Nada disto trava o trabalho. Quando algo ficar resolvido, apaga a linha.
 
 - [ ] **Atlânticoline, SATA, ANA, AzoresBus e MobiAzores:** autorização para mostrar horários e cancelamentos no próprio site. Até lá, ligamos às páginas deles.
 
+- [ ] **Câmaras da Praia da Vitória e de Angra:** autorização para mostrar as datas das touradas à corda. A recolha da Praia já está pronta: quando disserem que sim, avisa-me para a ligar.
+
 - [ ] **Viral Agenda** (viral@viralagenda.com): pedir a chave da API, para mostrar concertos, teatro e cinema. É a única fonte de eventos com API que encontrei.
 
 ## Para confirmar com quem conhece
 
+- [ ] **Inglês:** se tiveres família emigrada, pede-lhe que leia algumas páginas em `/en` e diga o que soa mal.
+- [ ] **Touradas:** a época é mesmo de 1 de maio a 15 de outubro?
 - [ ] **Festas:** falta alguma festa grande na tua ilha? E a altura do ano está certa? A lista está em `packages/core/src/calendar.ts`.
 - [ ] **Feriado da Povoação:** duas listas dão o dia a seguir ao Corpo de Deus (28 de maio de 2027). Chamam-lhe "Oitava", que seria uma semana depois. Confirmar com a câmara.
 

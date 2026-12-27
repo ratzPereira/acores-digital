@@ -1,8 +1,31 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
+import { tongue } from "../lingua";
+const { en, t } = tongue(Astro.url);
 const contact = import.meta.env.PUBLIC_CONTACTO;
 ---
-<Pagina title="Sobre · Na Ilha">
+<Pagina title={t("Sobre · Na Ilha", "About · Na Ilha")}>
+{en ? <Fragment>
+  <h1>Day-to-day life on the nine islands, in one place</h1>
+  <p class="entrada">Na Ilha means “on the island”. It is free and has no ads. You don't need an account.</p>
+
+  <h2>This is not an official site</h2>
+  <p>We bring together information that is already public and always say where it comes from. In an emergency call 112 and follow Civil Protection. For weather warnings, IPMA has the final word.</p>
+
+  <h2>What we promise</h2>
+  <p>If we don't know, we say so. “No data” never appears as “no warnings”.</p>
+  <p>If a source fails, we show the last good information and tell you it is old. See it all in <a href="/en/estado">How recent the data is</a>.</p>
+  <p>We never say that it is safe to swim, that a trail is open or that a ferry will sail. Only people on the spot can tell you that.</p>
+
+  <h2>What is still missing</h2>
+  <p>Flight and ferry times, news and event listings. They will only be added when the owners of that information agree.</p>
+
+  <h2>The English version</h2>
+  <p>We translated the site ourselves. Text written by others, such as earthquake statements, stays in Portuguese. If the two versions differ, the Portuguese one counts.</p>
+
+  {contact && <><h2>Contact us</h2><p>Found a mistake? Write to <a href={`mailto:${contact}`}>{contact}</a>.</p></>}
+  <p><a href="/en/fontes">Where the information comes from</a></p>
+</Fragment> : <Fragment>
   <h1>O dia a dia das nove ilhas, num só sítio</h1>
   <p class="entrada">O Na Ilha é gratuito e não tem publicidade. Não precisas de conta.</p>
 
@@ -19,4 +42,5 @@ const contact = import.meta.env.PUBLIC_CONTACTO;
 
   {contact && <><h2>Falar connosco</h2><p>Encontraste um erro? Escreve para <a href={`mailto:${contact}`}>{contact}</a>.</p></>}
   <p><a href="/fontes">De onde vem a informação</a></p>
+</Fragment>}
 </Pagina>

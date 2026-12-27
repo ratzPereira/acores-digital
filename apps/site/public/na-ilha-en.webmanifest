@@ -1,0 +1,40 @@
+{
+ "id": "/en",
+ "name": "Na Ilha",
+ "short_name": "Na Ilha",
+ "description": "Day-to-day life on the nine islands of the Azores.",
+ "lang": "en",
+ "start_url": "/en",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0B2530",
+ "theme_color": "#0B2530",
+ "icons": [
+  {
+   "src": "/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icone-cheio-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Useful phone numbers",
+   "url": "/en/util"
+  },
+  {
+   "name": "Felt earthquakes",
+   "url": "/en/sismos"
+  }
+ ]
+}

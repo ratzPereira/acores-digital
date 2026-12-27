@@ -1,3 +1,4 @@
+import { tr } from "@acores/core/lang";
 import type { Status } from "@acores/core";
 import { JOBS, ago, freshness, type JobId } from "@acores/core/jobs";
 import { azoresTime } from "@acores/core/time";
@@ -20,19 +21,19 @@ function render() {
     const label = row.querySelector(".estado")!;
     const detail = row.querySelector(".detalhe")!;
     if (state === "sem-dados" || !s?.lastSuccessAt) {
-      label.textContent = "Sem dados";
-      detail.textContent = "Não conseguimos ler esta fonte. Vê em";
+      label.textContent = tr("Sem dados", "No data");
+      detail.textContent = tr("Não conseguimos ler esta fonte. Vê em", "We could not read this source. See");
       continue;
     }
     const at = Date.parse(s.lastSuccessAt);
     row.style.setProperty("--idade", String(Math.min(1, Math.max(0, (now - at) / (job.staleMinutes * 60_000)))));
-    label.textContent = state === "antigo" ? `Antigo, ${ago(s.lastSuccessAt, now)}` : ago(s.lastSuccessAt, now);
-    detail.textContent = `${state === "antigo" ? "Dados das" : "Recolhido às"} ${azoresTime(s.lastSuccessAt)}${state === "antigo" ? ", pode ter mudado" : ""}.`
-      + (s.consecutiveFailures > 0 ? " A última tentativa falhou; mostramos a recolha anterior." : "");
+    label.textContent = state === "antigo" ? tr(`Antigo, ${ago(s.lastSuccessAt, now)}`, `Old, ${ago(s.lastSuccessAt, now)}`) : ago(s.lastSuccessAt, now);
+    detail.textContent = `${state === "antigo" ? tr("Dados das", "Data from") : tr("Recolhido às", "Collected at")} ${azoresTime(s.lastSuccessAt)}${state === "antigo" ? tr(", pode ter mudado", ", may have changed") : ""}.`
+      + (s.consecutiveFailures > 0 ? tr(" A última tentativa falhou; mostramos a recolha anterior.", " The last attempt failed; we show the previous data.") : "");
   }
-  summary.textContent = !status ? "Não conseguimos ler o registo das recolhas. Não sabemos como estão as fontes."
-    : current === rows.length ? "Está tudo em dia."
-    : `${current} de ${rows.length} fontes em dia. As outras estão assinaladas em baixo.`;
+  summary.textContent = !status ? tr("Não conseguimos ler o registo das recolhas. Não sabemos como estão as fontes.", "We could not read the collection log. We don't know the state of the sources.")
+    : current === rows.length ? tr("Está tudo em dia.", "Everything is up to date.")
+    : tr(`${current} de ${rows.length} fontes em dia. As outras estão assinaladas em baixo.`, `${current} of ${rows.length} sources up to date. The others are marked below.`);
 }
 
 async function load() {

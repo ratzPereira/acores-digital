@@ -5,14 +5,16 @@ import Numero from "../../components/Numero.astro";
 import Socorro from "../../components/Socorro.astro";
 import { LINES } from "../../data/util";
 import Pagina from "../../layouts/Pagina.astro";
+import { tongue } from "../../lingua";
+const { root, t } = tongue(Astro.url);
 ---
-<Pagina title="Telefones e combustíveis · Na Ilha">
-  <h1>Telefones e combustíveis</h1>
+<Pagina title={t("Telefones e combustíveis · Na Ilha", "Phones and fuel · Na Ilha")}>
+  <h1>{t("Telefones e combustíveis", "Phones and fuel")}</h1>
   <Socorro />
-  <h2>Para as nove ilhas</h2>
+  <h2>{t("Para as nove ilhas", "For all nine islands")}</h2>
   <ul class="numeros">{LINES.map((l) => <Numero {...l} />)}</ul>
-  <h2>Na tua ilha</h2>
-  <p>Hospital, centros de saúde, bombeiros, polícia e farmácias.</p>
-  <ul class="ilhas">{ISLANDS.map((i) => <li><a href={`/util/${i.id}`}><img src={`/ilhas/${i.id}-320.webp`} alt="" loading="lazy" /><span>{i.name}</span></a></li>)}</ul>
+  <h2>{t("Na tua ilha", "On your island")}</h2>
+  <p>{t("Hospital, centros de saúde, bombeiros, polícia e farmácias.", "Hospital, health centres, fire, police and pharmacies.")}</p>
+  <ul class="ilhas">{ISLANDS.map((i) => <li><a href={`${root}/util/${i.id}`}><img src={`/ilhas/${i.id}-320.webp`} alt="" loading="lazy" /><span>{i.name}</span></a></li>)}</ul>
   <Combustiveis />
 </Pagina>

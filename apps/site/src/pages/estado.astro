@@ -1,27 +1,29 @@
 ---
-import { JOBS, JOB_IDS } from "@acores/core/jobs";
+import { JOBS, JOB_IDS, LABELS_EN } from "@acores/core/jobs";
 import Pagina from "../layouts/Pagina.astro";
-const every = (min: number) => (min < 60 ? `${min} minutos` : `${min / 60} horas`);
+import { tongue } from "../lingua";
+const { en, t } = tongue(Astro.url);
+const every = (min: number) => (min < 60 ? `${min} ${t("minutos", "minutes")}` : `${min / 60} ${t("horas", "hours")}`);
 ---
-<Pagina title="Estado das recolhas · Na Ilha">
-    <h1>De quando são estes dados?</h1>
-    <p id="resumo" role="status">A ler o registo das recolhas…</p>
-    <noscript><p>Esta página precisa de JavaScript para ler o registo. Vê os dados diretamente em cada fonte.</p></noscript>
+<Pagina title={t("Estado das recolhas · Na Ilha", "How recent the data is · Na Ilha")}>
+    <h1>{t("De quando são estes dados?", "How recent is this data?")}</h1>
+    <p id="resumo" role="status">{t("A ler o registo das recolhas…", "Reading the collection log…")}</p>
+    <noscript><p>{t("Esta página precisa de JavaScript para ler o registo. Vê os dados diretamente em cada fonte.", "This page needs JavaScript to read the log. See the data directly at each source.")}</p></noscript>
 
     <ol id="recolhas" data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
       {JOB_IDS.map((id) => JOBS[id]).map((j) => (
         <li data-job={j.id}>
-          <h2>{j.label}</h2>
-          <p class="estado">Por ler</p>
+          <h2>{en ? LABELS_EN[j.id] : j.label}</h2>
+          <p class="estado">{t("Por ler", "Not read yet")}</p>
           <div class="escala" aria-hidden="true"><i></i></div>
           <p class="nota">
             <span class="detalhe"></span>{" "}
-            <a href={j.sourceUrl}>{j.sourceName}</a>, de {every(j.everyMinutes)} em {every(j.everyMinutes)}
+            <a href={j.sourceUrl}>{j.sourceName}</a>{en ? `, every ${every(j.everyMinutes)}` : `, de ${every(j.everyMinutes)} em ${every(j.everyMinutes)}`}
           </p>
         </li>
       ))}
     </ol>
-    <p class="nota">A marca avança com a idade dos dados. Quando chega ao fim da linha, passamos a mostrá-los como antigos. As horas são as dos Açores.</p>
+    <p class="nota">{t("A marca avança com a idade dos dados. Quando chega ao fim da linha, passamos a mostrá-los como antigos. As horas são as dos Açores.", "The marker moves as the data gets older. When it reaches the end of the line, we show the data as old. Times are Azores time.")}</p>
 </Pagina>
 <script src="../scripts/estado.ts"></script>
 <style>

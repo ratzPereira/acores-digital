@@ -1,5 +1,6 @@
 /** Feriados e festas dos Açores. Sem dependências: é usado no browser. Fontes em docs/confirmacoes.md. */
 import type { IslandId } from "./islands.ts";
+import { EN } from "./lang.ts";
 import { AZORES_TZ } from "./time.ts";
 
 export type Town = { nome: string; /** "na Horta", "nas Velas", "em Angra". */ em: "em" | "na" | "no" | "nas"; lat: number; lon: number; ilha: IslandId };
@@ -99,5 +100,60 @@ export function feastsFor(island: IslandId, now: number, length = 365): Dated[] 
 /** Só datas certas: numa festa sem dia marcado, "hoje" seria inventado. */
 export const feastsToday = (island: IslandId, now: number) => feastsFor(island, now, 1).filter((f) => !f.costuma);
 /** "na Horta", "nas Velas", "em Angra do Heroísmo". */
-export const inTown = (name: TownName) => `${TOWNS.find((t) => t.nome === name)!.em} ${name}`;
+export const inTown = (name: TownName) => EN ? `in ${name}` : `${TOWNS.find((t) => t.nome === name)!.em} ${name}`;
+const ENGLISH: Record<string, string> = {
+  "Ano Novo": "New Year's Day",
+  "Sexta-feira Santa": "Good Friday",
+  "Páscoa": "Easter Sunday",
+  "Dia da Liberdade": "Freedom Day",
+  "Dia do Trabalhador": "Labour Day",
+  "Corpo de Deus": "Corpus Christi",
+  "Dia de Portugal": "Portugal Day",
+  "Assunção de Nossa Senhora": "Assumption of Mary",
+  "Implantação da República": "Republic Day",
+  "Todos os Santos": "All Saints' Day",
+  "Restauração da Independência": "Restoration of Independence",
+  "Imaculada Conceição": "Immaculate Conception",
+  "Natal": "Christmas Day",
+  "Dia dos Açores": "Azores Day",
+  "São João": "Saint John",
+  "Segunda-feira do Santo Cristo": "Santo Cristo Monday",
+  "Criação do município": "Founding of the municipality",
+  "São Pedro": "Saint Peter",
+  "Dia a seguir ao Corpo de Deus": "The day after Corpus Christi",
+  "Fundação do município": "Founding of the municipality",
+  "Batalha da Praia": "Battle of Praia",
+  "São Jorge": "Saint George",
+  "Santa Catarina": "Saint Catherine",
+  "Santa Maria Madalena": "Saint Mary Magdalene",
+  "São Roque": "Saint Roch",
+  "Nossa Senhora do Rosário": "Our Lady of the Rosary",
+  "Elevação a vila": "Became a town",
+  "Carnaval": "Carnival",
+  "Domingo do Espírito Santo": "Holy Spirit Sunday",
+  "Domingo da Trindade": "Trinity Sunday",
+  "Saída dos primeiros romeiros": "First Lenten pilgrims set out",
+  "Nossa Senhora da Assunção": "Our Lady of the Assumption",
+  "Nossa Senhora dos Milagres": "Our Lady of Miracles",
+  "Segunda-feira do Espírito Santo.": "The Monday of the Holy Spirit festivities.",
+  "Terça-feira de Carnaval. Não é feriado obrigatório.": "Shrove Tuesday. Not a compulsory public holiday.",
+  "Pentecostes: coroações e sopas nos impérios.": "Pentecost: crownings, and soup shared at the small Holy Spirit chapels.",
+  "O segundo bodo do Espírito Santo.": "The second Holy Spirit feast.",
+  "As romarias duram a Quaresma. Na estrada, abranda e dá-lhes passagem.": "Groups of pilgrims walk the island during Lent. On the road, slow down and let them pass.",
+  "O domingo da procissão.": "The Sunday of the procession.",
+  "A maior festa da ilha.": "The island's biggest festival.",
+  "Festival na Praia Formosa.": "Music festival at Praia Formosa.",
+  "na segunda metade de agosto": "in the second half of August",
+  "à volta de 24 de junho": "around 24 June",
+  "no início de agosto": "in early August",
+  "na primeira metade de agosto": "in the first half of August",
+  "no início de julho": "in early July",
+  "em meados de julho": "in mid-July",
+  "à volta de 22 de julho": "around 22 July",
+  "entre o fim de julho e o início de agosto": "between late July and early August",
+  "na última semana de agosto": "in the last week of August",
+  "em julho": "in July",
+};
+/** O nome, a nota ou a altura de uma festa. Os nomes próprios, como Sanjoaninas, ficam em português nas duas línguas. */
+export const feastText = (s: string) => (EN ? ENGLISH[s] ?? s : s);
 export const isHoliday = (f: Feast) => f.tipo !== "festa";

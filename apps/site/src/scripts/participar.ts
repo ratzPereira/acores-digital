@@ -1,4 +1,5 @@
 /** O que diz quem está na praia: lê, mostra e deixa responder. Desligado enquanto `data-relatos` estiver vazio. */
+import { tr } from "@acores/core/lang";
 import { KINDS, REPORTS, current, shownAs, type ReportCount, type ReportKind, type Reports } from "@acores/core/reports";
 import { azoresTime } from "@acores/core/time";
 import { el } from "./dom.ts";
@@ -44,7 +45,7 @@ const art = (kind: ReportKind, value?: string) => {
   t.innerHTML = `<svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${value ? ` data-valor="${value}"` : ""}>${ART[kind]}</svg>`;
   return t.content.firstChild as SVGElement;
 };
-const people = (r: ReportCount) => (r.pessoas === 1 ? `segundo 1 pessoa, às ${azoresTime(r.ultimo)}` : `segundo ${r.pessoas} pessoas, a última às ${azoresTime(r.ultimo)}`);
+const people = (r: ReportCount) => (r.pessoas === 1 ? tr(`segundo 1 pessoa, às ${azoresTime(r.ultimo)}`, `according to 1 person, at ${azoresTime(r.ultimo)}`) : tr(`segundo ${r.pessoas} pessoas, a última às ${azoresTime(r.ultimo)}`, `according to ${r.pessoas} people, the last at ${azoresTime(r.ultimo)}`));
 
 /** Na lista das praias só cabe o que mais importa: caravelas vistas e a bandeira. */
 export function reportTag(beach: string, now: number): HTMLElement | null {
@@ -56,14 +57,14 @@ export function reportTag(beach: string, now: number): HTMLElement | null {
 export function createReports(beach: string): HTMLElement {
   const list = el("ul", { class: "relatos" }), status = el("p", { class: "resposta", role: "status" }), form = el("div", { class: "perguntas", id: "perguntas" });
   const toggle = el("button", { type: "button", class: "dizer", "aria-controls": "perguntas" });
-  const box = el("div", { class: "bloco participar" }, el("h3", {}, "O que diz quem está na praia"), list, toggle, form, status);
+  const box = el("div", { class: "bloco participar" }, el("h3", {}, tr("O que diz quem está na praia", "What people at the beach say")), list, toggle, form, status);
 
   function paint() {
     const now = Date.now(), said = reports?.praias[beach];
     const rows = KINDS.flatMap((k) => current(said?.[k], k, now).map((r) => el("li", {}, art(k, r.valor), el("span", {}, el("strong", {}, shownAs(k, r)), el("small", {}, people(r))))));
-    list.replaceChildren(...(rows.length ? rows : [el("li", { class: "vazio" }, reports ? "Ninguém disse nada nas últimas horas." : "Não conseguimos ler o que as pessoas disseram.")]));
+    list.replaceChildren(...(rows.length ? rows : [el("li", { class: "vazio" }, reports ? tr("Ninguém disse nada nas últimas horas.", "Nobody has said anything in the last few hours.") : tr("Não conseguimos ler o que as pessoas disseram.", "We could not read what people said."))]));
     const open = opened === beach;
-    toggle.textContent = open ? "Fechar" : "Estás na praia? Diz o que vês";
+    toggle.textContent = open ? tr("Fechar", "Close") : tr("Estás na praia? Diz o que vês", "At the beach? Tell us what you see");
     toggle.setAttribute("aria-expanded", String(open));
     form.hidden = !open;
     for (const b of form.querySelectorAll<HTMLElement>("button")) b.setAttribute("aria-pressed", String(mine.get(`${beach}|${b.dataset.tipo}`) === b.dataset.valor));
@@ -71,17 +72,17 @@ export function createReports(beach: string): HTMLElement {
   async function send(kind: ReportKind, value: string) {
     const key = `${beach}|${kind}`, before = mine.get(key), next = before === value ? null : value;
     if (next) mine.set(key, next); else mine.delete(key);
-    status.textContent = "A enviar…";
+    status.textContent = tr("A enviar…", "Sending…");
     paint();
     try {
       const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ praia: beach, tipo: kind, valor: next, quem: who() }) });
       if (!res.ok) throw res.status;
       const fresh = (await res.json()) as Reports;
       reports = { agora: fresh.agora, praias: { ...reports?.praias, [beach]: fresh.praias[beach] ?? {} } };
-      status.textContent = next ? "Obrigado, já está à vista de todos. Se mudar, toca noutra resposta." : "Retirámos a tua resposta.";
+      status.textContent = next ? tr("Obrigado, já está à vista de todos. Se mudar, toca noutra resposta.", "Thank you, everyone can see it now. If things change, tap another answer.") : tr("Retirámos a tua resposta.", "Your answer was removed.");
     } catch (e) {
       if (before) mine.set(key, before); else mine.delete(key);
-      status.textContent = e === 429 ? "Já há muitas respostas desta ligação. Tenta mais tarde." : "Não conseguimos guardar a tua resposta. Tenta outra vez.";
+      status.textContent = e === 429 ? tr("Já há muitas respostas desta ligação. Tenta mais tarde.", "There are already many answers from this connection. Try later.") : tr("Não conseguimos guardar a tua resposta. Tenta outra vez.", "We could not save your answer. Try again.");
     }
     paint();
   }
@@ -92,7 +93,7 @@ export function createReports(beach: string): HTMLElement {
       b.addEventListener("click", () => void send(k, value));
       return b;
     }))),
-    el("p", { class: "nota" }, "Responde só se estiveres lá agora. Não pedimos nome nem localização: guardamos a resposta, a hora e dois códigos cifrados, para não contar a mesma pessoa duas vezes, e apagamos tudo ao fim de um dia."));
+    el("p", { class: "nota" }, tr("Responde só se estiveres lá agora. Não pedimos nome nem localização: guardamos a resposta, a hora e dois códigos cifrados, para não contar a mesma pessoa duas vezes, e apagamos tudo ao fim de um dia.", "Answer only if you are there now. We don't ask for your name or location: we keep the answer, the time and two encrypted codes, so we don't count the same person twice, and we delete everything after a day.")));
   paint();
   return box;
 }

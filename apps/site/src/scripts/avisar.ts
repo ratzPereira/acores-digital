@@ -1,5 +1,5 @@
 /** "Avisa-me": pede licença ao telemóvel e diz ao nosso serviço o que esta pessoa segue. Desligado enquanto `data-avisar` estiver vazio. */
-import { EN, tr } from "@acores/core/lang";
+import { EN, tr, ROOT } from "@acores/core/lang";
 import type { IslandId } from "@acores/core/islands";
 import { el } from "./dom.ts";
 
@@ -43,7 +43,7 @@ function toggle(topic: string, text: string): HTMLElement[] {
   return [el("label", { class: "interruptor" }, el("span", {}, text), input), status];
 }
 function block(...rows: HTMLElement[]) {
-  const body = able() ? rows : [el("p", {}, apple() ? tr("No iPhone, os avisos só funcionam depois de pores o Na Ilha no ecrã principal. ", "On iPhone, alerts only work after you add Na Ilha to your Home Screen. ") : tr("Este browser não recebe avisos. Experimenta no Chrome do telemóvel. ", "This browser cannot receive alerts. Try Chrome on your phone. "), el("a", { href: "/instalar" }, tr("Ver como se faz", "See how")))];
+  const body = able() ? rows : [el("p", {}, apple() ? tr("No iPhone, os avisos só funcionam depois de pores o Na Ilha no ecrã principal. ", "On iPhone, alerts only work after you add Na Ilha to your Home Screen. ") : tr("Este browser não recebe avisos. Experimenta no Chrome do telemóvel. ", "This browser cannot receive alerts. Try Chrome on your phone. "), el("a", { href: `${ROOT}/instalar` }, tr("Ver como se faz", "See how")))];
   return el("div", { class: "bloco avisar" }, el("h3", {}, tr("Avisos no teu telemóvel", "Alerts on your phone")), ...body);
 }
 export const alertsFor = (id: IslandId, name: string) => (alerting ? block(...toggle(`aviso/${id}`, tr(`Avisos laranja e vermelhos: ${name}`, `Orange and red warnings: ${name}`)), ...toggle(`amarelo/${id}`, tr("Também os amarelos", "Yellow ones too")),

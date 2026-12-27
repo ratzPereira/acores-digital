@@ -176,11 +176,15 @@
 #resumo { font-size: 1rem; color: #D5DEE0; }
 .app.perto #resumo { display: none; }
 #util { margin-left: auto; font-size: 1rem; }
-#minha { font-size: 1rem; }
+#minha, #lingua { font-size: 1rem; }
 .app.perto #util { display: none; }
 .app.perto #minha { margin-left: auto; }
+.app.perto #minha[hidden] + #lingua { margin-left: auto; }
+/* por cima da fotografia, a ligação precisa de fundo para se ler */
+.app.perto #lingua { padding: 0.2rem 0.7rem; border-radius: 1rem; background: #0B2530D9; }
 .util { display: grid; margin-top: 2.25rem; }
 .util a { display: grid; gap: 0.1rem; padding: 0.8rem 0; border-top: 1px solid #FFFFFF2B; text-decoration: none; }
+.util .so-telemovel { display: none; }
 .util strong { font-size: 1.0625rem; text-decoration: underline; text-underline-offset: 0.2em; }
 .controlos { position: absolute; z-index: 5; right: clamp(1rem, 2.6vw, 2.25rem); top: clamp(3.6rem, 6vw, 5rem); display: flex; gap: 0.4rem; }
 .app button { font: 600 1rem/1 var(--letra); min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.9rem; border: 1px solid #F6F3EC55; border-radius: 2rem; background: var(--tinta); color: var(--texto); cursor: pointer; }
@@ -452,14 +456,16 @@ details p a { display: inline; padding: 0; }
 @media (max-aspect-ratio: 1/1) {
   /* primeira linha: o nome e os telefones; por baixo, os avisos; a minha ilha encosta à direita, longe do Corvo */
   .topo { gap: 0 1rem; padding-top: 0.5rem; }
-  .marca, #util, #minha { display: inline-block; line-height: 2.75rem; }
+  .marca, #util, #minha, #lingua { display: inline-block; line-height: 2.75rem; }
   #minha[hidden], .so-largo { display: none !important; }
   .app:not(.perto) #resumo { order: 1; flex-basis: 100%; }
   .app:not(.perto) #minha { order: 2; margin-left: auto; line-height: 2.25rem; }
   .app:not(.perto) .controlos { top: 8.75rem; }
   /* com uma ilha aberta, o botão sobe para a linha do nome e deixa o mapa livre */
   .app.perto .controlos { top: 0.5rem; }
-  .app.perto #minha { display: none; }
+  /* com uma ilha aberta não cabe em cima: a ligação da língua vai para o fim do painel */
+  .app.perto #minha, .app.perto #lingua { display: none; }
+  .app .util .so-telemovel { display: grid; }
   .tempo { justify-items: start; }
   /* o canto de baixo, à esquerda, é o único sem ilhas */
   #onde-abrir { left: 1rem; bottom: 8.4rem; min-height: 2.875rem; padding: 0 1.1rem; font-size: 1rem; }
@@ -471,3 +477,5 @@ details p a { display: inline; padding: 0; }
 /* nos ecrãs pequenos não há espaço para os nomes do mar */
 @media (max-width: 380px), (max-aspect-ratio: 1/1) and (max-height: 760px) { .mar { display: none; } }
 @media (prefers-reduced-motion: reduce) { .app *, .app { transition: none !important; animation: none !important; } }
+/* nos ecrãs mais estreitos, a primeira linha tem de caber inteira */
+@media (max-width: 380px) { #util span { display: none; } }

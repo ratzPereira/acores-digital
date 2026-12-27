@@ -1,9 +1,11 @@
+import { tr } from "./lang.ts";
+
 /** O que quem está na praia pode dizer. Listas fechadas: não há texto livre, por isso não há nada a moderar. */
 export const REPORTS = {
-  caravelas: { question: "Vês caravelas?", hours: 6, values: { muitas: ["Muitas", "Muitas caravelas"], algumas: ["Algumas", "Algumas caravelas"], nenhuma: ["Não vejo nenhuma", "Não viram caravelas"] } },
-  bandeira: { question: "Que bandeira está na praia?", hours: 3, values: { vermelha: ["Vermelha", "Bandeira vermelha"], amarela: ["Amarela", "Bandeira amarela"], verde: ["Verde", "Bandeira verde"], sem: ["Não há bandeira", "Sem bandeira na praia"] } },
-  mar: { question: "Como está o mar?", hours: 3, values: { bravo: ["Bravo", "Mar bravo"], mexido: ["Mexido", "Mar mexido"], calmo: ["Calmo", "Mar calmo"] } },
-  gente: { question: "Há muita gente?", hours: 2, values: { muita: ["Muita", "Muita gente"], alguma: ["Alguma", "Alguma gente"], pouca: ["Pouca", "Pouca gente"] } },
+  caravelas: { question: tr("Vês caravelas?", "Can you see Portuguese man o' war?"), hours: 6, values: { muitas: [tr("Muitas", "Many"), tr("Muitas caravelas", "Many Portuguese man o' war")], algumas: [tr("Algumas", "Some"), tr("Algumas caravelas", "Some Portuguese man o' war")], nenhuma: [tr("Não vejo nenhuma", "I see none"), tr("Não viram caravelas", "No Portuguese man o' war seen")] } },
+  bandeira: { question: tr("Que bandeira está na praia?", "Which flag is flying?"), hours: 3, values: { vermelha: [tr("Vermelha", "Red"), tr("Bandeira vermelha", "Red flag")], amarela: [tr("Amarela", "Yellow"), tr("Bandeira amarela", "Yellow flag")], verde: [tr("Verde", "Green"), tr("Bandeira verde", "Green flag")], sem: [tr("Não há bandeira", "There is no flag"), tr("Sem bandeira na praia", "No flag at the beach")] } },
+  mar: { question: tr("Como está o mar?", "How is the sea?"), hours: 3, values: { bravo: [tr("Bravo", "Rough"), tr("Mar bravo", "Rough sea")], mexido: [tr("Mexido", "Choppy"), tr("Mar mexido", "Choppy sea")], calmo: [tr("Calmo", "Calm"), tr("Mar calmo", "Calm sea")] } },
+  gente: { question: tr("Há muita gente?", "Is it crowded?"), hours: 2, values: { muita: [tr("Muita", "Very"), tr("Muita gente", "Crowded")], alguma: [tr("Alguma", "A bit"), tr("Alguma gente", "Some people")], pouca: [tr("Pouca", "Not really"), tr("Pouca gente", "Few people")] } },
 } as const satisfies Record<string, { question: string; hours: number; values: Record<string, readonly [answer: string, shown: string]> }>;
 
 export type ReportKind = keyof typeof REPORTS;
@@ -22,4 +24,4 @@ export function current(list: ReportCount[] | undefined, kind: ReportKind, now: 
     .sort((a, b) => order.indexOf(a.valor) - order.indexOf(b.valor));
 }
 export const shownAs = (kind: ReportKind, r: ReportCount) =>
-  kind === "caravelas" && r.valor === "nenhuma" && r.pessoas === 1 ? "Não viu caravelas" : (REPORTS[kind].values as Record<string, readonly [string, string]>)[r.valor]![1];
+  kind === "caravelas" && r.valor === "nenhuma" && r.pessoas === 1 ? tr("Não viu caravelas", "No Portuguese man o' war seen") : (REPORTS[kind].values as Record<string, readonly [string, string]>)[r.valor]![1];

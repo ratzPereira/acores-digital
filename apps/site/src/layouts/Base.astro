@@ -1,18 +1,21 @@
 ---
+import { tongue } from "../lingua";
+const { en, root, t, other, bare } = tongue(Astro.url);
 interface Props { title: string }
-const { title } = Astro.props;
+const { title } = Astro.props, lost = bare === "/404";
 ---
 <!doctype html>
-<html lang="pt-PT">
+<html lang={en ? "en" : "pt-PT"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#0B2530" />
-    <meta name="description" content="As nove ilhas dos Açores num só mapa, com o que se passa agora em cada uma. Gratuito e sem publicidade." />
+    <meta name="description" content={t("As nove ilhas dos Açores num só mapa, com o que se passa agora em cada uma. Gratuito e sem publicidade.", "The nine islands of the Azores on one map, with what is happening on each one right now. Free, with no ads.")} />
     <link rel="icon" type="image/svg+xml" href="/icone.svg" />
-    <link rel="manifest" href="/na-ilha.webmanifest" />
+    <link rel="manifest" href={en ? "/na-ilha-en.webmanifest" : "/na-ilha.webmanifest"} />
     <link rel="apple-touch-icon" href="/icone-apple.png" />
+    {Astro.site && !lost && <><link rel="alternate" hreflang={en ? "pt" : "en"} href={new URL(other, Astro.site).href} /><link rel="alternate" hreflang={en ? "en" : "pt"} href={new URL(`${root}${bare}` || "/", Astro.site).href} /></>}
     <title>{title}</title>
     <slot name="head" />
   </head>

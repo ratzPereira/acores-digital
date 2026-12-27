@@ -159,3 +159,11 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 | Pesquisa do Jornal Oficial (`/api/public/search/ato`) | ❌ 403 ao terceiro tipo de pedido, a 2026-12-26. Parámos, sem contornar. O robots.txt não proíbe |
 | Jornal Oficial e página de preços do Fundo Regional (`portal.azores.gov.pt/web/fracde`), segunda tentativa | ❌ Um pedido a cada, a 2026-12-26, a pedido do João. Os dois respondem com a verificação "Just a moment..." da Cloudflare, que é um CAPTCHA. Parámos |
 | [combustivel.com.pt, Açores](https://combustivel.com.pt/precos-combustiveis-acores/) | 🟡 O robots.txt permite e há versão em Markdown. Os valores de dezembro são iguais aos que lemos no Jornal Oficial. Só tem gasolina 95 e gasóleo. As [condições](https://combustivel.com.pt/desenvolvedores/) pedem um contacto antes de usar os dados num produto: recolha pronta, desligada até haver resposta |
+
+### Touradas à corda (2026-12-26)
+
+- **Câmara da Praia da Vitória** (cmpv.pt): não tem robots.txt (404). A agenda mensal dá a freguesia, a rua, a hora e o ganadeiro de cada tourada. Falta autorização para a mostrar.
+- **Câmara de Angra** (angradoheroismo.pt): o robots.txt permite. Só publica uma lista anual em texto, sem ruas nem horas.
+- **Sinais e duração:** Decreto Legislativo Regional 5/2018/A, lido no Diário da República. Um foguete: touro na rua. Dois: touro recolhido. No máximo quatro touros e três horas na Terceira.
+- ⚠️ **Época, de 1 de maio a 15 de outubro:** vem do resumo da lei num motor de busca. O Decreto Legislativo Regional 16/2023/A, artigo 49, não foi lido por inteiro.
+- ⚠️ **Lista das touradas tradicionais** (Resolução 38/2017): está no Jornal Oficial, que recusa programas. Não foi lida.

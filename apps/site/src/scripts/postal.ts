@@ -1,4 +1,5 @@
 /** A praia vista de lado: mar à esquerda, terra à direita, e uma pessoa ao lado das ondas, tudo à mesma escala. */
+import { tr } from "@acores/core/lang";
 import { decimal } from "./dom.ts";
 import { CLOUDS, clamp, createStage, css, mix, rand, type RGB, type Weather } from "./palco.ts";
 
@@ -100,8 +101,8 @@ export function createPostcard(canvas: HTMLCanvasElement, facing: number, sand: 
       ctx.fillStyle = "#0B2530E6"; ctx.beginPath(); ctx.roundRect(left, ly - 13, w, 26, 13); ctx.fill();
       ctx.textAlign = "left"; ctx.fillStyle = "#F6F3EC"; ctx.fillText(text, left + 9, ly + 1);
     };
-    label(wave < 0.1 ? "menos de 0,1 m" : `ondas de ${decimal(wave)} m`, W * 0.08, Math.max(16, y(wave) - 20), "left");
-    label("pessoa de 1,70 m", Math.min(person, W - 76), Math.min(H - 15, sea + 21), "center");
+    label(wave < 0.1 ? tr("menos de 0,1 m", "less than 0.1 m") : tr(`ondas de ${decimal(wave)} m`, `${decimal(wave)} m waves`), W * 0.08, Math.max(16, y(wave) - 20), "left");
+    label(tr("pessoa de 1,70 m", "1.70 m person"), Math.min(person, W - 76), Math.min(H - 15, sea + 21), "center");
   });
   return { set(w: Weather, wave: number | null) { known = wave !== null; stage.set(w, { wave: wave ?? 0 }); }, stop: stage.stop };
 }
