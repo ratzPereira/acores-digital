@@ -9,7 +9,8 @@ import trails from "../data/trilhos.json";
 import { COLOURS, ROUTE, SEAS, SPOTS, TALL, WIDE } from "../data/mapa";
 import Base from "../layouts/Base.astro";
 import { tongue } from "../lingua";
-const { en, root, home, other, t } = tongue(Astro.url);
+import Navegacao from "./Navegacao.astro";
+const { en, root, t } = tongue(Astro.url);
 
 interface Props { island?: IslandId; beach?: { id: string; nome: string } }
 const { island, beach } = Astro.props;
@@ -32,13 +33,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
 <Base title={beach ? `${beach.nome}, ${start!.name} · Na Ilha` : start ? `${start.name} · Na Ilha` : t("Na Ilha · As nove ilhas dos Açores, agora", "Na Ilha · The nine islands of the Azores, right now")}>
   {["now.json", "warnings.json"].map((f) => <link slot="head" rel="preload" as="fetch" crossorigin="anonymous" href={`${DADOS}/${f}`} />)}
   <div class="app" data-ilha={island ?? ""} data-url={DADOS} data-relatos={import.meta.env.PUBLIC_RELATOS_URL || ""} data-avisar={import.meta.env.PUBLIC_AVISAR_URL || ""} data-chave={import.meta.env.PUBLIC_AVISAR_CHAVE || ""}>
-    <header class="topo">
-      <a class="marca" href={home} data-ir="">Na Ilha</a>
-      <p id="resumo" role="status"></p>
-      <a id="util" href={`${root}/util`}>{t("Telefones", "Phones")}<span>{t(" e combustíveis", " and fuel")}</span></a>
-      <a id="minha" href={home} hidden></a>
-      <a id="lingua" href={other} lang={en ? "pt" : "en"} hreflang={en ? "pt" : "en"}>{en ? "Português" : "English"}</a>
-    </header>
+    <Navegacao map island={island} />
     <main>
       <h1 class="so-leitor">{beach ? beach.nome : start ? start.name : t("As nove ilhas dos Açores, agora", "The nine islands of the Azores, right now")}</h1>
       <nav class="mapa" aria-label={t("Ilhas", "Islands")}>
@@ -75,7 +70,10 @@ const at = (id: IslandId, lat: number, lon: number) =>
         </div>
       </nav>
       <section class="painel" aria-label={t("A ilha hoje", "The island today")} hidden={!start}>
-        <div class="conteudo" tabindex="0">
+        <button id="alargar" type="button" aria-controls="dados-ilha" aria-expanded="false" aria-label={t("Expandir painel", "Expand panel")}>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg>
+        </button>
+        <div class="conteudo" id="dados-ilha" tabindex="0">
           <h2>{beach?.nome ?? start?.name}</h2>
           <noscript><p>{t("Sem JavaScript não conseguimos mostrar os dados do momento. Vê em", "Without JavaScript we cannot show the current data. See")} <a href="https://www.ipma.pt/">ipma.pt</a>.</p></noscript>
         </div>
@@ -84,7 +82,6 @@ const at = (id: IslandId, lat: number, lon: number) =>
     <div class="controlos">
       <button type="button" data-zoom="0.62" aria-label={t("Afastar", "Zoom out")}>−</button>
       <button type="button" data-zoom="1.6" aria-label={t("Aproximar", "Zoom in")}>+</button>
-      <button type="button" id="todas">{t("Ver as nove ilhas", "See all nine islands")}</button>
     </div>
     <button type="button" id="onde-abrir">{t("Onde se está bem", "Where is it nice")}<span>{t(" agora", " now")}</span>?</button>
     <dialog id="onde" aria-labelledby="onde-nome">
@@ -94,9 +91,15 @@ const at = (id: IslandId, lat: number, lon: number) =>
       </div>
     </dialog>
     <section class="tempo" aria-label={t("Hora do mapa", "Time shown on the map")} hidden>
+      <button id="abrir-hora" type="button" aria-controls="hora" aria-expanded="false">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span></span>
+      </button>
       <label for="hora">{t("Vê o arquipélago", "See the islands")} <strong id="hora-texto">{t("agora", "now")}</strong></label>
       <input id="hora" type="range" min="0" max="24" step="1" value="0" />
     </section>
+    <dialog id="escolher-trilho" aria-labelledby="trilhos-proximos">
+      <div class="folha"><div class="cabeca"><h2 id="trilhos-proximos">{t("Trilhos nesta zona", "Trails in this area")}</h2><button class="fechar" type="button">{t("Fechar", "Close")}</button></div><div id="vizinhos"></div></div>
+    </dialog>
     <footer>
       <span class="escala">{t("As distâncias e os tamanhos não estão à escala.", "Distances and sizes are not to scale.")}</span>
       <a href={`${root}/estado`}>{t("De quando são os dados", "How recent the data is")}</a>

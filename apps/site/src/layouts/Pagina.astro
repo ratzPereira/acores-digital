@@ -3,14 +3,19 @@ import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "../styles/pagina.css";
 import Base from "./Base.astro";
 import { tongue } from "../lingua";
-const { en, root, home, other, bare, t } = tongue(Astro.url);
+import Navegacao from "../components/Navegacao.astro";
+const { root, bare, t } = tongue(Astro.url);
+const island = bare.match(/^\/(?:hoje|util)\/([^/]+)$/)?.[1];
 interface Props { title: string }
-const LINKS = [["/hoje", t("Hoje na minha ilha", "Today on my island")], ["/natureza", t("A natureza por mês", "Nature by month")], ["/util", t("Telefones e combustíveis", "Phones and fuel")], ["/sismos", t("Sismos sentidos", "Felt earthquakes")], ["/instalar", t("Pôr no telemóvel", "Add to your phone")], ["/fontes", t("Fontes", "Sources")], ["/sobre", t("Sobre", "About")], ["/estado", t("De quando são os dados", "How recent the data is")], ["/privacidade", t("Privacidade", "Privacy")]] as const;
+const LINKS = [["/explorar", t("Explorar", "Explore")], ["/hoje", t("Hoje na minha ilha", "Today on my island")], ["/natureza", t("A natureza por mês", "Nature by month")], ["/util", t("Telefones e combustíveis", "Phones and fuel")], ["/sismos", t("Sismos sentidos", "Felt earthquakes")], ["/instalar", t("Pôr no telemóvel", "Add to your phone")], ["/fontes", t("Fontes", "Sources")], ["/sobre", t("Sobre", "About")], ["/estado", t("De quando são os dados", "How recent the data is")], ["/privacidade", t("Privacidade", "Privacy")]] as const;
 ---
 <Base title={Astro.props.title}>
   <div class="pagina">
-    <header><a class="marca" href={home}>Na Ilha</a><nav aria-label={t("Mapa e língua", "Map and language")}><a href={home}>{t("Ver o mapa", "See the map")}</a><a href={other} lang={en ? "pt" : "en"} hreflang={en ? "pt" : "en"}>{en ? "Português" : "English"}</a></nav></header>
+    <Navegacao />
     <main><slot /></main>
-    <footer>{LINKS.map(([href, text]) => <a href={root + href} aria-current={bare === href ? "page" : undefined}>{text}</a>)}</footer>
+    <footer>{LINKS.map(([href, text]) => {
+      const suffix = !island ? "" : href === "/explorar" ? "#ilha=" + island : href === "/hoje" || href === "/util" ? "/" + island : "";
+      return <a href={root + href + suffix} aria-current={bare === href + suffix ? "page" : undefined}>{text}</a>;
+    })}</footer>
   </div>
 </Base>

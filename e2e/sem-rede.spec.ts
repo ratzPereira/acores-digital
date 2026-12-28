@@ -31,7 +31,33 @@ test("depois de uma visita, o mapa, uma ilha e os telefones abrem sem rede", asy
   await page.goto("/util/corvo");
   await expect(page.getByRole("link", { name: /112/ }).first()).toBeVisible();
   await page.goto("/util"); await expect(page.locator("h1")).toHaveText("Telefones e combustíveis");
+  await page.goto("/explorar");
+  await page.locator("#pesquisa").fill("Porto Pim");
+  await expect(page.locator("#quantidade")).toHaveText("1 resultado");
+  await expect(page.locator("#nome-local")).toHaveText("Porto Pim");
+  await expect(page.locator("#pino")).toBeVisible();
+  await expect(page.locator("#ampliar")).toBeHidden();
   await context.close();
+});
+
+test("as fotos vistas em Explorar continuam disponíveis sem rede", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL: baseURL!, serviceWorkers: "allow" });
+  try {
+    const page = await context.newPage();
+    await page.goto("/explorar");
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await page.reload();
+    await expect(page.locator("#ampliar")).toBeVisible();
+    await expect.poll(() => page.evaluate(async () => !!await caches.match("/locais/163456936.webp"))).toBe(true);
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator("#ampliar").click();
+    await expect(page.locator("#titulo-foto")).toContainText("Porto Pim");
+    await expect(page.locator("#imagem-inteira img")).toHaveJSProperty("naturalWidth", 1280);
+    await page.keyboard.press("Escape");
+    await page.locator("#alternar").click();
+    await expect(page.locator("#legenda")).toContainText("° N");
+  } finally { await context.close(); }
 });
 
 test("sem nada guardado de hoje, não mostra o tempo velho como se fosse o de agora", async ({ page }) => {
@@ -40,6 +66,22 @@ test("sem nada guardado de hoje, não mostra o tempo velho como se fosse o de ag
   await page.goto("/");
   await expect(page.locator("#resumo")).toHaveText("Não conseguimos ler os avisos do IPMA.");
   await expect(page.locator(".ilha[data-id=pico] .agora")).toContainText("sem dados");
+});
+
+test("compara 24 horas de ondas e distingue um buraco de mar calmo", async ({ page }) => {
+  const data = files();
+  const sea = data["sea.json"] as { data: { hourly: { waveHeight: number | null }[] }[] };
+  sea.data[0]!.hourly[0]!.waveHeight = null;
+  sea.data[1]!.hourly[0]!.waveHeight = 0;
+  await serve(page, data);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/santa-maria");
+  await page.locator(".mar-horas summary").click();
+  const table = page.locator(".mar-horas table");
+  await expect(table.locator("th[scope=row]")).toHaveCount(24);
+  await expect(table.locator("td").nth(0)).toHaveText("sem dados");
+  await expect(table.locator("td").nth(1)).toHaveText("0,0 m");
+  expect(await table.evaluate((e) => e.getBoundingClientRect().right <= innerWidth)).toBe(true);
 });
 
 test("onde se está bem: compara as ilhas e leva ao sítio", async ({ page }) => {

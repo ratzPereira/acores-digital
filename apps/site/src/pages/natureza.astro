@@ -14,6 +14,7 @@ const items = [...NATURE].sort((a, b) => Number(a.months.length === 12) - Number
   <p class="entrada">{t("O que podes ver nas ilhas em cada altura do ano. As épocas mudam um pouco de ano para ano.", "What you can see on the islands at each time of year. The seasons shift a little every year.")}</p>
   <ul class="ano">{items.map((n) => { const k = en ? 1 : 0; return <li><h2>{n.name[k]}</h2><p>{n.text[k]}</p>
     <p><strong>{span(n.months)}</strong>{n.best && t(`, sobretudo em ${n.best.map((m) => month(m, "long")).join(" e ")}`, `, especially in ${n.best.map((m) => month(m, "long")).join(" and ")}`)}{n.islands !== "todas" && `. ${n.islands.map((i) => ISLANDS.find((x) => x.id === i)!.name).join(", ")}`}.</p>
+    {n.id === "aves-migratorias" && <p>{t("Em Santa Maria, a Ribeira de São Francisco recebe aves migratórias no outono e no inverno.", "On Santa Maria, migratory birds visit Ribeira de São Francisco in autumn and winter.")} <a href={root + "/hoje/santa-maria#natureza"}>{t("Santa Maria hoje", "Santa Maria today")}</a></p>}
     <ol class="meses" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <li data-mes={i + 1} class:list={[n.months.includes(i + 1) && "sim", n.best?.includes(i + 1) && "auge"]}>{month(i + 1, "narrow")}</li>)}</ol></li>; })}</ul>
   <section class="cagarro" id="cagarro">
     <h2>{t("Encontraste um cagarro no chão?", "Found a shearwater on the ground?")}</h2>
@@ -28,4 +29,8 @@ const items = [...NATURE].sort((a, b) => Number(a.months.length === 12) - Number
   </section>
   <p><a class="toque" href={`${root}/hoje`}>{t("Hoje na minha ilha", "Today on my island")}</a></p>
 </Pagina>
-<script>const now = new Date().getMonth() + 1; for (const e of document.querySelectorAll(`[data-mes="${now}"]`)) e.classList.add("agora");</script>
+<script>
+  import { azoresDay } from "@acores/core/calendar";
+  const month = Number(azoresDay(Date.now()).slice(5, 7));
+  for (const e of document.querySelectorAll(`[data-mes="${month}"]`)) e.classList.add("agora");
+</script>

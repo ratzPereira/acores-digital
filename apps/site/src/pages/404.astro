@@ -1,14 +1,20 @@
 ---
 import Base from "../layouts/Base.astro";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
+import "../styles/pagina.css";
 ---
 <Base title="Página não encontrada · Na Ilha">
-  <main>
+  <div class="pagina"><main>
     <h1>Esta página não existe</h1>
     <p>O endereço pode ter mudado ou ter uma letra trocada. Todas as ilhas e praias estão no mapa.</p>
-    <p><a href="/">Ver as nove ilhas</a></p>
+    <p class="saidas"><a class="toque" href="/">Ver as nove ilhas</a><a class="toque" href="/explorar">Pesquisar em Explorar</a></p>
     <div lang="en">
       <p>This page does not exist. All the islands and beaches are on the map.</p>
-      <p><a href="/en">See the nine islands in English</a></p>
+      <p class="saidas"><a class="toque" href="/en">See the nine islands in English</a><a class="toque" href="/en/explorar">Search in Explore</a></p>
     </div>
-  </main>
+  </main></div>
 </Base>
+<style>
+  .pagina .saidas { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.5rem 0 3rem; }
+  .saidas a:first-child { color: #092532; background: #88e3d7; }
+</style>

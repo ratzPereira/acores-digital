@@ -9,51 +9,73 @@ const joining = !!import.meta.env.PUBLIC_RELATOS_URL, alerting = !!import.meta.e
     <h1>What we know about you</h1>
     <p class="entrada">Almost nothing. There are no accounts, ads, cookies or visitor counting.</p>
 
-    <h2>On your device</h2>
-    <p>If you choose “Save as my island”, the name of the island stays in your browser. {joining && "If you answer questions at a beach, a random number is kept there too, so you can change your answer. "}A copy of the site and the latest data is also kept, so it opens without a connection. You can delete all of it by clearing this site's data in your browser.</p>
+    <details class="leitura-info" open>
+      <summary><h2>What stays on my device?</h2></summary>
+      <p>Explore saves favourites in this browser. We only request your location when you choose “Near me”. Distances are calculated on the device. We never store or send your position. Turn off “Near me” or close the page to stop using it.</p>
+      <p>If you choose “Save as my island”, the name of the island stays in your browser. {joining && "If you answer questions at a beach, a random number is kept there too, so you can change your answer. "}A copy of the site and the latest data is also kept, so it opens without a connection. You can delete all of it by clearing this site's data in your browser.</p>
+    </details>
 
-    <h2>When you open the site</h2>
-    <p>The site is hosted on Cloudflare. As with any page on the internet, the service receives your IP address so it can reply to you. We don't keep it. The data sources, such as IPMA and Open-Meteo, don't know you were here: your browser only talks to us.</p>
+    <details class="leitura-info">
+      <summary><h2>What happens when I open the site?</h2></summary>
+      <p>The site is hosted on Cloudflare. As with any page on the internet, the service receives your IP address so it can reply to you. We don't keep it. The data sources, such as IPMA and Open-Meteo, don't know you were here: your browser only talks to us.</p>
+    </details>
 
     {joining && <>
-      <h2>When you tell us what you see at a beach</h2>
-      <p>We keep the beach, the answer, the time and two codes. One stands for you at that beach, so we don't count the same person twice. The other stands for your internet connection, to stop abuse. They are made with a secret key from the random number and your IP address, which are not kept.</p>
-      <p>All of this is deleted after a day, 25 hours at most. Other people only see the answer, the time and how many people said the same. We use this data because we have a legitimate interest in showing genuine answers, and we give it to nobody.</p>
-      <p>To take back an answer, tap it again.</p>
+      <details class="leitura-info">
+        <summary><h2>What happens to my beach reports?</h2></summary>
+        <p>We keep the beach, the answer, the time and two codes. One stands for you at that beach, so we don't count the same person twice. The other stands for your internet connection, to stop abuse. They are made with a secret key from the random number and your IP address, which are not kept.</p>
+        <p>All of this is deleted after a day, 25 hours at most. Other people only see the answer, the time and how many people said the same. We use this data because we have a legitimate interest in showing genuine answers, and we give it to nobody.</p>
+        <p>To take back an answer, tap it again.</p>
+      </details>
     </>}
 
     {alerting && <>
-      <h2>When you ask for alerts on your phone</h2>
-      <p>We keep the delivery address your browser gives us, and the islands and trails you chose. We don't know your name, email or number. An encrypted code of your internet connection is kept for about an hour, to stop abuse.</p>
-      <p>The signal goes through your browser's own service, run by Google, Apple, Mozilla or Microsoft. It is empty: those companies don't learn what you follow. If you turn everything off, we delete what we kept.</p>
+      <details class="leitura-info">
+        <summary><h2>How do phone alerts work?</h2></summary>
+        <p>We keep the delivery address your browser gives us, and the islands and trails you chose. We don't know your name, email or number. An encrypted code of your internet connection is kept for about an hour, to stop abuse.</p>
+        <p>The signal goes through your browser's own service, run by Google, Apple, Mozilla or Microsoft. It is empty: those companies don't learn what you follow. If you turn everything off, we delete what we kept.</p>
+      </details>
     </>}
 
-    <h2>Your rights</h2>
-    <p>You can ask to see or delete your data, and complain to the <a href="https://www.cnpd.pt/">Portuguese data protection authority</a>. {joining && "As we don't know who you are, we can only find an answer if it was given from the same device."}</p>
+    <details class="leitura-info">
+      <summary><h2>What are my rights?</h2></summary>
+      <p>You can ask to see or delete your data, and complain to the <a href="https://www.cnpd.pt/">Portuguese data protection authority</a>. {joining && "As we don't know who you are, we can only find an answer if it was given from the same device."}</p>
+    </details>
 </Fragment> : <Fragment>
     <h1>O que sabemos sobre ti</h1>
     <p class="entrada">Quase nada. Não há contas, publicidade, cookies nem contagem de visitas.</p>
 
-    <h2>No teu aparelho</h2>
-    <p>Se escolheres "Guardar como a minha ilha", o nome da ilha fica no teu browser. {joining && "Se responderes a perguntas numa praia, fica lá também um número ao acaso, para poderes mudar a resposta. "}Fica também uma cópia do site e dos últimos dados, para abrir sem rede. Apagas tudo ao limpar os dados deste site no browser.</p>
+    <details class="leitura-info" open>
+      <summary><h2>O que fica guardado no meu aparelho?</h2></summary>
+      <p>Os favoritos do Explorar ficam neste navegador. Só pedimos a tua localização se escolheres «Perto de mim». As distâncias são calculadas no aparelho, sem guardarmos nem enviarmos a tua posição. Para deixar de a usar, desativa «Perto de mim» ou fecha a página.</p>
+      <p>Se escolheres "Guardar como a minha ilha", o nome da ilha fica no teu browser. {joining && "Se responderes a perguntas numa praia, fica lá também um número ao acaso, para poderes mudar a resposta. "}Fica também uma cópia do site e dos últimos dados, para abrir sem rede. Apagas tudo ao limpar os dados deste site no browser.</p>
+    </details>
 
-    <h2>Quando abres o site</h2>
-    <p>O site está alojado na Cloudflare. Como em qualquer página da internet, o serviço recebe o teu endereço IP para te poder responder. Nós não o guardamos. As fontes dos dados, como o IPMA e o Open-Meteo, não sabem que cá estiveste: o teu browser só fala connosco.</p>
+    <details class="leitura-info">
+      <summary><h2>O que acontece quando abro o site?</h2></summary>
+      <p>O site está alojado na Cloudflare. Como em qualquer página da internet, o serviço recebe o teu endereço IP para te poder responder. Nós não o guardamos. As fontes dos dados, como o IPMA e o Open-Meteo, não sabem que cá estiveste: o teu browser só fala connosco.</p>
+    </details>
 
     {joining && <>
-      <h2>Quando dizes o que vês numa praia</h2>
-      <p>Guardamos a praia, a resposta, a hora e dois códigos. Um representa-te naquela praia, para não contar a mesma pessoa duas vezes. O outro representa a tua ligação à internet, para travar abusos. São feitos com uma chave secreta, a partir do número ao acaso e do teu endereço IP, que não ficam guardados.</p>
-      <p>Tudo isto é apagado ao fim de um dia, no máximo 25 horas. Os outros veem só a resposta, a hora e quantas pessoas disseram o mesmo. Usamos estes dados porque temos interesse legítimo em mostrar respostas verdadeiras, e não os damos a ninguém.</p>
-      <p>Para retirar uma resposta, toca nela outra vez.</p>
+      <details class="leitura-info">
+        <summary><h2>Como são usados os meus relatos de praia?</h2></summary>
+        <p>Guardamos a praia, a resposta, a hora e dois códigos. Um representa-te naquela praia, para não contar a mesma pessoa duas vezes. O outro representa a tua ligação à internet, para travar abusos. São feitos com uma chave secreta, a partir do número ao acaso e do teu endereço IP, que não ficam guardados.</p>
+        <p>Tudo isto é apagado ao fim de um dia, no máximo 25 horas. Os outros veem só a resposta, a hora e quantas pessoas disseram o mesmo. Usamos estes dados porque temos interesse legítimo em mostrar respostas verdadeiras, e não os damos a ninguém.</p>
+        <p>Para retirar uma resposta, toca nela outra vez.</p>
+      </details>
     </>}
 
     {alerting && <>
-      <h2>Quando pedes avisos no telemóvel</h2>
-      <p>Guardamos o endereço de entrega que o teu browser nos dá, e as ilhas e trilhos que escolheste. Não sabemos o teu nome, email nem número. Um código cifrado da tua ligação à internet fica guardado durante cerca de uma hora, para travar abusos.</p>
-      <p>O sinal passa pelo serviço do teu browser, da Google, da Apple, da Mozilla ou da Microsoft. Vai vazio: essas empresas não ficam a saber o que segues. Se desligares tudo, apagamos o que guardámos.</p>
+      <details class="leitura-info">
+        <summary><h2>Como funcionam os avisos no telemóvel?</h2></summary>
+        <p>Guardamos o endereço de entrega que o teu browser nos dá, e as ilhas e trilhos que escolheste. Não sabemos o teu nome, email nem número. Um código cifrado da tua ligação à internet fica guardado durante cerca de uma hora, para travar abusos.</p>
+        <p>O sinal passa pelo serviço do teu browser, da Google, da Apple, da Mozilla ou da Microsoft. Vai vazio: essas empresas não ficam a saber o que segues. Se desligares tudo, apagamos o que guardámos.</p>
+      </details>
     </>}
 
-    <h2>Os teus direitos</h2>
-    <p>Podes pedir para ver ou apagar dados teus, e apresentar queixa à <a href="https://www.cnpd.pt/">Comissão Nacional de Proteção de Dados</a>. {joining && "Como não sabemos quem és, só conseguimos encontrar uma resposta se for feita a partir do mesmo aparelho."}</p>
+    <details class="leitura-info">
+      <summary><h2>Quais são os meus direitos?</h2></summary>
+      <p>Podes pedir para ver ou apagar dados teus, e apresentar queixa à <a href="https://www.cnpd.pt/">Comissão Nacional de Proteção de Dados</a>. {joining && "Como não sabemos quem és, só conseguimos encontrar uma resposta se for feita a partir do mesmo aparelho."}</p>
+    </details>
 </Fragment>}
 </Pagina>

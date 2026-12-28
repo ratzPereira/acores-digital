@@ -2,7 +2,8 @@
 import { tr } from "@acores/core/lang";
 import type { Hours } from "@acores/core";
 import { AZORES_TZ, azoresTime } from "@acores/core/time";
-import { skyText, windName } from "@acores/core/view";
+import { lightAt, skyText, sunAt, windName } from "@acores/core/view";
+import { skyIcon } from "./icones.ts";
 import { decimal, el } from "./dom.ts";
 
 export const SPAN = 24;
@@ -58,15 +59,31 @@ export function createRuler(hours: Hours, now: number, onHour: (offset: number) 
     strip(tr("Chuva", "Rain"), first < 0 ? tr("não prevista", "none expected") : `${first ? tr(`a partir das ${azoresTime(list[first]!.time)}`, `from ${azoresTime(list[first]!.time)}`) : tr("já a começar", "starting now")}, ${tr("até", "up to")} ${decimal(wettest)} ${tr("mm por hora", "mm per hour")}`, bars),
     strip(tr("Vento", "Wind"), tr("em km/h, a seta mostra para onde vai", "in km/h, the arrow shows where it blows to"), winds), ticks, el("div", { class: "cursor", "aria-hidden": "true" }), input);
   plot.style.setProperty("--sol-e-noite", daylight(hours.sun, from, last, "transparent", "#F6F3EC1A"));
+  // Saltos para a previsão. O primeiro ponto é a próxima hora, não uma segunda estimativa de agora.
+  const shortcuts = Array.from({ length: 5 }, (_, k) => {
+    const index = 1 + Math.round((last - 1) * k / 4);
+    const h = list[index]!, time = Date.parse(h.time), sun = sunAt([hours], hours.island, time);
+    const label = `${hourLabel(time, index, now)}, ${skyText(h)}, ${Math.round(h.temp)}°`;
+    const button = el("button", { type: "button", "aria-label": label, title: label },
+      el("span", {}, azoresTime(h.time)), skyIcon(h, !!sun && lightAt(sun, time) === "noite"), el("strong", {}, `${Math.round(h.temp)}°`));
+    button.onclick = () => onHour(index);
+    return { button, index };
+  });
+  const selected = el("p", { class: "leitura-hora" });
   const table = el("details", { class: "tabela" }, el("summary", {}, tr("Ver as horas em tabela", "See the hours as a table")),
     el("table", {}, el("thead", {}, el("tr", {}, ...tr(["Hora", "Céu", "Temp.", "Chuva", "Vento"], ["Time", "Sky", "Temp.", "Rain", "Wind"]).map((h) => el("th", { scope: "col" }, h)))),
       el("tbody", {}, ...list.map((h) => el("tr", {}, el("th", { scope: "row" }, azoresTime(h.time)), el("td", {}, skyText(h)), el("td", {}, `${Math.round(h.temp)}°`),
         el("td", {}, `${decimal(h.rain)} mm`), el("td", {}, `${windName(h.windDirDeg)}, ${Math.round(h.wind)}`))))));
   return {
-    nodes: [el("p", { class: "dica" }, tr("Arrasta no gráfico para veres outra hora.", "Drag on the chart to see another hour.")), plot, table], input, last,
+    nodes: [el("div", { class: "atalhos-hora", role: "group", "aria-label": tr("Escolhe uma hora", "Choose an hour") },
+      ...shortcuts.map(s => s.button)), selected, plot,
+      el("p", { class: "dica" }, tr("Arrasta no gráfico para veres outra hora.", "Drag on the chart to see another hour.")), table], input, last,
     set(offset: number) {
       const i = Math.min(offset, last), h = list[i]!;
       input.value = String(i);
+      shortcuts.forEach(s => s.button.setAttribute("aria-pressed", String(s.index === i)));
+      selected.textContent = i ? `${Math.round(h.temp)}° · ${skyText(h)} · ${decimal(h.rain)} mm · ${Math.round(h.wind)} km/h` : "";
+      selected.hidden = !i;
       plot.style.setProperty("--h", `${x(i)}%`);
       dot.style.top = `${y(h.temp)}%`;
       input.setAttribute("aria-valuetext", `${hourLabel(Date.parse(h.time), i, now)}: ${Math.round(h.temp)} ${tr("graus", "degrees")}, ${skyText(h)}`);

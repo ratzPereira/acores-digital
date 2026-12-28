@@ -6,6 +6,7 @@ import Numero from "../../components/Numero.astro";
 import Socorro from "../../components/Socorro.astro";
 import { KINDS, LINES, PHONES, onDuty } from "../../data/util";
 import Pagina from "../../layouts/Pagina.astro";
+import Indice from "../../components/Indice.astro";
 import { tongue } from "../../lingua";
 const { en, root, t } = tongue(Astro.url);
 export const getStaticPaths = () => ISLANDS.map((island) => ({ params: { ilha: island.id }, props: { island } }));
@@ -16,9 +17,13 @@ const groups = KINDS.map((k) => ({ ...k, list: PHONES[island.id].filter((c) => c
 <Pagina title={`${heading} · Na Ilha`}>
   <div class="capa"><h1>{heading}</h1><img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
   <Socorro />
+  <Indice label={t("Telefones por serviço e combustíveis", "Phones by service and fuel")} links={[
+    ...groups.map((g): [string, string] => [g.tipo, g.titulo[k]]),
+    ["servico", t("Farmácia de serviço", "Pharmacy on duty")], ["combustiveis", t("Combustíveis", "Fuel")],
+  ]} />
   <h2>{t("A qualquer hora", "At any time")}</h2>
   <ul class="numeros">{LINES.slice(0, 4).map((l) => <Numero {...l} />)}</ul>
-  {groups.map((g) => <section data-tipo={g.tipo}>
+  {groups.map((g) => <section id={g.tipo} data-tipo={g.tipo}>
     <h2>{g.titulo[k]}</h2>
     {g.list.length ? <ul class="numeros">{g.list.map((c) => <Numero tel={c.telefone} ver={phone(c.telefone)} nome={c.nome} />)}</ul> : <p>{g.falta[k]}</p>}
     {g.tipo === "farmacia" && g.list.length > 0 && <p class="nota">{t("Pode haver mais farmácias. Só mostramos as que confirmámos em duas fontes. Para saber qual está de serviço, liga", "There may be more pharmacies. We only show those confirmed in two sources. To find out which one is open now, call")} <a href="tel:+351808246024">808 24 60 24</a>.</p>}

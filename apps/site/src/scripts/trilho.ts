@@ -7,7 +7,7 @@ import { decimal, named, el } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
 import { nearStop } from "./viagem.ts";
 import { capital, warningBlocks, weatherAt, type Data } from "./painel.ts";
-import { collected } from "./sentidos.ts";
+import { clock, collected } from "./sentidos.ts";
 import { alertsForTrail } from "./avisar.ts";
 
 export type Trail = { id: string; codigo: string; nome: string; km: number; minutos?: number; forma: string; grau?: "fácil" | "moderado" | "difícil"; esforco?: 1 | 2 | 3; risco?: 1 | 2 | 3; etapas?: number;
@@ -59,13 +59,15 @@ export function trailList(data: Data, id: IslandId, trails: Trail[], now: number
   const item = ({ t, s }: (typeof rows)[number]) => el("li", {}, el("a", { href: `${ROOT}/${id}/${TRAIL}${t.id}`, "data-ir": id, "data-praia": TRAIL + t.id },
     el("strong", named(), t.nome), el("span", {}, [`${decimal(t.km)}\u00a0km`, t.minutos && lasts(t.minutos)].filter(Boolean).join(", ")),
     s.kind === "parcial" ? el("small", { class: "dito", ...(EN && { lang: "pt" }) }, s.note) : s.kind === "manutencao" ? el("small", { class: "dito" }, tr("Em manutenção", "Under maintenance")) : null, t.caixa ? el("i", { class: "mini", "data-mini": t.id, "aria-hidden": "true" }) : null));
-  const group = (title: string, list: typeof rows) => (list.length ? [el("h3", {}, title), el("ul", { class: "praias" }, ...list.map(item))] : []);
+  const group = (title: string, list: typeof rows) => (list.length ? [el("h3", {}, title), el("ul", { class: "praias locais-ilha" }, ...list.map(item))] : []);
   const closed = rows.filter((r) => shut(r.s)), open = rows.filter((r) => !shut(r.s));
   return [
-    data.trails ? el("p", { class: "resumo-trilhos" }, closed.length ? tr(`${closed.length === 1 ? "Um trilho está fechado" : `${closed.length} trilhos estão fechados`} nesta ilha.`, `${closed.length === 1 ? "One trail is closed" : `${closed.length} trails are closed`} on this island.`) : tr("Nenhum trilho desta ilha está na lista oficial de fechados.", "No trail on this island is on the official closed list."))
+    data.trails && now > Date.parse(data.trails.staleAfter)
+      ? el("p", { class: "resumo-trilhos" }, tr(`Estado por confirmar. Lista das ${clock(data.trails.fetchedAt, now)}. `, `Status unconfirmed. List from ${clock(data.trails.fetchedAt, now)}. `), el("a", { href: SOURCE }, tr("Ver atualizações", "Check for updates")))
+      : data.trails ? el("p", { class: "resumo-trilhos" }, closed.length ? tr(`${closed.length === 1 ? "Um trilho está fechado" : `${closed.length} trilhos estão fechados`} nesta ilha.`, `${closed.length === 1 ? "One trail is closed" : `${closed.length} trails are closed`} on this island.`) : tr("Nenhum trilho desta ilha está na lista oficial de fechados.", "No trail on this island is on the official closed list."))
       : el("p", { class: "aviso ilegivel" }, el("span", {}, tr("Não conseguimos ler que trilhos estão fechados. ", "We could not read which trails are closed. "), el("a", { href: SOURCE }, tr("Vê na página oficial", "Check the official page")), tr(" antes de sair.", " before you go."))),
     trails.some((t) => t.caixa) && el("p", { class: "dica" }, tr("O desenho de cada trilho mostra as subidas. Quanto mais comprido e mais alto, mais custa.", "The drawing of each trail shows the climbs. The longer and higher, the harder it is.")),
-    el("div", { class: "grupos" }, ...GROUPS.flatMap(([g, title]) => group(title, open.filter((r) => r.t.grau === g))), ...group(tr("Fechados", "Closed"), closed)),
+    el("div", { class: "grupos" }, ...GROUPS.flatMap(([g, title]) => group(title, open.filter((r) => r.t.grau === g))), ...group(data.trails && now > Date.parse(data.trails.staleAfter) ? tr("Fechados na última leitura", "Closed at last check") : tr("Fechados", "Closed"), closed)),
     el("p", { class: "nota" }, tr(`Percursos homologados, com o tempo médio oficial. ${data.trails ? `Trilhos fechados: Turismo dos Açores, ${collected(data.trails, now)}. ` : ""}Traçados: Direção Regional do Turismo.${trails.some((t) => !t.caixa) ? " O traçado destes trilhos ainda não está nos dados abertos: o mapa mostra só onde começam." : ""}`, `Official trails, with the official average time. ${data.trails ? `Closed trails: Visit Azores, ${collected(data.trails, now)}. ` : ""}Routes: Regional Directorate for Tourism.${trails.some((t) => !t.caixa) ? " The routes of these trails are not in the open data yet: the map only shows where they start." : ""}`)),
   ].filter((n): n is HTMLElement => !!n);
 }
@@ -115,12 +117,15 @@ export function createTrail(data: Data, id: IslandId, t: Trail, profile: number[
   back.addEventListener("click", () => { onHour(0); ruler?.input.focus(); });
   const ruler = hours && upcoming([hours], id, now).length ? createRuler(hours, now, onHour) : null;
   const page = (text: string) => el("a", { href: t.url }, text);
-  const old = s.kind !== "ilegivel" && s.stale ? tr(` Informação das ${azoresTime(s.fetchedAt)}, pode ter mudado.`, ` Information from ${azoresTime(s.fetchedAt)}, may have changed.`) : "";
+  const old = s.kind !== "ilegivel" && s.stale ? tr(`Estado por confirmar. Última leitura às ${clock(s.fetchedAt, now)}. `, `Status unconfirmed. Last checked at ${clock(s.fetchedAt, now)}. `) : "";
   const status = s.kind === "ilegivel" ? el("p", { class: "aviso ilegivel" }, el("span", {}, tr("Não conseguimos ler se este trilho está fechado. ", "We could not read whether this trail is closed. "), page(tr("Vê na página oficial", "Check the official page")), tr(" antes de sair.", " before you go.")))
-    : s.kind === "livre" ? el("p", { class: "calmo" }, tr(`Não está na lista oficial de trilhos fechados.${old} Confirma na `, `It is not on the official list of closed trails.${old} Check the `), page(tr("página oficial", "official page")), tr(" antes de sair.", " before you go."))
+    : old ? el("p", { class: "aviso ilegivel" }, el("span", {}, old,
+      s.kind === "fechado" ? tr("Constava como fechado. ", "Listed as closed. ") : s.kind === "parcial" ? tr("Havia um fecho parcial. ", "Previously partially closed. ") : s.kind === "manutencao" ? tr("Estava em manutenção. ", "Previously under maintenance. ") : "",
+      el("a", { href: SOURCE }, tr("Ver alertas oficiais", "Check official alerts"))))
+    : s.kind === "livre" ? el("p", { class: "calmo" }, tr(`Não está na lista oficial de trilhos fechados. Confirma na `, `It is not on the official list of closed trails. Check the `), page(tr("página oficial", "official page")), tr(" antes de sair.", " before you go."))
     : el("p", { class: "aviso trilho-fechado" }, svg('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#0B2530"/><path d="M6.5 12h11" stroke="#F6F3EC" stroke-width="3.4" stroke-linecap="round"/></svg>'),
       el("span", {}, el("strong", {}, s.kind === "fechado" ? tr("Trilho fechado", "Trail closed") : s.kind === "parcial" ? tr("Parte do trilho está fechada", "Part of the trail is closed") : tr("Trilho em manutenção", "Trail under maintenance")),
-        tr(`${s.note ? `${s.note}. ` : ""}Segundo o Turismo dos Açores.${old}`, `${s.note ? `${s.note}. ` : ""}According to Visit Azores.${old}`)));
+        tr(`${s.note ? `${s.note}. ` : ""}Segundo o Turismo dos Açores.`, `${s.note ? `${s.note}. ` : ""}According to Visit Azores.`)));
   const fact = (k: string, v: string, note: string) => el("div", {}, el("dt", {}, k), el("dd", {}, v, el("small", {}, note)));
   const nodes = [
     el("p", { class: "caminho" }, el("a", { href: `${ROOT}/${id}`, "data-ir": id }, `← ${island.name}`)),

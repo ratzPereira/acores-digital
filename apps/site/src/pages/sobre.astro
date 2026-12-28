@@ -9,38 +9,52 @@ const contact = import.meta.env.PUBLIC_CONTACTO;
   <h1>Day-to-day life on the nine islands, in one place</h1>
   <p class="entrada">Na Ilha means “on the island”. It is free and has no ads. You don't need an account.</p>
 
-  <h2>This is not an official site</h2>
-  <p>We bring together information that is already public and always say where it comes from. In an emergency call 112 and follow Civil Protection. For weather warnings, IPMA has the final word.</p>
+  <details class="leitura-info" open>
+    <summary><h2>Is Na Ilha an official service?</h2></summary>
+    <p>No. We bring together information that is already public and always say where it comes from. In an emergency call 112 and follow Civil Protection. For weather warnings, IPMA has the final word.</p>
+  </details>
 
-  <h2>What we promise</h2>
-  <p>If we don't know, we say so. “No data” never appears as “no warnings”.</p>
-  <p>If a source fails, we show the last good information and tell you it is old. See it all in <a href="/en/estado">How recent the data is</a>.</p>
-  <p>We never say that it is safe to swim, that a trail is open or that a ferry will sail. Only people on the spot can tell you that.</p>
+  <details class="leitura-info">
+    <summary><h2>How do we handle missing data?</h2></summary>
+    <p>If we don't know, we say so. “No data” never appears as “no warnings”.</p>
+    <p>If a source fails, we show the last good information and tell you it is old. See it all in <a href="/en/estado">How recent the data is</a>.</p>
+    <p>We never say that it is safe to swim, that a trail is open or that a ferry will sail. Only people on the spot can tell you that.</p>
+  </details>
 
-  <h2>What is still missing</h2>
-  <p>Flight and ferry times, news and event listings. They will only be added when the owners of that information agree.</p>
+  <details class="leitura-info">
+    <summary><h2>What is still missing?</h2></summary>
+    <p>Flight and ferry times, news and event listings. They will only be added when the owners of that information agree.</p>
+  </details>
 
-  <h2>The English version</h2>
-  <p>We translated the site ourselves. Text written by others, such as earthquake statements, stays in Portuguese. If the two versions differ, the Portuguese one counts.</p>
+  <details class="leitura-info">
+    <summary><h2>Which texts are translated?</h2></summary>
+    <p>We translated the site ourselves. Text written by others, such as earthquake statements, stays in Portuguese. If the two versions differ, the Portuguese one counts.</p>
+  </details>
 
   {contact && <><h2>Contact us</h2><p>Found a mistake? Write to <a href={`mailto:${contact}`}>{contact}</a>.</p></>}
-  <p><a href="/en/fontes">Where the information comes from</a></p>
+  <p><a class="toque" href="/en/fontes">Where the information comes from</a></p>
 </Fragment> : <Fragment>
   <h1>O dia a dia das nove ilhas, num só sítio</h1>
   <p class="entrada">O Na Ilha é gratuito e não tem publicidade. Não precisas de conta.</p>
 
-  <h2>Não é um site oficial</h2>
-  <p>Juntamos informação que já é pública e dizemos sempre de onde vem. Numa emergência liga 112 e segue a Proteção Civil. Nos avisos do tempo, o que conta é o IPMA.</p>
+  <details class="leitura-info" open>
+    <summary><h2>O Na Ilha é um serviço oficial?</h2></summary>
+    <p>Não. Juntamos informação que já é pública e dizemos sempre de onde vem. Numa emergência liga 112 e segue a Proteção Civil. Nos avisos do tempo, o que conta é o IPMA.</p>
+  </details>
 
-  <h2>O que prometemos</h2>
-  <p>Se não sabemos, dizemos que não sabemos. "Sem dados" nunca aparece como "sem avisos".</p>
-  <p>Se uma fonte falhar, mostramos a última informação boa e avisamos que é antiga. Vês tudo em <a href="/estado">De quando são os dados</a>.</p>
-  <p>Nunca dizemos que é seguro nadar, que um trilho está aberto ou que um barco vai sair. Isso só quem está no local pode dizer.</p>
+  <details class="leitura-info">
+    <summary><h2>E se faltarem dados?</h2></summary>
+    <p>Se não sabemos, dizemos que não sabemos. "Sem dados" nunca aparece como "sem avisos".</p>
+    <p>Se uma fonte falhar, mostramos a última informação boa e avisamos que é antiga. Vês tudo em <a href="/estado">De quando são os dados</a>.</p>
+    <p>Nunca dizemos que é seguro nadar, que um trilho está aberto ou que um barco vai sair. Isso só quem está no local pode dizer.</p>
+  </details>
 
-  <h2>O que ainda falta</h2>
-  <p>Horários de voos e barcos, notícias e agenda de espetáculos. Só entram quando os donos dessa informação autorizarem.</p>
+  <details class="leitura-info">
+    <summary><h2>O que ainda falta no site?</h2></summary>
+    <p>Horários de voos e barcos, notícias e agenda de espetáculos. Só entram quando os donos dessa informação autorizarem.</p>
+  </details>
 
   {contact && <><h2>Falar connosco</h2><p>Encontraste um erro? Escreve para <a href={`mailto:${contact}`}>{contact}</a>.</p></>}
-  <p><a href="/fontes">De onde vem a informação</a></p>
+  <p><a class="toque" href="/fontes">De onde vem a informação</a></p>
 </Fragment>}
 </Pagina>

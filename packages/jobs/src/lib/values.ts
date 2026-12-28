@@ -14,10 +14,16 @@ export const looseNumber = z
     return n === -99 ? null : n;
   });
 
-/** Hora local do Open-Meteo ("2026-12-25T07:51") para UTC. */
-export function localToUtc(local: string, offsetSeconds: number): string {
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) throw new Error(`hora inesperada: ${local}`);
-  return new Date(Date.parse(`${local}Z`) - offsetSeconds * 1000).toISOString();
+/** Segundos Unix da API. A conversão para a hora dos Açores só se faz na apresentação. */
+export const unixUtc = (seconds: number) => new Date(seconds * 1000).toISOString();
+
+export function checkHours(times: number[], now?: number) {
+  const first = times[0]!;
+  if (first % 3600 || times.some((t, i) => t !== first + i * 3600))
+    throw new Error("série com horas em falta ou repetidas");
+  const current = now === undefined ? first : Math.floor(now / 3_600_000) * 3600;
+  if (current < first || current + 24 * 3600 > times.at(-1)!)
+    throw new Error("a série não cobre a hora atual e as próximas 24 horas");
 }
 
 export function distanceKm(aLat: number, aLon: number, bLat: number, bLon: number): number {

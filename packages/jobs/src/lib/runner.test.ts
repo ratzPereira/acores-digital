@@ -43,6 +43,12 @@ describe("runJobs", () => {
     expect((await runJobs({ store, collectors: good(), now: at(10) })).ran).toEqual(["ipma-forecast"]);
     expect((await runJobs({ store, collectors: good(), now: at(30) })).ran).toEqual(["ipma-warnings", "ipma-seismic", "prociv-felt", "openmeteo-now", "noaa-metar"]);
   });
+  it("a ronda local respeita os intervalos e só recolhe as fontes selecionadas", async () => {
+    const options = { store, collectors: good(), scheduled: ["ipma-warnings", "ipma-forecast"] as const };
+    expect((await runJobs({ ...options, now: at(0) })).ran).toEqual(options.scheduled);
+    expect((await runJobs({ ...options, now: at(10) })).ran).toEqual([]);
+    expect((await runJobs({ ...options, now: at(30) })).ran).toEqual(["ipma-warnings"]);
+  });
   it("se não consegue ler o estado, para sem escrever nada", async () => {
     await expect(runJobs({ store: { ...store, read: fail }, collectors: good() })).rejects.toThrow();
     expect(files.size).toBe(0);

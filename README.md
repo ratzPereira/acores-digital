@@ -6,9 +6,11 @@ Precisas de Node 24 e pnpm.
 
 ```sh
 pnpm install
-node packages/jobs/src/run.ts                          # recolhe dados reais para apps/site/public/dados
+node packages/jobs/src/run.ts --tempo-local   # só as fontes de tempo e mar que precisam de atualização
 pnpm --filter @acores/site dev
 ```
+
+Em desenvolvimento, sem `PUBLIC_DADOS_URL`, o servidor verifica ao arrancar e a cada 30 minutos se precisa de atualizar o tempo, o mar, a previsão diária e os avisos. Guarda os dados em `apps/site/public/dados`. A versão publicada depende da [recolha no R2](docs/configurar-r2.md).
 
 Verificar: `pnpm typecheck`, `pnpm test`, `pnpm --filter @acores/site check` e `pnpm e2e` (depois de um build).
 

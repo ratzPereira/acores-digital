@@ -1,0 +1,175 @@
+/* A mesma barra sobre o mar, a fotografia aérea e as páginas de leitura. */
+.topo {
+  --margem: clamp(1rem, 2.6vw, 2.25rem);
+  --espuma: #88e3d7;
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: .625rem var(--margem);
+  background: #09232f;
+  box-shadow: 0 1px #caefff29;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.app .topo { position: absolute; inset: 0 0 auto; }
+.pagina .topo { padding-inline: max(1.25rem, (100% - 57.5rem) / 2); }
+html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
+.topo a { color: inherit; text-decoration: none; }
+.topo .marca {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+.marca svg { width: 2.25rem; height: 2rem; }
+.topo .nav-site { margin-left: auto; display: flex; align-items: center; gap: .375rem; }
+.topo .nav-site > :is(a, button), .topo #minha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 .8rem;
+  border-radius: .75rem;
+  border: none;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.topo .nav-site svg { flex: none; width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.topo .nav-site .idioma { padding: 0; color: #c4dbe3; font-size: .9rem; }
+.topo .nav-site .abrir-menu { padding: 0; background: #ffffff10; }
+.topo .nav-site > [aria-current], .topo #minha, .topo .nav-site #todas { background: #ffffff14; }
+.topo .nav-site > [aria-current], .topo #minha { color: var(--espuma); }
+.topo .nav-site > :is(a,button):hover, .topo #minha:hover, .topo:has(:popover-open) .abrir-menu { background: #254a58; }
+.topo .nav-site #explorar { background: var(--espuma); color: #082732; font-weight: 750; padding-inline: 1rem; }
+.topo .nav-site #explorar:hover { background: #b6f6ed; }
+#destino-ilha:not(:empty)::before { content: " "; }
+.topo #minha[hidden], .app:not(.perto) .nav-site #todas, .perto #resumo, .topo #menu-site .trocar-lingua { display: none; }
+#resumo { margin: 0; color: #d5e6eb; font-size: .9375rem; }
+#menu-site {
+  position: fixed;
+  inset: 4.5rem var(--margem) auto auto;
+  margin: 0;
+  padding: .5rem;
+  width: min(20rem, 100vw - 2 * var(--margem));
+  max-height: calc(100dvh - 5.25rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--texto);
+  background: #0c303e;
+  border: 1px solid #c1eaf33d;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem #00121d80;
+}
+#menu-site a { display: flex; align-items: center; gap: .5rem; justify-content: space-between; min-height: 2.9rem; padding: .5rem .85rem; border-radius: .5rem; }
+#menu-site a::after { content: ""; width: .43rem; height: .43rem; border: solid var(--espuma); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+#menu-site a[data-destino], #menu-site a:first-child, #menu-site #minha-menu { font-weight: 700; }
+#menu-site #minha-menu { display: none; }
+#menu-site a:hover, #menu-site a[aria-current] { background: #ffffff12; color: var(--espuma); }
+@media (min-width: 61rem) {
+  .pagina #menu-site { right: max(1.25rem, (100vw - 57.5rem) / 2); }
+}
+@media (max-width: 74rem) {
+  .topo { gap: .6rem; }
+  .topo .nav-site > :is(a,button), .topo .nav-site #explorar { padding-inline: .65rem; }
+  .topo .nav-site .destino-util span { display: none; }
+  .topo #minha { font-size: .9rem; }
+}
+@media (max-width: 61rem), (max-aspect-ratio: 1/1) {
+  .topo, .pagina .topo { padding: .5rem var(--margem); }
+  .topo .marca { font-size: 1.35rem; gap: .35rem; }
+  .topo .marca svg { width: 1.75rem; }
+  .topo .nav-site { gap: .25rem; }
+  .topo #resumo, .topo #minha { position: absolute; top: calc(100% + .5rem); background: #09232f; border-radius: .65rem; }
+  .topo #resumo { left: var(--margem); padding: .4rem .65rem; max-width: calc(100% - 2 * var(--margem)); }
+  .topo #resumo:empty { display: none; }
+  .topo #minha { right: var(--margem); }
+  .app:not(.perto) .topo #minha { top: calc(100% + 3rem); }
+  .perto .topo #minha { display: none; }
+  .perto #menu-site #minha-menu:not([hidden]) { display: flex; }
+  #menu-site { top: 4.25rem; }
+}
+@media (max-width: 44rem) {
+  .topo { --margem: 1rem; font-size: .9375rem; gap: .25rem; }
+  .topo .nav-site > :is(a,button), .topo .nav-site .abrir-menu { padding-inline: .45rem; gap: .3rem; }
+  .topo .nav-site .idioma, .topo .nav-site .destino-util { padding: 0; }
+  .topo .nav-site #explorar { padding-inline: .75rem; gap: .45rem; }
+  .topo .nav-site .destino-hoje, :is(.pagina,.explorar,.perto) .nav-site .destino-util, .perto .nav-site #lingua { display: none; }
+  .perto .topo #menu-site .trocar-lingua, .explorar .topo .destino-hoje { display: flex; }
+  #destino-ilha:not(:empty) { display: block; font-size: .875rem; font-weight: 550; line-height: 1.1; }
+  #destino-ilha:not(:empty)::before { content: none; }
+}
+@media (max-width: 28rem) {
+  .topo, .pagina .topo { --margem: .75rem; }
+  .pagina .topo .destino-mapa svg { display: none; }
+  .pagina .topo .marca svg { display: none; }
+  .topo .nav-site { gap: .35rem; }
+  .topo .marca svg { width: 1.5rem; }
+  .topo .nav-site #explorar { padding-inline: .6rem; }
+}
+@media (max-width: 24.5rem) {
+  .pagina .topo .nav-site .idioma { display: none; }
+  .pagina .topo #menu-site .trocar-lingua { display: flex; }
+}
+@media (max-width: 24rem) {
+  .topo .marca svg { display: none; }
+  .topo .nav-site { gap: .2rem; }
+}
+@media (max-width: 23rem) {
+  .topo, .pagina .topo { --margem: .5rem; }
+  .topo .marca { font-size: 1.16rem; }
+  .topo .nav-site .destino-hoje svg, .topo .nav-site .destino-mapa svg, .topo #todas svg { display: none; }
+  .topo .nav-site #explorar { padding-inline: .45rem; }
+}
+@media (max-width: 21rem) {
+  .app:not(.perto) .topo .nav-site .idioma { display: none; }
+  .app:not(.perto) .topo #menu-site .trocar-lingua { display: flex; }
+}
+
+
+#menu-site summary { padding-inline: .85rem; width: 100%; font-weight: 620; }
+#menu-site summary::after { content: ""; margin-left: auto; width: .44rem; height: .44rem; border: solid var(--espuma); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#menu-site details[open] summary::after { transform: rotate(225deg); }
+#menu-site details p { position: static; width: auto; padding: .75rem; font-size: .95rem; }
+#menu-site details p a { display: inline; padding: 0; color: var(--espuma); text-decoration: underline; }
+#menu-site details p a::after { content: none; }
+#menu-site .lista-ilhas a { padding-left: 1.6rem; }
+@media (max-width:61rem), (orientation: portrait) {
+  .app:not(.perto) .topo #minha { top: calc(100% + 3.85rem); }
+}
+@media (max-height:760px) and (orientation:landscape) {
+  .app:not(.perto) .topo #resumo { top: 100%; max-width: 62%; font-size: 14px; padding-block: .25rem; }
+  .app:not(.perto) .topo #minha { top: calc(100% + .25rem); }
+}
+@media (max-width:380px), (max-height:760px) {
+  .app:not(.perto) .topo #minha { max-width: 58vw; white-space: normal; font-size: .875rem; }
+  .app:not(.perto) .topo #resumo { font-size: .875rem; line-height: 1.2; }
+}
+.topo { container: barra / inline-size; }
+@container barra (max-width: 17rem) {
+  .topo .marca { font-size: 18px; }
+  .topo .nav-site > :is(a, button), .topo .nav-site #explorar { font-size: 14px; padding-inline: .35rem; min-width: 44px; min-height: 44px; }
+  .topo .nav-site .idioma, .topo .nav-site .destino-util, .topo .nav-site .destino-hoje, .topo .nav-site .destino-mapa, .topo .nav-site #explorar svg, .topo #destino-ilha, .topo .marca svg { display: none; }
+  .topo #menu-site .trocar-lingua { display: flex; }
+}
+
+
+@media (orientation:portrait) and (max-width:400px) {
+  .perto .topo .marca svg { display: none; }
+  .app:not(.perto) .topo #minha { padding-inline: .55rem; }
+}
+@media (orientation:portrait) and (max-width:350px) {
+  .app:not(.perto) .topo #minha { max-width: 62vw; font-size: .83rem; }
+}

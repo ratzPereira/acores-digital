@@ -2,10 +2,10 @@
 import { ROOT, tr } from "@acores/core/lang";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { azoresTime } from "@acores/core/time";
-import { arrival, exposure, reachName, seaNow, skyText, uvName, windForce, windName, windSide } from "@acores/core/view";
+import { arrival, exposure, reachName, skyText, uvName, windForce, windName, windSide } from "@acores/core/view";
 import { decimal, named, el, period } from "./dom.ts";
 import { createRuler, hourLabel, upcoming } from "./horas.ts";
-import { NIGHT, capital, sunSpan, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { NIGHT, capital, sunSpan, warningBlocks, weatherAt, weatherNote, type Data } from "./painel.ts";
 import { collected } from "./sentidos.ts";
 import { createReports, joining, reportTag } from "./participar.ts";
 import { createPostcard } from "./postal.ts";
@@ -20,7 +20,7 @@ export const beachKind = (b: Beach) => (b.tipo === "areia" ? tr("Praia de areia"
 export function beachAt(data: Data, id: IslandId, b: Beach, offset: number, now: number) {
   const at = weatherAt(data, id, offset, now);
   const side = Math.cos((b.vira * Math.PI) / 180) >= 0 ? "norte" : "sul";
-  const coast = seaNow(data.sea?.data ?? [], id, at.t).find((c) => c.coast === side) ?? null;
+  const coast = at.sea.find((c) => c.coast === side) ?? null;
   const share = coast && coast.waveDir !== null ? exposure(b.aberto, coast.waveDir) : null;
   const reach = coast && coast.height !== null && share !== null ? coast.height * Math.sqrt(share) : null;
   return { ...at, coast, share, reach, level: reach === null ? null : reachName(reach).level };
@@ -38,7 +38,7 @@ export function beachList(data: Data, id: IslandId, beaches: Beach[]) {
         if (!some.length) return [];
         // o mesmo ponto que está no mapa: o título serve de legenda
         return [el("h3", {}, el("i", { class: "sinal", "data-nivel": String(level ?? ""), "aria-hidden": "true" }), level === null ? tr("Sem dados do mar", "No sea data") : reachName(some[0]!.at.reach!).short, level === null ? null : swellLine(level)),
-          el("ul", { class: "praias" }, ...some.map(({ b, at }) => el("li", {}, el("a", { href: `${ROOT}/${id}/${b.id}`, "data-ir": id, "data-praia": b.id },
+          el("ul", { class: "praias locais-ilha" }, ...some.map(({ b, at }) => el("li", {}, el("a", { href: `${ROOT}/${id}/${b.id}`, "data-ir": id, "data-praia": b.id },
             el("strong", named(), b.nome), el("small", { class: "tipo-praia" }, beachKind(b)), el("span", {}, !at.level ? "" : metres(at.reach!)), reportTag(`${id}/${b.id}`, now)))))];
       }));
     },
@@ -136,7 +136,7 @@ export function createBeach(data: Data, id: IslandId, b: Beach, now: number, onH
     back.hidden = !offset;
     ruler?.set(offset);
     source.textContent = [tr("A altura das ondas é um cálculo nosso, com a terra que tapa a praia. Ao rebentar podem ser bem maiores. Não conta com correntes nem marés, e não diz se é seguro nadar.", "Wave height is our own calculation, using the land that shelters the beach. Breaking waves can be much bigger. It does not include currents or tides, and does not say whether it is safe to swim."),
-      data.sea && tr(`Mar: Open-Meteo, ${collected(data.sea, now)}.`, `Sea: Open-Meteo, ${collected(data.sea, now)}.`), (offset ? data.hours : data.now) && tr(`Tempo: Open-Meteo, para ${island.ipmaPlace}, ${collected((offset ? data.hours : data.now)!, now)}.`, `Weather: Open-Meteo, for ${island.ipmaPlace}, ${collected((offset ? data.hours : data.now)!, now)}.`),
+      data.sea && tr(`Mar: Open-Meteo, ${collected(data.sea, now)}.`, `Sea: Open-Meteo, ${collected(data.sea, now)}.`), at.source && `Open-Meteo · ${weatherNote(at, island.ipmaPlace, now)}.`,
       tr(`Nome e época: Jornal Oficial dos Açores, água balnear ${b.codigo}. Local: APA e OpenStreetMap.`, `Name and season: Azores Official Journal, bathing water ${b.codigo}. Location: APA and OpenStreetMap.`), at.sun && tr(`Sol das ${azoresTime(at.sun.sunrise)} às ${azoresTime(at.sun.sunset)}.`, `Sun from ${azoresTime(at.sun.sunrise)} to ${azoresTime(at.sun.sunset)}.`)].filter(Boolean).join(" ");
   }
   return { nodes, set, stop() { card?.stop(); } };

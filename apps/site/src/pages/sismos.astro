@@ -8,10 +8,12 @@ const { t } = tongue(Astro.url);
   <h1>{t("Sismos sentidos", "Felt earthquakes")}</h1>
   <p class="entrada">{t("Onde se sentiu e com que força, segundo o CIVISA.", "Where they were felt and how strongly, according to CIVISA.")}</p>
   <div id="sentidos" data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"}>
-    <p class="escolha"><label for="ilha">{t("Mostrar", "Show")}</label>
-      <select id="ilha"><option value="">{t("as nove ilhas", "all nine islands")}</option>{ISLANDS.map((i) => <option value={i.id}>{i.name}</option>)}</select></p>
+    <div class="escolha"><label for="ilha">{t("Mostrar", "Show")}</label>
+      <select id="ilha"><option value="">{t("as nove ilhas", "all nine islands")}</option>{ISLANDS.map((i) => <option value={i.id}>{i.name}</option>)}</select>
+      <button type="button" id="abrir-meses" aria-controls="meses-sismos" hidden></button>
+    </div>
     <p id="estado" role="status">{t("A ler os comunicados…", "Reading the statements…")}</p>
-    <ol class="sentidos largo"></ol>
+    <div id="meses-sismos"></div>
     <p class="nota" id="recolha"></p>
   </div>
   <noscript><p>{t("Esta página precisa de JavaScript. Vê os comunicados na", "This page needs JavaScript. See the statements at")} <a href="https://www.prociv.azores.gov.pt/alertas">{t("Proteção Civil", "Civil Protection")}</a>.</p></noscript>

@@ -12,11 +12,11 @@ export function isDue(id: JobId, status: JobStatus | undefined, now: number): bo
 }
 
 /** Cada fonte corre isolada. Uma falha regista-se e o ficheiro publicado antes fica como estava. */
-export async function runJobs(o: { store: Store; collectors: Collectors; only?: JobId[]; now?: () => Date }) {
+export async function runJobs(o: { store: Store; collectors: Collectors; only?: JobId[]; scheduled?: readonly JobId[]; now?: () => Date }) {
   const now = o.now ?? (() => new Date());
   const saved = await o.store.read("status.json");
   const before = saved === null ? {} : Status.parse(JSON.parse(saved)).jobs;
-  const chosen = o.only ?? JOB_IDS.filter((id) => isDue(id, before[id], now().getTime()));
+  const chosen = o.only ?? (o.scheduled ?? JOB_IDS).filter((id) => isDue(id, before[id], now().getTime()));
 
   const ran = await Promise.all(chosen.map(async (id): Promise<[JobId, JobStatus]> => {
     const last = before[id] ?? FRESH;

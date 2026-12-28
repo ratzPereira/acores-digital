@@ -20,7 +20,7 @@ export function cardFor(data: Data, id: IslandId, now: number): Card {
     lines: [w && { label: tr("Vento", "Wind"), text: `${capital(windForce(w.wind))}, ${Math.round(w.wind)} km/h` },
       side("norte") !== undefined && side("sul") !== undefined && { label: tr("Mar", "Sea"), text: tr(`${decimal(side("norte")!)} m a norte, ${decimal(side("sul")!)} m a sul`, `${decimal(side("norte")!)} m north, ${decimal(side("sul")!)} m south`) },
       feast ? { label: tr("Hoje", "Today"), text: feastText(feast.nome) } : sun && { label: tr("Pôr do sol", "Sunset"), text: azoresTime(sun.sunset) }].filter((x): x is { label: string; text: string } => !!x),
-    warning: top ? { text: tr(`Aviso ${LEVEL[top.level][0]}: ${warningType(top.type)}`, `${capital(LEVEL[top.level][0])} warning: ${warningType(top.type)}`), colour: LEVEL[top.level][1] } : view.kind === "ilegivel" ? { text: tr("Avisos do tempo: vê em ipma.pt", "Weather warnings: see ipma.pt"), colour: "#F6F3EC" } : null };
+    warning: view.kind !== "ilegivel" && view.stale ? { text: tr("Avisos por confirmar · ipma.pt", "Check warnings · ipma.pt"), colour: "#FFD36B" } : top ? { text: tr(`Aviso ${LEVEL[top.level][0]}: ${warningType(top.type)}`, `${capital(LEVEL[top.level][0])} warning: ${warningType(top.type)}`), colour: LEVEL[top.level][1] } : view.kind === "ilegivel" ? { text: tr("Avisos do tempo: vê em ipma.pt", "Weather warnings: see ipma.pt"), colour: "#F6F3EC" } : null };
 }
 
 const photo = (id: IslandId) => new Promise<HTMLImageElement | null>((done) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = `/ilhas/${id}-1280.webp`; });

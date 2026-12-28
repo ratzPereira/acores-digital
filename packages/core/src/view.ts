@@ -24,11 +24,21 @@ export function warningsFor(file: File<Warning[]> | null, island: IslandId, now:
 }
 
 /** Pelos valores medidos, porque o código do modelo por vezes diz "limpo" com o céu coberto. */
-export function skyText(n: Pick<Now, "rain" | "cloud" | "code">): string {
-  if (n.code >= 95) return tr("trovoada", "thunderstorms");
-  if (n.rain > 0.1) return [65, 67, 82].includes(n.code) ? tr("chuva forte", "heavy rain") : [63, 81].includes(n.code) ? tr("chuva", "rain") : tr("chuva fraca", "light rain");
-  if (n.code === 45 || n.code === 48) return tr("nevoeiro", "fog");
-  return n.cloud < 20 ? tr("céu limpo", "clear sky") : n.cloud < 60 ? tr("pouco nublado", "partly cloudy") : n.cloud < 90 ? tr("muito nublado", "mostly cloudy") : tr("céu coberto", "overcast");
+type Sky = Pick<Now, "rain" | "cloud" | "code">;
+export function skyKind(n: Sky) {
+  if (n.code >= 95) return "trovoada";
+  if (n.rain > 0.1) return [65, 67, 82].includes(n.code) ? "chuva-forte" : [63, 81].includes(n.code) ? "chuva" : "chuvisco";
+  if (n.code === 45 || n.code === 48) return "nevoeiro";
+  return n.cloud < 20 ? "sol" : n.cloud < 60 ? "sol-nuvem" : n.cloud < 90 ? "muito-nublado" : "nuvem";
+}
+const skyLabels = {
+  trovoada: tr("trovoada", "thunderstorms"), "chuva-forte": tr("chuva forte", "heavy rain"),
+  chuva: tr("chuva", "rain"), chuvisco: tr("chuva fraca", "light rain"), nevoeiro: tr("nevoeiro", "fog"),
+  sol: tr("céu limpo", "clear sky"), "sol-nuvem": tr("pouco nublado", "partly cloudy"),
+  "muito-nublado": tr("muito nublado", "mostly cloudy"), nuvem: tr("céu coberto", "overcast"),
+};
+export function skyText(n: Sky): string {
+  return skyLabels[skyKind(n)];
 }
 
 export type Light = "dia" | "crepusculo" | "noite";
@@ -62,7 +72,7 @@ export const uvName = (uv: number) => { const n = Math.round(uv); return n < 3 ?
 export function seaNow(data: Sea[], island: IslandId, now: number) {
   return data.filter((x) => x.island === island).flatMap((s) => {
     const h = s.hourly.find((x) => now >= Date.parse(x.time) && now < Date.parse(x.time) + 3_600_000);
-    return h ? [{ coast: s.coast, height: h.waveHeight, seaTemp: h.seaTemp, waveDir: h.waveDir }] : [];
+    return h ? [{ coast: s.coast, height: h.waveHeight, seaTemp: h.seaTemp, waveDir: h.waveDir, period: h.wavePeriod }] : [];
   });
 }
 

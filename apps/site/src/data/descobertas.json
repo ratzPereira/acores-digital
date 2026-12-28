@@ -1,0 +1,374 @@
+{
+  "reviewed": "2026-12-28",
+  "stories": [
+    {
+      "key": "sao-miguel/trilho/prc28smi",
+      "months": [4, 5, 6, 7, 8, 9, 10],
+      "topics": [],
+      "title": [
+        "O caminho da apanha do chá",
+        "The tea pickers’ path"
+      ],
+      "body": [
+        "Na Gorreana, as sebes de chá acompanham as curvas da encosta. O trilho desce entre elas por um caminho usado na colheita.",
+        "At Gorreana, the trail winds downhill between rows of tea bushes. It follows a path used by tea pickers."
+      ],
+      "alt": [
+        "Filas de sebes de chá na encosta da Gorreana.",
+        "Curving rows of tea bushes on the Gorreana hillside."
+      ],
+      "sources": [
+        ["Trilhos dos Açores", "https://trails.visitazores.com/pt-pt/trilhos-dos-acores/sao-miguel/cha-gorreana"],
+        ["Turismo de Portugal", "https://www.visitportugal.com/sites/default/files/Agenda-TurismoIndustrial-2023-2.pdf#page=9"]
+      ]
+    },
+    {
+      "key": "sao-miguel/miradouro/miradouro-do-pico-do-ferro",
+      "months": [],
+      "topics": [],
+      "title": [
+        "As Furnas de cima",
+        "Furnas from above"
+      ],
+      "body": [
+        "Do Pico do Ferro vê-se a lagoa das Furnas. Na margem, as fumarolas marcam a zona das caldeiras.",
+        "From Pico do Ferro you can see the lake at Furnas. Fumaroles mark the area of hot springs along the shore."
+      ],
+      "alt": [
+        "Vista da Lagoa das Furnas com as caldeiras em primeiro plano.",
+        "Furnas lake with hot springs in the foreground."
+      ],
+      "sources": [
+        ["Parque Natural de São Miguel", "https://parquesnaturais.azores.gov.pt/pt/parques/9/poi/103"]
+      ]
+    },
+    {
+      "key": "terceira/miradouro/serra-do-cume",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Uma caldeira cheia de pastagens",
+        "Pastures inside a volcano"
+      ],
+      "body": [
+        "Na Serra do Cume, os muros de pedra desenham uma manta de retalhos. Estes campos ocupam o interior da caldeira dos Cinco Picos.",
+        "From Serra do Cume, stone walls trace a patchwork across the fields. These pastures lie inside the Cinco Picos caldera."
+      ],
+      "alt": [
+        "A panorâmica do miradouro mostra o desenho dos campos da Terceira.",
+        "A panorama of the fields below Serra do Cume."
+      ],
+      "sources": [
+        ["Geoparque Açores", "https://www.azoresgeopark.com/geoparque_acores/geossitios.php?id_geositio=91"]
+      ]
+    },
+    {
+      "key": "terceira/trilho/prc01ter",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Três lagoas, uma permanente",
+        "Three lakes, only one permanent"
+      ],
+      "body": [
+        "Nos Mistérios Negros há três pequenas lagoas no Vale Fundo. Só uma conserva água durante todo o ano.",
+        "The Mistérios Negros trail passes three small lakes in Vale Fundo. Only one holds water all year."
+      ],
+      "alt": [
+        "As raízes e a vegetação cerrada caracterizam o caminho dos Mistérios Negros.",
+        "Roots and dense vegetation along the Mistérios Negros trail."
+      ],
+      "sources": [
+        ["Trilhos dos Açores", "https://trails.visitazores.com/pt-pt/trilhos-dos-acores/terceira/misterios-negros"]
+      ]
+    },
+    {
+      "key": "graciosa/miradouro/miradouro-da-ponta-da-barca",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Uma baleia feita de lava",
+        "A whale made of lava"
+      ],
+      "body": [
+        "Visto da Ponta da Barca, o Ilhéu da Baleia parece uma baleia a emergir. É o que resta de uma chaminé vulcânica que resistiu à erosão.",
+        "From Ponta da Barca, the Ilhéu da Baleia looks like a surfacing whale. It’s the remnant of a volcanic vent that withstood erosion."
+      ],
+      "alt": [
+        "O farol às riscas é a referência do local, visto junto ao miradouro.",
+        "The striped lighthouse at Ponta da Barca."
+      ],
+      "sources": [
+        ["Parque Natural da Graciosa", "https://parquesnaturais.azores.gov.pt/pt/parques/7/areasprotegidas/81"],
+        ["Visit Azores", "https://www.visitazores.com/explorar/ponta-da-barca-lighthouse"]
+      ]
+    },
+    {
+      "key": "graciosa/parque/caldeira",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Três olhares sobre a Caldeira",
+        "Three views of a volcano"
+      ],
+      "body": [
+        "Na reserva da Caldeira, os caminhos por entre as árvores levam a três miradouros sobre o interior do vulcão.",
+        "Woodland paths in the Caldeira reserve lead to three viewpoints overlooking the inside of the volcano."
+      ],
+      "alt": [
+        "A placa e a estrada arborizada assinalam a chegada à Caldeira.",
+        "The tree-lined entrance to the Caldeira reserve."
+      ],
+      "sources": [
+        ["Recursos Florestais", "https://drrf.azores.gov.pt/reservas-florestais-de-recreio-da-graciosa/"]
+      ]
+    },
+    {
+      "key": "sao-jorge/miradouro/miradouro-da-faja-dos-cubres",
+      "months": [],
+      "topics": [],
+      "title": [
+        "A linha entre a lagoa e o mar",
+        "Between the lagoon and the sea"
+      ],
+      "body": [
+        "Na Fajã dos Cubres, uma faixa de cascalho separa a lagoa do Atlântico. Na fotografia, vê-se bem como é estreita.",
+        "Only a narrow strip of gravel separates the lagoon at Fajã dos Cubres from the Atlantic. Can you spot it in the photo?"
+      ],
+      "alt": [
+        "O enquadramento do miradouro abrange a lagoa e a costa.",
+        "The lagoon and the coast of Fajã dos Cubres from above."
+      ],
+      "sources": [
+        ["Geoparque Açores", "https://www.azoresgeopark.com/geoparque_acores/geossitios.php?id_geositio=36"]
+      ]
+    },
+    {
+      "key": "sao-jorge/miradouro/miradouro-do-canavial",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Dois morros, duas idades",
+        "Two hills, two ages"
+      ],
+      "body": [
+        "Os dois morros que se veem do Canavial nasceram de erupções submarinas. O mar desgastou mais o de Lemos, o mais antigo.",
+        "Morro Grande de Velas and Morro de Lemos were formed by underwater eruptions. The sea has worn away more of the older hill, Morro de Lemos."
+      ],
+      "alt": [
+        "Vista do Canavial sobre os dois morros de Velas e o mar.",
+        "The two hills of Velas seen from Canavial."
+      ],
+      "sources": [
+        ["Geoparque Açores", "https://www.azoresgeopark.com/geoparque_acores/geossitios.php?id_geositio=37"]
+      ]
+    },
+    {
+      "key": "pico/trilho/pr05pic",
+      "months": [8, 9],
+      "topics": [],
+      "title": [
+        "As marcas das carroças",
+        "Tracks in the rock"
+      ],
+      "body": [
+        "Entre os muros de pedra da Criação Velha há sulcos que as rodas das carroças deixaram na rocha. Chamam-se relheiras.",
+        "Among the stone walls of Criação Velha, cart wheels wore grooves into the rock. Locals call them relheiras."
+      ],
+      "alt": [
+        "Pormenor das videiras entre muros negros na paisagem da Criação Velha.",
+        "Grapevines growing between black stone walls."
+      ],
+      "sources": [
+        ["Trilhos dos Açores", "https://trails.visitazores.com/pt-pt/trilhos-dos-acores/pico/vinhas-da-criacao-velha"],
+        ["Governo dos Açores", "https://portal.azores.gov.pt/documents/2314151/0/Folha_Informativa_%2B%2B2023.08.10.pdf/74350335-574c-d191-c665-9a2ce18b0e86?t=1691678813992#page=4"]
+      ]
+    },
+    {
+      "key": "pico/miradouro/miradouro-da-terra-alta",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Para lá do canal",
+        "Across the channel"
+      ],
+      "body": [
+        "Da Terra Alta vê-se São Jorge do outro lado do canal. Em dias límpidos, por vezes distingue-se a Terceira mais a nordeste.",
+        "São Jorge lies across the channel from Terra Alta. On clear days you can sometimes see Terceira beyond it, to the northeast."
+      ],
+      "alt": [
+        "O mar e a ilha em frente vistos do Miradouro da Terra Alta.",
+        "The sea and the island opposite Terra Alta."
+      ],
+      "sources": [
+        ["Parque Natural do Pico", "https://parquesnaturais.azores.gov.pt/pt/parques/5/poi/73"]
+      ]
+    },
+    {
+      "key": "faial/trilho/prc05fai",
+      "months": [3, 4, 5, 6, 7, 8, 9, 10],
+      "topics": [
+        "chegada-aves",
+        "ninhos"
+      ],
+      "title": [
+        "Os cagarros do Morro",
+        "The shearwaters of Castelo Branco"
+      ],
+      "body": [
+        "Entre março e outubro, os cagarros instalam-se no Morro de Castelo Branco para nidificar. Observa a paisagem à distância, sem te aproximares dos ninhos.",
+        "From March to October, Cory’s shearwaters nest at Morro de Castelo Branco. Keep your distance from their nests."
+      ],
+      "alt": [
+        "O perfil do morro recorta-se sobre o oceano.",
+        "Morro de Castelo Branco silhouetted against the ocean."
+      ],
+      "sources": [
+        ["Trilhos dos Açores", "https://trails.visitazores.com/pt-pt/trilhos-dos-acores/faial/morro-de-castelo-branco"],
+        ["Parque Natural do Faial", "https://parquesnaturais.azores.gov.pt/pt/parques/3/areasprotegidas/52"]
+      ]
+    },
+    {
+      "key": "faial/miradouro/miradouro-do-monte-da-guia",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Duas crateras abertas ao mar",
+        "Twin craters by the sea"
+      ],
+      "body": [
+        "As Caldeirinhas do Monte da Guia são duas crateras ligadas ao mar pelo lado sul. Ali crescem as crias de várias espécies de peixe.",
+        "The Caldeirinhas are two craters on Monte da Guia that open to the sea on their southern side. Several fish species use them as a nursery."
+      ],
+      "alt": [
+        "A vista enquadra as duas margens da cratera inundada do Monte da Guia.",
+        "The flooded crater at Monte da Guia."
+      ],
+      "sources": [
+        ["Parque Natural do Faial", "https://parquesnaturais.azores.gov.pt/pt/parques/3/areasprotegidas/58"]
+      ]
+    },
+    {
+      "key": "flores/miradouro/miradouro-da-rocha-dos-bordoes",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Como se formaram os bordões?",
+        "How did these columns form?"
+      ],
+      "body": [
+        "À medida que a lava arrefeceu, a rocha fraturou-se em colunas. Na Rocha dos Bordões, algumas atingem cerca de 20 metros.",
+        "As a lava flow cooled, it fractured into columns. At Rocha dos Bordões they stand about 20 metres tall."
+      ],
+      "alt": [
+        "Colunas rochosas da Rocha dos Bordões, nas Flores.",
+        "Rock columns at Rocha dos Bordões."
+      ],
+      "sources": [
+        ["Parque Natural das Flores", "https://parquesnaturais.azores.gov.pt/pt/parques/4/areasprotegidas/22"]
+      ]
+    },
+    {
+      "key": "flores/miradouro/miradouro-das-lagoas",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Duas lagoas nascidas de explosões",
+        "Lakes in explosion craters"
+      ],
+      "body": [
+        "As lagoas Negra e Comprida ocupam crateras abertas por explosões quando o magma entrou em contacto com a água.",
+        "The lakes in Caldeira Negra and Caldeira Comprida fill craters formed by explosions when magma met water."
+      ],
+      "alt": [
+        "A crista entre as duas lagoas aparece sob as nuvens baixas.",
+        "A ridge separates the two lakes under low clouds."
+      ],
+      "sources": [
+        ["Geoparque Açores", "https://www.azoresgeopark.com/geoparque_acores/geossitios.php?id_geositio=10"],
+        ["Parque Natural das Flores", "https://parquesnaturais.azores.gov.pt/pt/parques/4/areasprotegidas/21"]
+      ]
+    },
+    {
+      "key": "corvo/miradouro/miradouro-do-caldeirao",
+      "months": [10],
+      "topics": ["aves-migratorias"],
+      "title": [
+        "Aves de passagem",
+        "Birds on the move"
+      ],
+      "body": [
+        "Outubro é um dos meses de maior passagem de aves migratórias pelo Corvo. O Caldeirão é um dos locais de observação da ilha.",
+        "October is one of the busiest months for migrating birds on Corvo. The Caldeirão is one of the island’s birdwatching spots."
+      ],
+      "alt": [
+        "A lagoa entre as encostas verdes do Caldeirão e o oceano ao fundo.",
+        "The lake between the green slopes of Caldeirão with the ocean in the distance."
+      ],
+      "sources": [
+        ["Visit Azores", "https://www.visitazores.com/storage/media/2022/03/corvo-2018.pdf#page=2"]
+      ]
+    },
+    {
+      "key": "corvo/praia/corvo-areia",
+      "months": [],
+      "topics": [],
+      "title": [
+        "De que é feita a areia do Corvo?",
+        "What is Corvo’s sand made of?"
+      ],
+      "body": [
+        "Na única praia de areia do Corvo, os grãos de rocha vulcânica misturam-se com cinzas e pequenas conchas.",
+        "On the island’s only sandy beach, grains of volcanic rock mix with ash and small shells."
+      ],
+      "alt": [
+        "A faixa de areia da praia do Corvo enquadra a água entre as rochas.",
+        "The sandy beach between rocks on Corvo."
+      ],
+      "sources": [
+        ["Visit Azores", "https://www.visitazores.com/explorar/areia-beach"]
+      ]
+    },
+    {
+      "key": "santa-maria/miradouro/miradouro-da-macela",
+      "months": [],
+      "topics": [],
+      "title": [
+        "Porque é tão clara a areia?",
+        "Why is the sand so pale?"
+      ],
+      "body": [
+        "Do miradouro da Macela vê-se a Praia Formosa. O tom claro da areia deve-se à sua origem calcária.",
+        "From Macela you can see Praia Formosa. Its pale golden sand comes from the erosion of limestone deposits."
+      ],
+      "alt": [
+        "Vista da costa e da Praia Formosa a partir do miradouro.",
+        "The coast and Praia Formosa seen from Macela."
+      ],
+      "sources": [
+        ["Parque Natural de Santa Maria", "https://parquesnaturais.azores.gov.pt/pt/parques/2/poi/8"],
+        ["Parque Natural de Santa Maria", "https://parquesnaturais.azores.gov.pt/pt/parques/2/trilho/5"]
+      ]
+    },
+    {
+      "key": "santa-maria/trilho/pr05sma",
+      "months": [10, 11, 12, 1, 2],
+      "topics": ["aves-migratorias"],
+      "title": [
+        "Aves na Ribeira de São Francisco",
+        "Birds at Ribeira de São Francisco"
+      ],
+      "body": [
+        "No outono e no inverno, aves migratórias como a garça-real passam pela Ribeira de São Francisco.",
+        "In autumn and winter, migrating birds such as grey herons stop at Ribeira de São Francisco."
+      ],
+      "alt": [
+        "Caminho entre muros de pedra no percurso da Costa Sul.",
+        "A path between stone walls on the Costa Sul trail."
+      ],
+      "sources": [
+        ["Parque Natural de Santa Maria", "https://parquesnaturais.azores.gov.pt/pt/parques/2/trilho/5"]
+      ]
+    }
+  ]
+}

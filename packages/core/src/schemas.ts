@@ -10,12 +10,32 @@ const httpsUrl = z.url({ protocol: /^https$/ });
 const degrees = z.number().min(0).max(360);
 const percent = z.number().min(0).max(100);
 
+const bilingual = z.tuple([text, text]);
+export const DiscoveryBook = z.strictObject({
+  reviewed: z.iso.date(),
+  stories: z.array(z.strictObject({
+    key: text,
+    months: z.array(z.int().min(1).max(12)),
+    topics: z.array(text),
+    title: bilingual,
+    body: bilingual,
+    alt: bilingual,
+    sources: z.array(z.tuple([text, httpsUrl])).min(1),
+  })).refine(rows => new Set(rows.map(r => r.key)).size === rows.length, "Local repetido"),
+});
+
 export const DailyForecast = z.strictObject({
   island, date: z.iso.date(), tMin: num, tMax: num, rainProb: percent.nullable(),
   windDir: z.string().nullable(), windClass: num, weatherType: num,
 });
 
+// Opcionais para que uma cópia guardada antes da atualização continue legível.
+const comfort = {
+  feelsLike: num.optional(), humidity: percent.nullable().optional(),
+  visibilityM: z.number().nonnegative().nullable().optional(),
+};
 export const Now = z.strictObject({
+  ...comfort, time: utc.optional(),
   island, temp: z.number(), rain: z.number().min(0), cloud: percent, wind: z.number().min(0),
   gust: z.number().min(0), windDirDeg: degrees, code: z.number().int(), isDay: z.boolean(),
   sunrise: utc, sunset: utc,
@@ -25,6 +45,7 @@ export const Now = z.strictObject({
 export const Hours = z.strictObject({
   island, sun: z.array(z.strictObject({ sunrise: utc, sunset: utc })).min(1),
   hours: z.array(z.strictObject({
+    ...comfort,
     time: utc, temp: z.number(), rain: z.number().min(0), cloud: percent, wind: z.number().min(0), gust: z.number().min(0),
     windDirDeg: degrees, code: z.number().int(), uv: z.number().min(0).nullable(),
   })).min(1),
@@ -44,7 +65,7 @@ export const Warning = z
 export const Sea = z.strictObject({
   island, coast: z.enum(["norte", "sul"]),
   hourly: z.array(z.strictObject({
-    time: utc, waveHeight: num, waveDir: degrees.nullable(), wavePeriod: num, seaTemp: num, level: num,
+    time: utc, waveHeight: z.number().nonnegative().nullable(), waveDir: degrees.nullable(), wavePeriod: z.number().nonnegative().nullable(), seaTemp: num, level: num,
   })),
 });
 

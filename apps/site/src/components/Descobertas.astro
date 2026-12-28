@@ -1,0 +1,43 @@
+---
+import type { IslandId } from "@acores/core/islands";
+import { lasts } from "@acores/core/trails";
+import { discoveries } from "../data/descobertas";
+import { tongue } from "../lingua";
+interface Props { island: IslandId }
+const { island } = Astro.props;
+const { t, root } = tongue(Astro.url);
+// Manter os campos da Serra do Cume e o horizonte da Terra Alta no enquadramento.
+const framing: Record<string, string> = {
+  108273421: "panorama", 92177761: "panorama", 81635735: "topo", 176045649: "horizonte", 12431238: "vinhas",
+};
+const grades = { fácil: t("Fácil", "Easy"), moderado: t("Moderado", "Moderate"), difícil: t("Difícil", "Hard") };
+---
+{discoveries.filter(d => d.place.island === island).map(({ key, place, months, topics, photo, title, alt, body, sources }) => {
+  const trail = place.kind === "trilho" ? place.item : null;
+  const name = place.kind === "praia" ? "Praia da Areia" : place.item.nome.replace(/^Miradouro (da|do|dos) /, "");
+  const params = new URLSearchParams({ ilha: island, local: key });
+  return <template data-descoberta={key} data-meses={months.join(",")} data-temas={topics.join(",")}>
+    <article class="descoberta" aria-labelledby="historia">
+      <img src={`/locais/${photo.id}-mini.webp`} loading="lazy" decoding="async" alt={t(...alt)} width="360" height="180"
+        data-enquadramento={framing[photo.id]} />
+      <div>
+        <h3 id="historia">{t(...title)}</h3>
+        <p>{t(...body)}</p>
+        <a class="ver-local" href={`${root}/explorar#${params}`}>
+          <span>{t("Ver", "View")} <span lang="pt">{name}</span>
+            {trail && <small>{grades[trail.grau!]} · {lasts(trail.minutos!)}</small>}
+          </span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <details>
+          <summary>{t("Fontes e fotografia", "Sources and photo")}</summary>
+          {sources.map(([name, url]) => <a lang="pt" href={url} target="_blank" rel="noreferrer">{name}</a>)}
+          <div>
+            <a href={`https://commons.wikimedia.org/?curid=${photo.id}`} target="_blank" rel="noreferrer">{photo.titulo} · {photo.credito}</a>
+            <a href={photo.termos} target="_blank" rel="noreferrer">{photo.licenca} · {t("Recorte", "Cropped")}</a>
+          </div>
+        </details>
+      </div>
+    </article>
+  </template>;
+})}

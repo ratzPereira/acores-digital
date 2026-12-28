@@ -1,4 +1,4 @@
-# Só à mão, até haver conta Cloudflare e domínio (docs/decisoes.md).
+# Publicação manual. O bucket privado é associado em apps/site/wrangler.jsonc.
 name: Deploy
 on: workflow_dispatch
 permissions: { contents: read }
@@ -15,7 +15,8 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter @acores/site build
         env: { PUBLIC_DADOS_URL: "${{ vars.PUBLIC_DADOS_URL }}", PUBLIC_SITIO: "${{ vars.PUBLIC_SITIO }}", PUBLIC_RELATOS_URL: "${{ vars.PUBLIC_RELATOS_URL }}", PUBLIC_AVISAR_URL: "${{ vars.PUBLIC_AVISAR_URL }}", PUBLIC_AVISAR_CHAVE: "${{ vars.PUBLIC_AVISAR_CHAVE }}" }
-      - run: pnpm dlx wrangler pages deploy apps/site/dist --project-name "$PROJECT" --branch "$BRANCH"
+      - run: pnpm dlx wrangler@4.177.0 pages deploy dist --project-name "$PROJECT" --branch "$BRANCH"
+        working-directory: apps/site
         env:
           PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           BRANCH: ${{ github.ref_name }}

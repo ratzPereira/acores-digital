@@ -1,4 +1,6 @@
 import { EN, ROOT, tr } from "@acores/core/lang";
+import { azoresTime } from "@acores/core/time";
+import { updateDestinations } from "./navegacao";
 import type { DailyForecast, Felt, Hours, Now, Quake, Sea, TrailStatus, Warning } from "@acores/core";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { skyText, warningType, warningsFor, worstSea } from "@acores/core/view";
@@ -125,8 +127,9 @@ function framing(id: IslandId): View {
     const y0 = Math.min(...near.map((m) => m.offsetTop - m.offsetHeight / 2)), y1 = Math.max(...near.map((m) => m.offsetTop + m.offsetHeight / 2));
     return around(x0, x1, y0, y1, 0.84, 0.76);
   }
-  const free = tall() ? { x: 0, y: H * 0.09, w: W, h: H * 0.35 } : { x: W * 0.4, y: H * 0.07, w: W * 0.6, h: H * 0.84 };
-  const z = Math.min((free.w * 0.8) / n.offsetWidth, (free.h * 0.74) / n.offsetHeight);
+  const left = W <= 740 ? .49 : .41;
+  const free = tall() ? { x: 0, y: 64, w: W, h: H * .46 - 94 } : { x: W * left, y: 76, w: W * (1-left), h: H - 98 };
+  const z = Math.min((free.w * .8) / n.offsetWidth, Math.max(30, Math.min(free.h * .74, free.h - 98)) / n.offsetHeight);
   return camera.looking(n.offsetLeft, n.offsetTop, free.x + free.w / 2, free.y + free.h / 2, z);
 }
 
@@ -162,7 +165,18 @@ const tripName = (id: IslandId) => { const c = crossingOf(id, beach), f = c && l
 const titleOf = () => (beach && open ? tripName(open) ?? `${pinOf(open, beach)?.querySelector("span")?.textContent}, ${nameOf(open)}` : open ? nameOf(open) : null);
 
 /** A mesma página na outra língua. */
-const switchTongue = () => { const a = $<HTMLAnchorElement>("#lingua"), here = location.pathname.replace(/^\/en(?=\/|$)/, ""); a.href = EN ? here || "/" : `/en${here === "/" ? "" : here}`; };
+function switchTongue() {
+  const here = location.pathname.replace(/^\/en(?=\/|$)/, "");
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(".topo [hreflang]"))
+    link.href = EN ? here || "/" : `/en${here === "/" ? "" : here}`;
+}
+
+const expandPanel = $("#alargar"), menu = $("#menu-site");
+function expand(value: boolean) {
+  expandPanel.setAttribute("aria-expanded", String(value));
+  expandPanel.setAttribute("aria-label", value ? tr("Recolher painel", "Collapse panel") : tr("Expandir painel", "Expand panel"));
+}
+expandPanel.addEventListener("click", () => expand(expandPanel.getAttribute("aria-expanded") !== "true"));
 function show(id: IslandId | null, ms: number, b: string | null = null) {
   const hop = open !== null && id !== null && open !== id;
   if (b) tab = b.startsWith(TRAIL) ? "trilhos" : b.startsWith(TRAVEL) ? "viajar" : "praias";
@@ -171,6 +185,8 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   open = id;
   beach = id && b && (pinOf(id, b) || crossingOf(id, b)) ? b : null;
   switchTongue();
+  expand(false);
+  updateDestinations(id, id ? nameOf(id) : "");
   app.classList.toggle("na-praia", beach !== null);
   app.classList.toggle("perto", id !== null);
   $(".painel").hidden = id === null;
@@ -241,9 +257,12 @@ function paint(now: number) {
   const worst = (["red", "orange", "yellow"] as const).find((l) => [...active.values()].includes(l));
   app.classList.toggle("sem-rede", saved !== null);
   const hit = [...active].filter(([, l]) => l === worst), where = hit.length === 1 ? nameOf(hit[0]![0]) : tr(`${hit.length} ilhas`, `${hit.length} islands`);
+  const latest = worst ? tr(`Aviso ${LEVEL[worst][0]} em ${where}.`, `${capital(LEVEL[worst][0])} warning on ${where}.`) : "";
   const text = any.kind === "ilegivel" ? tr("Não conseguimos ler os avisos do IPMA.", "We could not read the weather warnings.")
-    : (worst ? tr(`Aviso ${LEVEL[worst][0]} em ${where}.`, `${capital(LEVEL[worst][0])} warning on ${where}.`) : offset ? tr("Sem avisos emitidos para esta hora.", "No warnings issued for this hour.") : tr("Sem avisos nas nove ilhas.", "No warnings on the nine islands."))
-      + (any.stale && !saved ? tr(" Dados antigos, pode ter mudado.", " Old data, may have changed.") : "");
+    : any.stale ? (latest
+      ? tr(`Dados antigos. Última leitura às ${clock(any.fetchedAt, now)}. `, `Old data. Last checked at ${clock(any.fetchedAt, now)}. `) + latest
+      : tr("Dados antigos. Avisos por confirmar.", "Old data. Warnings unconfirmed."))
+    : latest || (offset ? tr("Sem avisos emitidos para esta hora.", "No warnings issued for this hour.") : tr("Sem avisos nas nove ilhas.", "No warnings on the nine islands."));
   $("#resumo").textContent = (saved ? tr(`Sem rede. Dados das ${clock(saved, now)}. `, `Offline. Data from ${clock(saved, now)}. `) : "") + text;
   document.documentElement.style.setProperty("--noite", String(items[ROUTE.indexOf(open ?? "terceira")]!.weather?.night === 1 ? 1 : app.dataset.luz === "crepusculo" ? 0.55 : 0));
   if (app.dataset.luz !== "dia") lights();
@@ -306,6 +325,8 @@ function label(now: number) {
   time.value = String(offset);
   time.setAttribute("aria-valuetext", s);
   timeText.textContent = s;
+  $("#abrir-hora span").textContent = offset ? azoresTime(new Date(hourStart(now) + offset * 3_600_000).toISOString()) : tr("Agora", "Now");
+  $("#abrir-hora").setAttribute("aria-label", tr(`Hora do mapa, ${s}`, `Map time, ${s}`));
 }
 let queued = 0;
 function setHour(h: number) {
@@ -319,9 +340,14 @@ function render() {
   if (loaded) { paint(now); setupTime(now); }
   const home = mine.get();
   if (sheet.open) fillWhere($("#onde-lista"), data, beaches ?? {}, trails ?? {}, home, offset, now);
-  const link = $<HTMLAnchorElement>("#minha");
-  link.hidden = !home || home === open;
-  if (home) { link.href = `${ROOT}/${home}`; link.dataset.ir = home; link.textContent = tr(`A minha ilha: ${nameOf(home)}`, `My island: ${nameOf(home)}`); }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("#minha, #minha-menu")) {
+    link.hidden = !home || home === open;
+    if (home) {
+      link.href = `${ROOT}/${home}`;
+      link.dataset.ir = home;
+      link.textContent = tr(`A minha ilha: ${nameOf(home)}`, `My island: ${nameOf(home)}`);
+    }
+  }
   const spot = open && beach ? beaches?.[open]?.find((b) => b.id === beach) : null;
   const trail = open ? trailOf(open, beach) : null, trip = open ? crossingOf(open, beach) : null;
   if (loaded && open && trail) {
@@ -341,12 +367,39 @@ function render() {
     board.set(offset);
   } else if (loaded && open) {
     const id = open, k = ROUTE.indexOf(id);
-    const save = el("button", { type: "button", "aria-pressed": String(home === id) }, home === id ? tr("É a minha ilha", "This is my island") : tr("Guardar como a minha ilha", "Save as my island"));
-    save.addEventListener("click", () => { mine.set(mine.get() === id ? null : id); render(); content.querySelector<HTMLElement>(".acoes button")!.focus(); });
+    const save = el("button", { class: "guardar-ilha", type: "button", "aria-pressed": String(home === id),
+      "aria-label": home === id ? tr("Retirar de A minha ilha", "Remove my island") : tr("Guardar como a minha ilha", "Save as my island") });
+    save.title = save.getAttribute("aria-label")!;
+    save.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 1-5.1 5 .9 7-5.9-3.3-6.2 3.3 1.1-7-5-5 7-1Z"/></svg>';
+    const feedback = el("div", { class: "ilha-feedback", role: "status" });
+    save.addEventListener("click", () => {
+      const before = mine.get(), after = before === id ? null : id;
+      mine.set(after);
+      if (mine.get() !== after) {
+        feedback.textContent = tr("Este navegador não permite guardar a ilha.", "This browser cannot save your island.");
+        return;
+      }
+      render();
+      const undo = el("button", { type: "button" }, tr("Desfazer", "Undo"));
+      undo.onclick = () => { mine.set(before); render(); $(".guardar-ilha").focus({preventScroll:true}); };
+      $(".ilha-feedback").append(after ? tr(`${nameOf(id)} é a tua ilha.`, `${nameOf(id)} is your island.`) : tr("Ilha removida.", "Island removed."), undo);
+      $(".guardar-ilha").focus({preventScroll:true});
+    });
     const next = (d: number) => { const t = ROUTE[(k + d + ROUTE.length) % ROUTE.length]!; return el("a", { href: `${ROOT}/${t}`, "data-ir": t }, d < 0 ? `← ${nameOf(t)}` : `${nameOf(t)} →`); };
     board?.stop();
     const main = createPanel(data, id, slices?.[id] ?? null, now, setHour), list = beachList(data, id, beaches?.[id] ?? []), where = createWhere(data, id, beaches?.[id] ?? [], trails?.[id] ?? []);
-    board = { nodes: main.nodes, stop: main.stop, set(o) { main.set(o); list.set(o, Date.now()); where.set(o, Date.now()); } };
+    const illustrate = () => {
+      if (tab !== "praias" && tab !== "trilhos") return;
+      if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+      const view = views[tab];
+      void import("./galeria-ilha").then(({ addPhotos }) => addPhotos(view), () => { /* sem rede */ });
+    };
+    board = { nodes: main.nodes, stop: main.stop, set(o) {
+      main.set(o);
+      list.set(o, Date.now());
+      where.set(o, Date.now());
+      if (tab === "praias") illustrate();
+    } };
     // cabeçalho e avisos ficam sempre; por baixo, uma vista de cada vez
     const [title, phrase, alerts, ...rest] = main.nodes as [HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]];
     const views = { tempo: el("div", {}, where.node, ...rest, alertsFor(id, nameOf(id))), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)), festas: el("div", {}, ...feastList(id, now, data.bullfights)) };
@@ -354,14 +407,41 @@ function render() {
       tab = t;
       app.dataset.vista = t;
       for (const k of TABS) { views[k].hidden = k !== t; buttons[k].setAttribute("aria-pressed", String(k === t)); }
+      illustrate();
       void paintTrails(id);
       paintTravel();
     };
     const buttons = { tempo: el("button", { type: "button" }, tr("Tempo", "Weather")), praias: el("button", { type: "button" }, tr("Praias", "Beaches")), trilhos: el("button", { type: "button" }, tr("Trilhos", "Trails")), viajar: el("button", { type: "button" }, tr("Viajar", "Travel")), festas: el("button", { type: "button" }, tr("Festas", "Events")) };
-    for (const t of TABS) buttons[t].addEventListener("click", () => { const wide = (tab === "viajar") !== (t === "viajar"); pick(t); if (wide) camera.fly(aim(), 900); });
+    const paths = {
+      tempo: "M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
+      praias: "M2 15q2.5-2 5 0t5 0 5 0 5 0M2 20q2.5-2 5 0t5 0 5 0 5 0M6 11a6 6 0 0 1 12 0M12 1v1M3 4l1 1m17-1-1 1M2 11h20",
+      trilhos: "M2 19 10 5l5 8 2-3 5 9H2Zm5-9 3 2 2-3M11 19l4-6",
+      viajar: "M5 17 2 11l10-3 10 3-3 6M6 9V5h12v4M12 5V2m0 6v8M2 20q2.5-2 5 0t5 0 5 0 5 0",
+      festas: "M2 4q10 6 20 0M4 5l1 7 4-5m1 0 3 7 3-7m0 0 5 5V5M5 16v5m-2.5-2.5h5M18 17v4m-2-2h4",
+    };
+    for (const t of TABS) {
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(icon.namespaceURI, "path");
+      path.setAttribute("d", paths[t]);
+      icon.append(path);
+      buttons[t].prepend(icon);
+    }
+    for (const t of TABS) buttons[t].addEventListener("click", () => {
+      const wide = (tab === "viajar") !== (t === "viajar");
+      pick(t);
+      if (wide) camera.fly(aim(), 900);
+      if (tall() && (expandPanel.getAttribute("aria-expanded") !== "true" || content.scrollTop > 0)) {
+        // Mostrar a primeira opção mesmo no painel pequeno, mantendo os avisos à vista.
+        const first = alerts.querySelector(".aviso") ?? buttons[t].parentElement!;
+        content.scrollTop = t === "tempo" ? 0 : content.scrollTop + first.getBoundingClientRect().top - content.getBoundingClientRect().top - 24;
+      }
+    });
     pick(tab);
     const feast = todayLine(id, now);
-    content.replaceChildren(title, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": tr("O que mostrar", "What to show") }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, usefulLinks(id, now), el("div", { class: "acoes" }, save, next(-1), next(1)));
+    title.querySelector("h2")!.after(save);
+    content.replaceChildren(title, feedback, phrase, alerts, ...(feast ? [feast] : []), el("div", { class: "modos", role: "group", "aria-label": tr("O que mostrar", "What to show") }, buttons.tempo, buttons.praias, buttons.trilhos, buttons.viajar, buttons.festas), views.tempo, views.praias, views.trilhos, views.viajar, views.festas, usefulLinks(id, now), el("div", { class: "acoes" }, next(-1), next(1)));
     board.set(offset);
   }
 }
@@ -371,6 +451,7 @@ function usefulLinks(id: IslandId, now: number) {
   const [petrol, diesel] = fuelAt(fuel, now).map((f) => f.now) as [(typeof fuel)[number], (typeof fuel)[number]], when = fuelIsCurrent(petrol.validFrom, now) ? tr("Preço máximo", "Maximum price") : tr(`Preço máximo de ${monthName(petrol.validFrom)}, já antigo`, `Maximum price from ${monthName(petrol.validFrom)}, out of date`);
   return el("div", { class: "util" },
     el("a", { href: `${ROOT}/hoje/${id}` }, el("strong", {}, tr("Tudo sobre hoje, numa página", "Everything about today, on one page")), el("span", {}, tr("Miradouros destapados, almoço ao ar livre, o céu da noite e um cartão para o WhatsApp", "Clear viewpoints, lunch outdoors, the night sky and a card for WhatsApp"))),
+    el("a", { href: `${ROOT}/explorar#ilha=${id}` }, el("strong", {}, tr("Explorar esta ilha", "Explore this island")), el("span", {}, tr("Praias, trilhos, miradouros e parques de merendas", "Beaches, trails, viewpoints and picnic areas"))),
     el("a", { href: `${ROOT}/util/${id}` }, el("strong", {}, tr("Telefones úteis", "Useful phone numbers")), el("span", {}, tr("Saúde, bombeiros, polícia e farmácias", "Health, fire, police and pharmacies"))),
     el("a", { href: `${ROOT}/util/${id}#combustiveis` }, el("strong", {}, tr(`${petrol.product} a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`, `Petrol 95 ${euros(petrol.priceEur)}, diesel ${euros(diesel.priceEur)}`)), el("span", {}, tr(`${when}, por litro`, `${when}, per litre`))),
     !matchMedia("(display-mode: standalone)").matches && el("a", { href: `${ROOT}/instalar` }, el("strong", {}, tr("Pôr o Na Ilha no telemóvel", "Add Na Ilha to your phone")), el("span", {}, tr("Abre com um ícone e funciona sem rede", "Opens from an icon and works offline"))),
@@ -407,14 +488,46 @@ async function load() {
 $("#onde-abrir").addEventListener("click", () => { sheet.showModal(); if (loaded) fillWhere($("#onde-lista"), data, beaches ?? {}, trails ?? {}, mine.get(), offset, Date.now()); });
 sheet.addEventListener("click", (e) => { if (e.target === sheet || (e.target as Element).closest("a, .fechar")) sheet.close(); });
 
+const timeButton = $("#abrir-hora");
+function toggleTime(value: boolean) {
+  timeButton.setAttribute("aria-expanded", String(value));
+}
+timeButton.onclick = () => toggleTime(timeButton.getAttribute("aria-expanded") !== "true");
+document.addEventListener("pointerdown", e => { if (!timeBox.contains(e.target as Node)) toggleTime(false); });
+timeBox.addEventListener("keydown", e => { if (e.key === "Escape") { toggleTime(false); timeButton.focus(); } });
+timeBox.addEventListener("focusout", e => { if (e.relatedTarget instanceof Node && !timeBox.contains(e.relatedTarget)) toggleTime(false); });
+const credits = $(".app > footer details"), compact = matchMedia("(max-height: 550px), (orientation: portrait) and (max-height: 760px), (max-width: 380px), (orientation: landscape) and (max-width: 980px)");
+const moveCredits = () => (compact.matches ? menu : $(".app > footer")).append(credits);
+compact.addEventListener("change", moveCredits);
+moveCredits();
+
+// Nos grupos densos, um toque escolhe entre os inícios próximos, sem alterar coordenadas.
+const picker = $<HTMLDialogElement>("#escolher-trilho");
+picker.addEventListener("click", e => { if (e.target === picker || (e.target as Element).closest("a, .fechar")) picker.close(); });
 document.addEventListener("click", (e) => {
   const a = (e.target as Element).closest<HTMLAnchorElement>("a[data-ir]");
   if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
+  if (a.matches(".aberta .trilho-ponto") && e.detail && !beach) {
+    const nearby = [...document.querySelectorAll<HTMLAnchorElement>(".aberta .trilho-ponto")].filter(pin => {
+      const r = pin.getBoundingClientRect();
+      return pin === a || Math.hypot(r.left - e.clientX, r.top - e.clientY) < 23;
+    });
+    if (nearby.length > 1) {
+      $("#vizinhos").replaceChildren(...nearby.map(pin => el("a", { href: pin.href, "data-ir": pin.dataset.ir!, "data-praia": pin.dataset.praia! }, pin.textContent!)));
+      picker.showModal();
+      return;
+    }
+  }
+  if (menu.contains(a)) menu.hidePopover();
   go(isIsland(a.dataset.ir) ? a.dataset.ir : null, a.dataset.praia ?? null);
 });
 addEventListener("popstate", () => { const [i, b] = fromUrl(); show(i, 500, b); });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && open) go(beach ? open : null); });
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !open || menu.matches(":popover-open") || document.querySelector("dialog[open]")) return;
+  if (expandPanel.getAttribute("aria-expanded") === "true") expand(false);
+  else go(beach ? open : null);
+});
 $("#todas").addEventListener("click", () => go(null));
 for (const b of document.querySelectorAll<HTMLElement>("[data-zoom]")) b.addEventListener("click", () => camera.zoom(Number(b.dataset.zoom)));
 new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open) { paintBeaches(open, Date.now()); void paintTrails(open); paintTravel(); } }).observe(map);

@@ -92,7 +92,14 @@ describe("tempo agora", () => {
     const out = now(raw);
     expect(FILES["now.json"].shape.data.parse(out)).toEqual(out);
     expect(out.map((n) => n.island)).toEqual([...ISLAND_IDS]);
-    expect(out[0]!.sunrise).toBe("2026-12-25T08:51:00.000Z");
+    expect(out[0]!.sunrise).toBe("2026-12-27T08:52:22.000Z");
+    expect(out[0]).toMatchObject({ feelsLike: raw[0].current.apparent_temperature, humidity: raw[0].current.relative_humidity_2m, visibilityM: raw[0].current.visibility });
+  });
+  it("não carimba uma resposta antiga como atual nem aceita vento em unidades erradas", () => {
+    expect(() => now(raw, (raw[0].current.time + 7200) * 1000)).toThrow("atual");
+    const changed = structuredClone(raw);
+    changed[1].current_units.wind_speed_10m = "m/s";
+    expect(() => now(changed)).toThrow();
   });
   it("rejeita uma ordem trocada", () => expect(() => now([...raw].reverse())).toThrow("outro local"));
   it("rejeita temperatura null", () => {
@@ -113,6 +120,12 @@ describe("mar", () => {
     expect(sea(nulls(1))[0]!.hourly[5]!.waveHeight).toBeNull();
     expect(() => sea(nulls(0))).toThrow("sem ondulação");
   });
+  it("uma série marítima vencida ou com horas repetidas não substitui a anterior", () => {
+    expect(() => sea(raw, (raw[0].hourly.time.at(-1) + 3600) * 1000)).toThrow();
+    const bad = structuredClone(raw);
+    bad[3].hourly.time[4] = bad[3].hourly.time[3];
+    expect(() => sea(bad)).toThrow();
+  });
 });
 
 describe("próximas horas", () => {
@@ -123,7 +136,16 @@ describe("próximas horas", () => {
     expect(out.map((x) => x.island)).toEqual([...ISLAND_IDS]);
     const t = out[0]!.hours.map((h) => Date.parse(h.time));
     expect(t.every((v, i) => i === 0 || v - t[i - 1]! === 3_600_000)).toBe(true);
-    expect(t[0]).toBe(Date.parse(`${raw[0].hourly.time[0]}Z`) - raw[0].utc_offset_seconds * 1000);
+    expect(t[0]).toBe(raw[0].hourly.time[0] * 1000);
+    expect(out[0]!.hours[0]).toMatchObject({ temp: raw[0].hourly.temperature_2m[0], gust: raw[0].hourly.wind_gusts_10m[1] });
+  });
+  it("atribui a chuva à hora que começa e rejeita uma previsão deslocada", () => {
+    const wet = structuredClone(raw);
+    wet[0].hourly.precipitation[1] = 4;
+    expect(hours(wet)[0]!.hours[0]!.rain).toBe(4);
+    expect(() => hours(raw, (raw[0].hourly.time[0] - 3600) * 1000)).toThrow();
+    wet[2].hourly.time[2] += 60;
+    expect(() => hours(wet)).toThrow();
   });
   it("uma hora em falta é erro", () => {
     const cut = structuredClone(raw);

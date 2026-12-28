@@ -64,7 +64,7 @@ describe("régua das horas", () => {
   it("dá as duas costas à hora pedida, e nada fora dela", () => {
     const hourly = [{ time: "2026-12-25T12:00:00Z", waveHeight: 2.3, waveDir: 1, wavePeriod: 9, seaTemp: 17, level: null }];
     const sea = [{ island: "terceira" as const, coast: "norte" as const, hourly }];
-    expect(seaNow(sea, "terceira", now)).toEqual([{ coast: "norte", height: 2.3, seaTemp: 17, waveDir: 1 }]);
+    expect(seaNow(sea, "terceira", now)).toEqual([{ coast: "norte", height: 2.3, seaTemp: 17, waveDir: 1, period: 9 }]);
     expect(seaNow(sea, "terceira", now + 3_600_000)).toEqual([]);
   });
 });

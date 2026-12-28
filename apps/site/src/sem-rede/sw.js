@@ -74,6 +74,7 @@ self.addEventListener("fetch", (e) => {
     return e.respondWith(networkFirst(request, SITE, path, () => savedPage(path), 5000));
   }
   // a fotografia aérea ao pormenor (ilhas/<ilha>/…) ocupa dezenas de megabytes: só com rede
-  if (/^\/(_astro|trilhos|paragens)\/|^\/ilhas\/[^/]+$|^\/icone/.test(url.pathname))
+  // As fotografias de Explorar são guardadas à medida que são vistas.
+  if (/^\/(_astro|trilhos|paragens|locais)\/|^\/ilhas\/[^/]+$|^\/icone/.test(url.pathname))
     e.respondWith(caches.match(request, { ignoreSearch: true }).then((hit) => hit ?? fetch(request).then(async (r) => { if (r.ok) await (await caches.open(SITE)).put(request, r.clone()); return r; })));
 });

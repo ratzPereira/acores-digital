@@ -5,6 +5,7 @@ import { calmSide, calmest, moodOf, nextOpening, seaWarning, type Mood } from "@
 import { azoresTime } from "@acores/core/time";
 import { daylightFor, lasts, trailState, walkWeather } from "@acores/core/trails";
 import { reachName, warningType, warningsFor } from "@acores/core/view";
+import { nextChange } from "./mudanca";
 import { ROUTE } from "../data/mapa";
 import { decimal, named, el } from "./dom.ts";
 import { SPAN, hourLabel, hourStart } from "./horas.ts";
@@ -13,7 +14,7 @@ import { beachAt, type Beach } from "./praia.ts";
 import { TRAIL, type Trail } from "./trilho.ts";
 
 type Choice = { to: string; name: string; why: string };
-type Answer = { mood: Mood; text: string; when: string | null; choices: Choice[] };
+export type Answer = { mood: Mood; text: string; when: string | null; choices: Choice[] };
 const H = 3_600_000;
 
 /** Uma previsão velha não serve para mandar ninguém sair de casa. */
@@ -26,7 +27,9 @@ export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trai
   const moods = Array.from({ length: SPAN + 1 }, (_, o) => { const x = at(o); return moodOf(x.w, x.light, x.view).mood; });
   const label = (o: number) => hourLabel(hourStart(now) + o * H, o, now), end = (o: number) => azoresTime(new Date(hourStart(now) + o * H).toISOString());
   const opening = mood === "bem" || mood === "sem-dados" ? null : nextOpening(moods, offset + 1);
-  const when = mood === "bem" || mood === "sem-dados" ? null : opening ? tr(`Deve melhorar ${label(opening.from)}, pelo menos até às ${end(opening.to)}.`, `It should improve ${label(opening.from)}, at least until ${end(opening.to)}.`)
+  const change = mood === "bem" && data.hours ? nextChange(data.hours.data.find(h => h.island === id)?.hours ?? [], hourStart(here.t)) : null;
+  const continuous = (last: number) => moods.slice(offset, last).every(m => m !== "sem-dados");
+  const when = mood === "bem" ? change : mood === "sem-dados" || !continuous(opening?.to ?? moods.length) ? null : opening ? tr(`Deve melhorar ${label(opening.from)}, pelo menos até às ${end(opening.to)}.`, `It should improve ${label(opening.from)}, at least until ${end(opening.to)}.`)
     : tr("Não vemos melhoras nas próximas 24 horas.", "We see no improvement in the next 24 hours.");
   if (mood !== "bem") {
     const level = here.view.kind === "ativos" ? here.view.active[0]!.level : "orange";
@@ -34,6 +37,7 @@ export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trai
       : mood === "noite" ? tr("É de noite.", "It is night.") : mood === "chuva" ? tr("Está a chover.", "It is raining.")
       : why === "aviso" ? tr(`Há um aviso ${LEVEL[level][0]}. É melhor ficares abrigado e longe da costa.`, `There is ${level === "red" ? "a red" : "an orange"} warning. Stay sheltered and away from the coast.`)
       : why === "trovoada" ? tr("Há trovoada. É melhor ficares dentro de casa.", "There is thunder. Better to stay indoors.") : tr("O vento está muito forte. É melhor ficares abrigado.", "The wind is very strong. Better to stay sheltered.");
+  if (here.view.kind === "ilegivel" || here.view.stale) return { mood, text, when, choices: [] };
     return { mood, text, when, choices: [] };
   }
   const shores = beaches.map((b) => ({ b, vira: b.vira, reach: data.sea ? beachAt(data, id, b, offset, now).reach : null }));
@@ -61,11 +65,14 @@ const link = (id: IslandId, c: Choice) => el("a", { href: `${ROOT}/${id}/${c.to}
 /** O bloco no cimo do painel da ilha. Muda com a hora escolhida. */
 export function createWhere(data: Data, id: IslandId, beaches: Beach[], trails: Trail[], level: "h2" | "h3" = "h3") {
   const node = el("section", { class: "onde", "aria-labelledby": "onde-titulo" });
-  return { node, set(offset: number, now: number) {
+  return { node, set(offset: number, now: number, featuredWalk?: string) {
     const a = whereNow(data, id, beaches, trails, offset, now), t = hourStart(now) + offset * H;
+    // Se há outra opção, deixar o percurso em destaque para a secção Natureza.
+    if (featuredWalk && a.choices.length > 1) a.choices = a.choices.filter(c => c.to !== TRAIL + featuredWalk);
     node.dataset.estado = a.mood;
-    node.replaceChildren(el(level, { id: "onde-titulo" }, tr(`Onde se está bem ${hourLabel(t, offset, now)}`, `Good places ${offset ? hourLabel(t, offset, now) : "right now"}`)), el("p", {}, [a.text, a.when].filter(Boolean).join(" ")),
+    node.replaceChildren(el(level, { id: "onde-titulo" }, a.choices.length ? tr(`Onde se está bem ${hourLabel(t, offset, now)}`, `Good places ${offset ? hourLabel(t, offset, now) : "right now"}`) : tr(`Condições ${hourLabel(t, offset, now)}`, `Conditions ${offset ? hourLabel(t, offset, now) : "right now"}`)), el("p", {}, [a.text, a.when].filter(Boolean).join(" ")),
       ...(a.choices.length ? [el("ul", { class: "escolhas" }, ...a.choices.map((c) => el("li", {}, link(id, c)))), el("p", { class: "nota" }, tr("Não diz se é seguro nadar.", "This does not say whether it is safe to swim."))] : []));
+    return a;
   } };
 }
 

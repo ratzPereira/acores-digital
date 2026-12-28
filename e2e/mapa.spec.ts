@@ -21,6 +21,21 @@ const serve = (page: Page, files: Record<string, object>) => page.route("**/dado
   const body = files[r.request().url().split("/").pop()!];
   return body ? r.fulfill({ json: body }) : r.fulfill({ status: 500 });
 });
+test("se falta a ilha na estimativa, usa a previsão certa e mostra a origem e o período das ondas", async ({ page }) => {
+  const partial = now();
+  partial.data = partial.data.slice(0, 1);
+  const planned = structuredClone(hours);
+  for (const row of planned.data) Object.assign(row.hours[0]!, { temp: 14, feelsLike: 12, humidity: 80, visibilityM: 800, uv: null });
+  await serve(page, { ...ALL, "now.json": partial, "hours.json": planned });
+  await page.goto("/terceira");
+  await expect(page.locator(".temp")).toHaveText("14°");
+  await expect(page.locator(".origem-tempo")).toContainText("Previsão para Angra");
+  await expect(page.locator(".factos.ar")).toContainText("12°");
+  await expect(page.locator(".factos.ar")).toContainText("80%");
+  await expect(page.locator(".factos.ar")).toContainText("800 m");
+  await expect(page.locator(".lado.norte")).toContainText("período de 9,0 s");
+});
+
 const shot = async (page: Page, name: string) => { if (process.env.SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); } };
 const SCREENS = [["largo", 1440, 900], ["telemovel", 390, 844]] as const;
 
@@ -76,6 +91,63 @@ test("a roda do rato mergulha numa ilha e volta a sair", async ({ page }) => {
   await page.mouse.move(1000, 400);
   await page.mouse.wheel(0, 120);
   await expect(page).toHaveURL(/:\d+\/$/);
+});
+
+test("a previsão por toque acompanha o gráfico e regressa à hora atual", async ({ page }) => {
+  await serve(page, ALL);
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/santa-maria");
+  const panel = page.locator(".conteudo");
+  const buttons = panel.locator(".atalhos-hora button");
+  await expect(buttons).toHaveCount(5);
+  await buttons.first().click();
+  await expect(buttons.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(panel.locator(".grafico input")).toHaveValue("1");
+  await expect(panel.locator(".leitura-hora")).toContainText("21 km/h");
+  await panel.locator(".voltar").click();
+  await expect(panel.locator(".grafico input")).toHaveValue("0");
+  await expect(panel.locator(".leitura-hora")).toBeHidden();
+  expect(await panel.evaluate(n => n.scrollWidth <= n.clientWidth)).toBe(true);
+});
+
+test("fotografias da ilha, créditos e perfis continuam separados da navegação", async ({ page }) => {
+  await serve(page, ALL);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/terceira");
+  await page.getByRole("button", { name: "Praias", exact: true }).click();
+  const first = page.locator(".locais-ilha .miniatura:visible").first();
+  await first.click();
+  const dialog = page.locator(".foto-ilha");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator(".autoria a")).toHaveCount(2);
+  await expect.poll(() => dialog.locator("img").evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(first).toBeFocused();
+  await expect(page).toHaveURL(/\/terceira\/?$/);
+  await page.getByRole("button", { name: "Trilhos", exact: true }).click();
+  const trail = page.locator(".locais-ilha li", { hasText: "Relheiras de São Brás" });
+  await expect(trail.locator(".sem-foto")).toHaveCount(1);
+  await expect(trail.locator(".mini svg")).toHaveCount(1);
+});
+
+test("os meses dos sismos seguem a hora dos Açores, incluindo a viragem do ano", async ({ page }) => {
+  const events = ["2027-01-01T01:10:00Z", "2027-01-01T00:50:00Z"].map((time, i) => ({
+    ...felt.data[0], id: i + 1, time, islands: [i === 0 ? "pico" : "terceira"],
+  }));
+  await serve(page, { "felt.json": file(events) });
+  await page.goto("/sismos");
+  const months = page.locator("#meses-sismos details");
+  await expect(months).toHaveCount(2);
+  await expect(months.first().locator("summary")).toContainText("Janeiro de 2027");
+  await expect(months.last().locator("summary")).toContainText("Dezembro de 2026");
+  await expect(months.last().locator("li")).toBeHidden();
+  await page.locator("#abrir-meses").click();
+  await expect(months.last().locator("li")).toBeVisible();
+  await page.locator("#ilha").selectOption("terceira");
+  await expect(months).toHaveCount(1);
+  await expect(months.first().locator("li")).toBeVisible();
+  await expect(page.locator("#abrir-meses")).toBeHidden();
 });
 
 test("a régua das horas muda o painel e o mapa, e volta a agora", async ({ page }) => {
@@ -492,3 +564,36 @@ for (const [name, width, height] of SCREENS)
       expect(lowest).toBeLessThan(width > height ? height : (await page.locator(".painel").boundingBox())!.y + 24);
     }
   });
+
+
+test("os nove nomes respondem ao toque, com a ilha guardada e aviso antigo", async ({page}) => {
+  await serve(page, {...ALL, "warnings.json":file([], -1)});
+  await page.addInitScript(() => localStorage.setItem("minha-ilha","santa-maria"));
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await expect(page.locator("#resumo")).toContainText("Avisos por confirmar");
+  await expect(page.locator("#resumo")).not.toContainText("Sem avisos");
+  for (const [width,height] of [[320,568],[360,740],[390,844],[430,932],[568,320],[844,390]] as const) {
+    await page.setViewportSize({width,height});
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll(".ilha[data-id] > a:first-child")].filter(a => {
+      const r = a.querySelector(".nome")!.getBoundingClientRect();
+      return !a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }).map(a=>a.textContent)), {message:String(width)}).toEqual([]);
+  }
+  await page.locator("#abrir-hora").click();
+  await page.locator("#hora").fill("3");
+  await expect(page.locator("#abrir-hora")).toContainText(/\d\d:00/);
+});
+
+test("a estrela fica à vista e desfazer recupera a ilha anterior", async ({page}) => {
+  await serve(page,ALL);
+  await page.setViewportSize({width:320,height:568});
+  await page.addInitScript(()=>localStorage.setItem("minha-ilha","faial"));
+  await page.goto("/santa-maria");
+  const save = page.locator(".guardar-ilha");
+  await expect(save).toBeInViewport();
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("button",{name:"Desfazer"}).click();
+  expect(await page.evaluate(()=>localStorage.getItem("minha-ilha"))).toBe("faial");
+});

@@ -26,7 +26,7 @@ test("hoje na Terceira: o tempo, o aviso e os miradouros, sem sair do ecrã e ac
   await open(page, "/hoje/terceira");
   await expect(page.locator("#dia")).toHaveText("Domingo, 27 de dezembro");
   await expect(page.locator(".grande")).toContainText("17°");
-  await expect(page.locator(".frase")).toHaveText("Deve chover a partir das 16:00.");
+  await expect(page.locator(".frase")).toHaveText("Prevê-se chuva entre as 16:00 e as 17:00.");
   await expect(page.locator(".aviso")).toContainText("Aviso amarelo: vento");
   await expect(page.locator("#miradouros li", { hasText: "Serra de Santa Bárbara" })).toContainText("Deve estar tapado");
   await expect(page.locator("#miradouros li", { hasText: "Raminho" })).toContainText("Deve estar destapado");
@@ -90,4 +90,77 @@ test("do painel da ilha chega-se à página de hoje, e de uma ilha passa-se a ou
   await page.goto("/pico");
   await page.locator(".util a").first().click();
   await expect(page).toHaveURL(/\/hoje\/pico\/?$/);
+});
+
+
+test("a nota de Santa Maria só conduz a Costa Sul com alertas atuais e sem restrições", async ({page}) => {
+  await open(page, "/hoje/santa-maria");
+  const link = page.locator('#natureza a[href*="pr05sma"]');
+  await expect(link).toBeVisible();
+  for (const status of [file([], true), file([{code:"PR05SMA",state:"parcial",note:"Troço encerrado"}])]) {
+    await page.route("**/trails.json", r => r.fulfill({json:status}));
+    await page.reload();
+    await expect(page.locator("#natureza")).toContainText("Ribeira de São Francisco");
+    await expect(link).toHaveCount(0);
+  }
+});
+
+test("a descoberta abre a ficha certa e mantém os créditos ao alcance no telemóvel", async ({page}) => {
+  await page.setViewportSize({width:320,height:710});
+  const clear = file([{ island:"terceira", station:"LPLA", time:iso(-20), visibilityM:9999, layers:[] }]);
+  await open(page, "/hoje/terceira#natureza", files({"warnings.json":file([]), "clouds.json":clear}));
+  const card = page.locator("#natureza .descoberta");
+  await expect(card).toHaveCount(1);
+  await expect(card.locator("h3")).toContainText("pastagens");
+  await card.locator("summary").click();
+  await expect(card.getByText("Geoparque Açores")).toBeVisible();
+  await expect(card.getByText(/Diego Delso/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await card.locator(".ver-local").click();
+  await expect(page).toHaveURL(/explorar#ilha=terceira&local=terceira%2Fmiradouro%2Fserra-do-cume/);
+  await expect(page.locator("#ficha")).toContainText("Serra do Cume");
+});
+
+test("sem dados, com aviso ou ao anoitecer, a história continua sem convite", async ({page}) => {
+  await open(page, "/hoje/terceira#natureza", files({"clouds.json":file([{ island:"terceira", station:"LPLA", time:iso(-20), visibilityM:9999, layers:[] }])}));
+  const card = page.locator(".descoberta");
+  await expect(card).toBeVisible();
+  await expect(card.locator(".ver-local")).toHaveCount(0);
+  for (const warning of [null, file([],true)]) {
+    await page.route("**/warnings.json", r => warning ? r.fulfill({json:warning}) : r.fulfill({status:500}));
+    await page.reload();
+    await expect(card).toContainText("Serra do Cume");
+    await expect(card.locator(".ver-local")).toHaveCount(0);
+  }
+  await page.route("**/warnings.json",r => r.fulfill({json:file([])}));
+  await page.route("**/hours.json",r => r.fulfill({json:file([{island:"terceira",sun:[{...sun,sunset:iso(-1)}],hours:[]}])}));
+  await page.reload();
+  await expect(card).toContainText("Serra do Cume");
+  await expect(card.locator(".ver-local")).toHaveCount(0);
+});
+
+test("as duas descobertas de cada ilha funcionam sem rede, mesmo antes do histórico dos preços", async ({page}) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize({width:360,height:780});
+  await page.route("**/dados/*.json", r => r.abort());
+  const titles = new Set<string>();
+  for (const id of IDS) {
+    // Com estas combinações, o calendário cobre as cinco épocas e as treze histórias permanentes.
+    const months = id === "santa-maria" ? [1,6] : id === "pico" ? [1,8] : [1,10];
+    for (const month of months) {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026,month-1,15,12)));
+      if (month === months[0]) await page.goto("/hoje/" + id + "#natureza");
+      else await page.reload();
+      const card = page.locator("#natureza article");
+      await expect(card).toHaveCount(1);
+      await expect(card.locator(".ver-local")).toHaveCount(0);
+      await expect(card.locator("img")).toHaveAttribute("src", /^\/locais\/\d+-mini\.webp$/);
+      titles.add(await card.locator("h3").innerText());
+      if (id === "corvo" && month === 10) {
+        await expect(card).toContainText("Caldeirão");
+        await expect(page.locator("#natureza")).not.toContainText("Aves vindas da América");
+      }
+    }
+  }
+  expect(titles.size).toBe(18);
 });

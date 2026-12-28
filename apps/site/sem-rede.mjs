@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 export const semRede = () => ({ name: "sem-rede", hooks: { "astro:build:done": ({ dir }) => {
   const root = fileURLToPath(dir), all = readdirSync(root, { recursive: true }).map((f) => f.replaceAll("\\", "/"));
-  const pages = all.filter((f) => /^(en\/)?(index\.html|(util|hoje|natureza|sobre|fontes|estado|privacidade|sismos|instalar)\/.*index\.html)$/.test(f)).map((f) => "/" + f.replace(/\/?index\.html$/, ""));
+  const pages = all.filter((f) => /^(en\/)?(index\.html|(explorar|util|hoje|natureza|sobre|fontes|estado|privacidade|sismos|instalar)\/.*index\.html)$/.test(f)).map((f) => "/" + f.replace(/\/?index\.html$/, ""));
   const code = all.filter((f) => /^_astro\/.*\.(js|css)$/.test(f) || /^_astro\/(nautica|schibsted-grotesk-latin-wght).*\.woff2$/.test(f)).map((f) => "/" + f);
   const images = all.filter((f) => /^ilhas\/[a-z-]+-(320|640)\.avif$|^ilhas\/[a-z-]+-costa\.webp$/.test(f)).map((f) => "/" + f);
   // muda a cada publicação que mude alguma coisa: assim o que está guardado nunca fica preso a uma versão velha
