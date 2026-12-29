@@ -140,6 +140,11 @@ export function createStage<K extends string>(canvas: HTMLCanvasElement, facing:
     if (alive && goal && visible && !still.matches && !document.hidden && !frame) frame = requestAnimationFrame(step);
   }
   const redraw = () => { if (goal && alive) draw(); };
+  const motion = () => {
+    if (still.matches && goal) { cancelAnimationFrame(frame); frame = 0; approach(1); redraw(); }
+    else schedule();
+  };
+  still.addEventListener("change", motion);
   const sizes = new ResizeObserver(redraw), views = new IntersectionObserver(([e]) => { visible = e!.isIntersecting; schedule(); });
   sizes.observe(canvas); views.observe(canvas);
   document.addEventListener("visibilitychange", schedule);
@@ -149,6 +154,6 @@ export function createStage<K extends string>(canvas: HTMLCanvasElement, facing:
       if (!started || still.matches) { approach(1); started = true; draw(); }
       schedule();
     },
-    stop() { alive = false; cancelAnimationFrame(frame); sizes.disconnect(); views.disconnect(); document.removeEventListener("visibilitychange", schedule); },
+    stop() { alive = false; cancelAnimationFrame(frame); sizes.disconnect(); views.disconnect(); document.removeEventListener("visibilitychange", schedule); still.removeEventListener("change", motion); },
   };
 }

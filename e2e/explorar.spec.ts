@@ -118,7 +118,7 @@ test("a partir do mapa, Explorar respeita a ilha e não fica tapado nos ecrãs p
   await page.goto("/faial");
   await expect(page.locator("#explorar")).toHaveAttribute("href", "/explorar#ilha=faial");
   const link = await page.locator("#explorar").boundingBox(), back = await page.locator("#todas").boundingBox();
-  expect(link!.x + link!.width).toBeLessThan(back!.x);
+  expect(back!.x + back!.width).toBeLessThan(link!.x);
   await page.locator("#explorar").click();
   await expect(page.locator("#ilha")).toHaveValue("faial");
   await page.goto("/explorar#ilha=corvo&tipo=parque");
@@ -261,4 +261,58 @@ test("alertas antigos aparecem na lista e na ficha com a data da leitura", async
   await page.goto("/explorar#q=PR05SMA");
   await expect(page.locator(".alerta-lista")).toContainText("Lista antiga · Fechado");
   await expect(page.locator(".alerta-ficha")).toContainText("3 de janeiro");
+});
+
+test("no telemóvel a primeira imagem fica à vista e a ficha usa a história do local", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  for (const root of ["", "/en"]) {
+    await page.goto(root + "/explorar#ilha=terceira");
+    const first = page.locator(".escolher").first();
+    await expect(first).toContainText("Serra do Cume");
+    await page.evaluate(() => document.fonts.ready);
+    expect((await first.locator("img").boundingBox())!.y).toBeLessThanOrEqual(290);
+    await first.click();
+    await expect(page.locator("#legenda .arquivo")).toHaveText(root ? "Archive image" : "Imagem de arquivo");
+    await expect(page.locator("#local .historia-local p")).toContainText(root ? "stone walls" : "muros de pedra");
+    await page.locator(".historia-local summary").click();
+    await expect(page.locator(".historia-local a")).toHaveAttribute("href", /azoresgeopark/);
+    await page.locator("#seguinte").click();
+    await expect(page.locator("#local .historia-local")).toHaveCount(0);
+  }
+});
+
+test("ao fechar a ficha, a lista longa mantém o foco e a posição", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/explorar");
+  await page.locator("#mais").click();
+  const place = page.locator(".escolher").nth(33);
+  await place.evaluate(node => node.scrollIntoView({block:"center"}));
+  const y = await page.evaluate(() => window.scrollY);
+  await place.click();
+  await page.locator("#fechar").click();
+  await expect(place).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(y);
+});
+
+test("desfazer repõe o coração na ficha, na lista e nos favoritos vazios", async ({page}) => {
+  await page.setViewportSize({width:375,height:720});
+  await page.goto("/explorar");
+  const heart = page.locator("#lista .guardar").first();
+  await heart.click();
+  await page.locator(".escolher").first().click();
+  await page.locator("#ficha .guardar").click();
+  await page.locator("#local #desfazer").click();
+  await expect(page.locator("#ficha .guardar")).toHaveAttribute("aria-pressed","true");
+  await page.locator("#fechar").click();
+  await expect(heart).toHaveAttribute("aria-pressed","true");
+  await page.locator("#favoritos").click();
+  await page.locator(".escolher").click();
+  await page.locator("#ficha .guardar").click();
+  await expect(page.locator("#vazio")).toBeVisible();
+  await page.locator("main #desfazer").click();
+  await expect(heart).toBeFocused();
+  await page.reload();
+  await expect(page.locator("#quantos")).toHaveText("1");
+  await expect(page.locator("#quantidade")).toHaveText("1 resultado");
 });

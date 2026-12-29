@@ -7,6 +7,7 @@
   z-index: 8;
   display: flex;
   align-items: center;
+  container: barra / inline-size;
   gap: 1.25rem;
   padding: .625rem var(--margem);
   background: #09232f;
@@ -21,6 +22,9 @@ html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
 .topo .marca {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  flex: none;
   gap: .55rem;
   min-height: 2.75rem;
   font-size: 1.65rem;
@@ -28,7 +32,7 @@ html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
   letter-spacing: -.05em;
   white-space: nowrap;
 }
-.marca svg { width: 2.25rem; height: 2rem; }
+.topo .marca svg { width: 2.25rem; height: 2rem; stroke: none; }
 .topo .nav-site { margin-left: auto; display: flex; align-items: center; gap: .375rem; }
 .topo .nav-site > :is(a, button), .topo #minha {
   display: inline-flex;
@@ -50,13 +54,13 @@ html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
 .topo .nav-site svg { flex: none; width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .topo .nav-site .idioma { padding: 0; color: #c4dbe3; font-size: .9rem; }
 .topo .nav-site .abrir-menu { padding: 0; background: #ffffff10; }
-.topo .nav-site > [aria-current], .topo #minha, .topo .nav-site #todas { background: #ffffff14; }
-.topo .nav-site > [aria-current], .topo #minha { color: var(--espuma); }
+.topo #minha { background: #ffffff14; color: var(--espuma); }
 .topo .nav-site > :is(a,button):hover, .topo #minha:hover, .topo:has(:popover-open) .abrir-menu { background: #254a58; }
-.topo .nav-site #explorar { background: var(--espuma); color: #082732; font-weight: 750; padding-inline: 1rem; }
-.topo .nav-site #explorar:hover { background: #b6f6ed; }
-#destino-ilha:not(:empty)::before { content: " "; }
-.topo #minha[hidden], .app:not(.perto) .nav-site #todas, .perto #resumo, .topo #menu-site .trocar-lingua { display: none; }
+.topo .nav-site > [aria-current] { background: var(--espuma); color: #082732; font-weight: 750; }
+.topo .nav-site > [aria-current]:hover { background: #b6f6ed; }
+/* Mantém a ilha no nome acessível sem a repetir na barra. */
+#destino-ilha { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.topo #minha[hidden], .perto #resumo { display: none; }
 #resumo { margin: 0; color: #d5e6eb; font-size: .9375rem; }
 #menu-site {
   position: fixed;
@@ -83,7 +87,7 @@ html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
 }
 @media (max-width: 74rem) {
   .topo { gap: .6rem; }
-  .topo .nav-site > :is(a,button), .topo .nav-site #explorar { padding-inline: .65rem; }
+  .topo .nav-site > :is(a,button) { padding-inline: .65rem; }
   .topo .nav-site .destino-util span { display: none; }
   .topo #minha { font-size: .9rem; }
 }
@@ -102,42 +106,32 @@ html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
   #menu-site { top: 4.25rem; }
 }
 @media (max-width: 44rem) {
-  .topo { --margem: 1rem; font-size: .9375rem; gap: .25rem; }
-  .topo .nav-site > :is(a,button), .topo .nav-site .abrir-menu { padding-inline: .45rem; gap: .3rem; }
-  .topo .nav-site .idioma, .topo .nav-site .destino-util { padding: 0; }
-  .topo .nav-site #explorar { padding-inline: .75rem; gap: .45rem; }
-  .topo .nav-site .destino-hoje, :is(.pagina,.explorar,.perto) .nav-site .destino-util, .perto .nav-site #lingua { display: none; }
-  .perto .topo #menu-site .trocar-lingua, .explorar .topo .destino-hoje { display: flex; }
-  #destino-ilha:not(:empty) { display: block; font-size: .875rem; font-weight: 550; line-height: 1.1; }
-  #destino-ilha:not(:empty)::before { content: none; }
+  .topo { --margem: clamp(.5rem, 3vw, 1rem); font-size: .9375rem; gap: .25rem; }
+  .topo .nav-site > :is(a,button) { padding-inline: .5rem; gap: .3rem; }
+  .topo .nav-site :is(.idioma, .destino-util, .abrir-menu) { padding: 0; }
 }
-@media (max-width: 28rem) {
-  .topo, .pagina .topo { --margem: .75rem; }
-  .pagina .topo .destino-mapa svg { display: none; }
-  .pagina .topo .marca svg { display: none; }
-  .topo .nav-site { gap: .35rem; }
-  .topo .marca svg { width: 1.5rem; }
-  .topo .nav-site #explorar { padding-inline: .6rem; }
+@container barra (max-width: 35rem) {
+  .topo .nav-site :is(.destino-hoje, .destino-mapa, #explorar) svg { display: none; }
 }
-@media (max-width: 24.5rem) {
-  .pagina .topo .nav-site .idioma { display: none; }
-  .pagina .topo #menu-site .trocar-lingua { display: flex; }
+@container barra (max-width: 29rem) {
+  .topo .marca span { display: none; }
+  .topo .marca svg { width: 2rem; }
+  .topo .nav-site { flex: 1; justify-content: space-between; gap: 2px; }
+  .topo .nav-site > :is(a,button) { padding-inline: 0; min-width: 44px; }
+  .topo .nav-site :is(.destino-mapa, .destino-hoje, #explorar) { flex: 1 0 auto; padding-inline: .25rem; }
 }
-@media (max-width: 24rem) {
-  .topo .marca svg { display: none; }
-  .topo .nav-site { gap: .2rem; }
+@container barra (max-width: 23rem) {
+  .topo .nav-site > :is(a,button) { font-size: .875rem; }
+  .topo .nav-site :is(.destino-mapa, .destino-hoje, #explorar) { padding-inline: 2px; }
+  :is(.pagina,.explorar,.perto) .topo .nav-site .destino-util { display: none; }
 }
-@media (max-width: 23rem) {
-  .topo, .pagina .topo { --margem: .5rem; }
-  .topo .marca { font-size: 1.16rem; }
-  .topo .nav-site .destino-hoje svg, .topo .nav-site .destino-mapa svg, .topo #todas svg { display: none; }
-  .topo .nav-site #explorar { padding-inline: .45rem; }
+@container barra (max-width: 21rem) {
+  .topo .nav-site .destino-util { display: none; }
 }
-@media (max-width: 21rem) {
-  .app:not(.perto) .topo .nav-site .idioma { display: none; }
-  .app:not(.perto) .topo #menu-site .trocar-lingua { display: flex; }
+@container barra (max-width: 18.5rem) {
+  .topo .marca { display: none; }
+  .topo .nav-site > :is(a,button) { font-size: clamp(14px, 5.5cqw, 1rem); }
 }
-
 
 #menu-site summary { padding-inline: .85rem; width: 100%; font-weight: 620; }
 #menu-site summary::after { content: ""; margin-left: auto; width: .44rem; height: .44rem; border: solid var(--espuma); border-width: 0 2px 2px 0; transform: rotate(45deg); }
@@ -157,17 +151,7 @@ html:has(.pagina, .explorar) { scroll-padding-top: 5rem; }
   .app:not(.perto) .topo #minha { max-width: 58vw; white-space: normal; font-size: .875rem; }
   .app:not(.perto) .topo #resumo { font-size: .875rem; line-height: 1.2; }
 }
-.topo { container: barra / inline-size; }
-@container barra (max-width: 17rem) {
-  .topo .marca { font-size: 18px; }
-  .topo .nav-site > :is(a, button), .topo .nav-site #explorar { font-size: 14px; padding-inline: .35rem; min-width: 44px; min-height: 44px; }
-  .topo .nav-site .idioma, .topo .nav-site .destino-util, .topo .nav-site .destino-hoje, .topo .nav-site .destino-mapa, .topo .nav-site #explorar svg, .topo #destino-ilha, .topo .marca svg { display: none; }
-  .topo #menu-site .trocar-lingua { display: flex; }
-}
-
-
 @media (orientation:portrait) and (max-width:400px) {
-  .perto .topo .marca svg { display: none; }
   .app:not(.perto) .topo #minha { padding-inline: .55rem; }
 }
 @media (orientation:portrait) and (max-width:350px) {

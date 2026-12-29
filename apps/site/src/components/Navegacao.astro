@@ -25,30 +25,29 @@ const routes = [
 ] as const;
 ---
 <header class="topo">
-  <a class="marca" href={home} data-ir={map ? "" : undefined}>
-    <svg aria-hidden="true" viewBox="0 0 36 32"><circle cx="25" cy="8" r="5" fill="#ffd36b"/><path d="M2 23 10 16 15 6l8 13 4-3 7 7M2 28q4-3 8 0t8 0 8 0 8 0" fill="none" stroke="#88e3d7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Na Ilha
+  <a class="marca" href={home} data-ir={map ? "" : undefined} aria-label="Na Ilha">
+    <svg aria-hidden="true" viewBox="0 0 36 32"><circle cx="25" cy="8" r="5" fill="#ffd36b"/><path d="M2 23 10 16 15 6l8 13 4-3 7 7M2 28q4-3 8 0t8 0 8 0 8 0" fill="none" stroke="#88e3d7" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Na Ilha</span>
   </a>
   {map && <Fragment>
     <p id="resumo" role="status"></p>
     <a id="minha" href={home} hidden></a>
   </Fragment>}
   <nav class="nav-site" aria-label={t("Navegação principal", "Main navigation")}>
-    {!map && <a class="destino-mapa" data-destino="mapa" href={suffix ? root + suffix : home}>
+    {map ? <button class="destino-mapa" type="button" id="todas" aria-current="page" aria-label={`${t("Mapa", "Map")} · ${all}`} title={all}>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>{t("Mapa", "Map")}
+    </button> : <a class="destino-mapa" data-destino="mapa" href={suffix ? root + suffix : home}>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>{t("Mapa","Map")}
     </a>}
     <a class="destino-hoje" data-destino="hoje" href={root + "/hoje" + suffix} aria-current={active("/hoje")}>
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>{t("Hoje", "Today")}
     </a>
+    <a id="explorar" href={root + "/explorar" + (current ? "#ilha=" + current.id : "")} aria-current={active("/explorar")}>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.7 7.3-3 6.4-6.4 3 3-6.4Z" fill="currentColor"/></svg>
+      <span>{t("Explorar", "Explore")}<span id="destino-ilha">{current?.name}</span></span>
+    </a>
     <a id={map ? "util" : undefined} class="destino-util" aria-label={phone} title={phone} data-destino="util" href={root + "/util" + suffix} aria-current={active("/util")}>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></svg><span>{t("Telefones", "Phones")}</span>
     </a>
-    {!explore && <a id="explorar" href={root + "/explorar" + (current ? "#ilha=" + current.id : "")}>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.7 7.3-3 6.4-6.4 3 3-6.4Z" fill="currentColor"/></svg>
-      <span>{t("Explorar", "Explore")}<span id="destino-ilha">{current?.name}</span></span>
-    </a>}
-    {map && <button type="button" id="todas" aria-label={`${t("Mapa", "Map")} · ${all}`} title={all}>
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg>{t("Mapa", "Map")}
-    </button>}
     <a class="idioma" id={explore ? "idioma" : "lingua"} href={other} lang={lang} hreflang={lang} aria-label={`${lang.toUpperCase()} · ${language}`} title={language}>{lang.toUpperCase()}</a>
     <button class="abrir-menu" type="button" popovertarget="menu-site" aria-label="Menu" title="Menu">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
@@ -59,9 +58,7 @@ const routes = [
       {map && <details class="lista-ilhas"><summary>{t("Escolher ilha", "Choose island")}</summary>
         {ISLANDS.map(i => <a data-ir={i.id} href={root + "/" + i.id}>{i.name}</a>)}
       </details>}
-      <a data-destino="hoje" href={root + "/hoje" + suffix} aria-current={active("/hoje")}>{t("Hoje na minha ilha", "Today on my island")}</a>
       <a data-destino="util" href={root + "/util" + suffix} aria-current={active("/util")}>{phone}</a>
-      {!explore && <a class="trocar-lingua" href={other} lang={lang} hreflang={lang}>{language}</a>}
       {routes.map(([path, text]) => <a href={root + path} aria-current={active(path)}>{text}</a>)}
     </div>
   </nav>

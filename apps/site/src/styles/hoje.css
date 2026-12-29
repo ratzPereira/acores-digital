@@ -1,14 +1,18 @@
-.hoje-capa { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 1.5rem; }
-.hoje-capa h1 { font-size: clamp(2.75rem, 10vw, 5rem); line-height: 0.98; margin: 0 0 0.5rem; }
-.hoje-capa img { width: 100%; height: clamp(8rem, 23vw, 15rem); object-fit: contain; filter: drop-shadow(0 1.2rem 1.4rem #04151DB0); }
-.pagina #dia { font-size: clamp(1.05rem, 3vw, 1.3rem); color: #b6dce4; margin: 0; }
-.pagina .outra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 1rem 0 0; }
-.outra select { min-height: 3rem; padding: 0 0.9rem; border-radius: 0.75rem; border: 1px solid #F6F3EC80; background: var(--mar); color: inherit; font: inherit; }
+.hoje-capa { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: .5rem; align-items: center; }
+.hoje-capa h1 { font-size: clamp(1.7rem, 8vw, 4rem); line-height: 1.03; margin: 0 0 .4rem; text-wrap: balance; }
+.hoje-capa img { width: 100%; height: clamp(4rem, 16vw, 9rem); object-fit: contain; filter: drop-shadow(0 .75rem 1rem #04151db0); }
+.pagina #dia { font-size: clamp(.95rem, 3vw, 1.2rem); color: #b6dce4; margin: 0; }
+.pagina .outra { display: flex; flex-wrap: wrap; gap: .6rem; align-items: start; margin: .85rem 0 1rem; font-size: 1rem; }
+.outra select { flex: 1; min-height: 2.85rem; max-width: 100%; padding: 0 .6rem; border-radius: .75rem; border: 1px solid #a2edec4d; background: var(--mar); color: inherit; font: inherit; }
+.pagina .outra .indice { flex: 1; margin: 0; }
+.outra .indice[open] { flex-basis: 100%; }
+.outra .indice summary { min-height: 2.85rem; padding: .5rem .65rem; gap: .5rem; }
 #hoje { font-size: 1.1875rem; --nuvem: #D5E4E6; --sol: #FFD36B; --agua: #8FD3EE; }
-#hoje section { scroll-margin-top: 1rem; }
-#hoje h2 { font-size: clamp(1.75rem, 5.5vw, 2.375rem); }
-#hoje .avisos { margin-top: 1.5rem; }
+#hoje section, #resumo-hoje { scroll-margin-top: 1rem; }
+#hoje h2 { font-size: clamp(1.5rem, 5.5vw, 2rem); }
+#hoje :is(p, li) { text-wrap: pretty; }
 #hoje .avisos p { max-width: none; }
+#hoje .calmo { color: #d3ebed; font-size: 1rem; }
 .aviso { display: flex; gap: 0.9rem; align-items: center; margin: 0 0 0.75rem; padding: 0.9rem 1.1rem; border-radius: 0.9rem; line-height: 1.35; background: var(--nivel); color: #0B2530; }
 .aviso[data-nivel="yellow"] { --nivel: #F7D038; }
 .aviso[data-nivel="orange"] { --nivel: #FF9A3C; }
@@ -35,22 +39,36 @@
 .factos small { display: block; font-size: 1rem; letter-spacing: 0; font-weight: 450; margin-top: .3rem; line-height: 1.35; white-space: pre-line; }
 .factos [data-medida="sol"] dd { color: #ffe2a0; }
 .factos [data-medida="sol"] small { color: var(--texto); }
-.mar-hoje { grid-template-columns: repeat(auto-fit,minmax(min(100%, 8rem),1fr)); margin: .75rem 0 1rem; gap: .8rem; }
-.mar-hoje div { background: #115062; border: 0; border-radius: 1rem; padding: 1rem; }
-.mar-hoje dt { color: #a4f3e8; font-weight: 650; }
-.mar-hoje dd { font-size: 2rem; }
-.mar-hoje small { color: #d3e6ee; }
-.previsao-ilha { margin: 0 0 1rem; }
-.previsao-ilha::after { content: "→"; margin-left: .7rem; }
-#hoje section:not(.onde) > h2 { border-top: 1px solid #caefff33; padding-top: 1.8rem; margin-top: 2.25rem; }
+.factos.essenciais { grid-template-columns: repeat(auto-fit,minmax(min(100%, 5rem),1fr)); margin: .85rem 0 .65rem; gap: .6rem; }
+.essenciais dt { font-weight: 550; gap: .3rem; }
+.essenciais dd { font-size: clamp(1.15rem, 5vw, 1.75rem); }
+#hoje .origem { margin: 0; line-height: 1.35; color: #c3dce2; }
+#hoje details.tecnica { margin: 0; }
+#hoje .tecnica summary { background: none; color: #b1f5ed; padding: 0; font-size: 1rem; font-weight: 600; }
+.atalhos { display: flex; gap: .65rem; flex-wrap: wrap; margin-top: .3rem; }
+.atalhos a { font-size: 1rem; justify-content: center; padding-inline: .8rem; gap: .45rem; line-height: 1.2; text-wrap: balance; }
+.atalhos .postal { color: #092532; background: #99e9da; }
+.atalhos .postal:hover { background: #c3f6eb; }
+.previsao-ilha::after { content: "→"; }
+#hoje section:where(:not(.onde, #cartao, #natureza)) > h2 { border-top: 1px solid #caefff33; padding-top: 1.3rem; margin-top: 1.6rem; }
+#hoje #natureza > h2 { padding: 0; border: 0; margin: 1.5rem 0 .75rem; }
 #hoje .nota { margin-bottom: .35rem; }
 @media (max-width: 34rem) {
+  .pagina main:has(> .hoje-capa) { padding-top: 1rem; }
+  #hoje { font-size: 1.0625rem; }
+  .aviso { padding: .75rem; gap: .65rem; }
+  .aviso svg { width: 1.75rem; height: 1.75rem; }
+  .aviso strong { font-size: 1.15rem; }
+  .tempo-hoje .frase { margin: .5rem 0 .85rem; }
   .factos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-  .factos dt, .factos small { font-size: .9375rem; }
-  .mar-hoje div { padding: .8rem; }
-  .mar-hoje dd { font-size: 1.6rem; }
-  .mar-hoje > div:only-child { grid-column: 1 / -1; }
-  .previsao-ilha { display: flex; justify-content: space-between; font-size: 1rem; }
+  .factos dt, .factos small, #hoje .origem { font-size: .9375rem; }
+  .essenciais dt { flex-wrap: wrap; }
+  .atalhos a { flex: auto; }
+}
+@media (max-width: 24rem) {
+  .essenciais dt svg { display: none; }
+  .atalhos a { padding-inline: .6rem; }
+  .previsao-ilha::after { content: none; }
 }
 .onde { margin-top: 2.5rem; padding: 1.25rem clamp(1.1rem, 4vw, 1.75rem) 1.4rem; border-radius: 1.25rem; background: #F6F3EC; color: #0B2530; }
 #hoje .onde h2 { margin: 0 0 0.35rem; font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.15; }
@@ -79,12 +97,19 @@
 .linhas li { padding: 0.85rem 0; max-width: 46rem; }
 .linhas strong { font-size: 1.3125rem; line-height: 1.25; }
 .linhas a { display: block; min-height: 2.75rem; text-decoration: none; }
-.cartao { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); align-items: center; gap: 1.5rem 3rem; margin-top: 3.25rem; }
-#hoje .cartao h2 { margin-top: 0; }
-.cartao img { width: 100%; height: auto; border-radius: 1.25rem; box-shadow: 0 1.5rem 3rem #04151DB0; transform: rotate(2deg); }
-.cartao a { display: flex; }
-.cartao [hidden] { display: none; }
-.mandar { min-height: 3.75rem; padding: 0 2rem; margin: 0.5rem 0; border: 0; border-radius: 2rem; background: #FFD36B; color: #0B2530; font: 750 1.375rem "Schibsted Grotesk Variable", system-ui, sans-serif; cursor: pointer; }
+#cartao { margin: 1.25rem 0; padding: clamp(.8rem, 3vw, 1.5rem); background: #062431; border-radius: 1.25rem; }
+.titulo-postal, .formatos { display: flex; gap: .5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+#hoje .titulo-postal h2 { margin: 0; }
+.titulo-postal a { padding-block: .75rem; font-size: 1rem; }
+#cartao [hidden] { display: none; }
+.formatos { margin: .45rem auto 1rem; max-width: 25rem; background: #153d4e; border-radius: 2rem; padding: .25rem; }
+.formatos button, .mandar { font: inherit; font-size: 1rem; font-weight: 680; color: inherit; background: transparent; padding: .5rem; border: 0; border-radius: 2rem; cursor: pointer; min-height: 2.75rem; flex: 1; }
+.formatos [aria-pressed=true] { color: #092532; background: #99e9da; }
+.cartao { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1rem 2rem; }
+.cartao .nota { font-size: 1rem; white-space: pre-line; overflow-wrap: anywhere; }
+.cartao img { width: 100%; height: auto; border-radius: 1rem; justify-self: center; box-shadow: 0 .5rem 1rem #04151db0; }
+.cartao .toque, .mandar { display: flex; width: 100%; align-items: center; justify-content: center; text-align: center; font-size: 1rem; margin-top: .65rem; }
+.mandar { background: #ffd36b; color: #0b2530; min-height: 3rem; }
 .noite { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem 2rem; }
 .lua { width: clamp(6rem, 24vw, 10rem); filter: drop-shadow(0 0 1.5rem #FFF3CF40); }
 .ano { list-style: none; margin: 2rem 0; padding: 0; }
@@ -107,14 +132,8 @@
 #hoje summary::after { content: "+"; margin-left: 0.6rem; font-size: 1.5rem; line-height: 1; }
 #hoje details[open] summary::after { content: "−"; }
 @media (max-width: 34rem) {
-  .hoje-capa { display: block; }
-  .hoje-capa h1 { width: 65%; font-size: clamp(1.7rem, 8.6vw, 2.85rem); text-wrap: wrap; }
-  .hoje-capa img { position: absolute; top: 0; right: 0; width: 35%; height: 5rem; }
-  .pagina #dia { font-size: 1rem; padding-top: .3rem; }
-  .pagina .outra { margin-top: .65rem; font-size: 1rem; }
-  .outra select { min-height: 2.75rem; }
-  .cartao { grid-template-columns: 1fr; }
-  .cartao img { width: min(100%, 17rem); justify-self: center; }
+  .cartao { grid-template-columns: minmax(0, 1fr); }
+  .cartao img { width: min(100%, 22rem); }
   .noite { grid-template-columns: 1fr; }
   .meses li { font-size: 0.9375rem; }
 }
@@ -129,6 +148,8 @@
   border-radius: 1.25rem;
   overflow-wrap: anywhere;
 }
+.descoberta figure { margin: 0; }
+.descoberta figcaption { margin-top: .5rem; color: #c4dfe3; font-size: .9rem; line-height: 1.35; }
 .descoberta img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: .8rem; }
 #hoje .descoberta h3 { margin: 0 0 .55rem; font: 500 clamp(1.6rem, 5vw, 2rem)/1.08 Georgia, serif; letter-spacing: -.025em; text-wrap: balance; }
 #hoje .descoberta p { font-size: clamp(1rem, 3vw, 1.125rem); line-height: 1.5; color: #e2eff1; margin-bottom: .4rem; }
@@ -146,6 +167,9 @@
 #hoje .descoberta summary::after { font-size: 1.15rem; }
 .descoberta details a { display: flex; align-items: center; min-height: 2.75rem; padding: .45rem 0; line-height: 1.4; }
 .descoberta details div { border-top: 1px solid var(--linha); }
+@media (max-width: 43.99rem) {
+  #hoje .descoberta { margin-top: .75rem; background: none; padding: 0; }
+}
 @media (min-width: 44rem) {
   .descoberta { grid-template-columns: minmax(0, 42%) 1fr; gap: 1.6rem; align-items: center; }
   .descoberta img { aspect-ratio: 4 / 3; }

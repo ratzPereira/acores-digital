@@ -11,19 +11,20 @@ interface Props { island: Island }
 const { island } = Astro.props;
 ---
 <Pagina title={t(`${island.name}, hoje · Na Ilha`, `${island.name} today · Na Ilha`)}>
-  <div class="hoje-capa"><div><h1>{t(`${island.name}, hoje`, `${island.name} today`)}</h1><p id="dia"></p>
-    <p class="outra"><label for="ilha">{t("Outra ilha", "Another island")}</label><select id="ilha">{ISLANDS.map((i) => <option value={`${root}/hoje/${i.id}`} selected={i.id === island.id}>{i.name}</option>)}</select></p></div>
+  <div class="hoje-capa"><div><h1>{t(`${island.name}, hoje`, `${island.name} today`)}</h1><p id="dia"></p></div>
     <img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
-  <Indice label={t("O que há hoje na ilha", "On the island today")} links={[
+  <div class="outra">
+  <select id="ilha" aria-label={t("Escolher outra ilha", "Choose another island")}>{ISLANDS.map((i) => <option value={`${root}/hoje/${i.id}`} selected={i.id === island.id}>{i.name}</option>)}</select>
+  <Indice label={t("Índice", "Contents")} links={[
+    ["natureza", t("Natureza", "Nature")],
     ["miradouros", t("Miradouros", "Viewpoints")], ["merendas", t("Almoço ao ar livre", "Lunch outdoors")],
     ["ceu", t("Céu da noite", "Night sky")], ["trilhos", t("Trilhos", "Trails")],
-    ["festas", t("Festas", "Festivals")], ["natureza", t("Natureza", "Nature")],
-    ["util", t("Combustíveis e farmácia", "Fuel and pharmacy")], ["cartao", t("Cartão para o WhatsApp", "Card for WhatsApp")],
+    ["festas", t("Festas", "Festivals")], ["util", t("Combustíveis e farmácia", "Fuel and pharmacy")],
   ]} />
+  </div>
   <div id="hoje" data-ilha={island.id} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"} aria-busy="true"><p role="status">{t("A ver como está a ilha…", "Checking the island…")}</p></div>
   <Descobertas island={island.id} />
   <noscript><p>{t("Esta página precisa de JavaScript. Os avisos do tempo estão em", "This page needs JavaScript. Weather warnings are at")} <a href="https://www.ipma.pt/">ipma.pt</a>.</p></noscript>
-  <p><a class="toque" href={`${root}/${island.id}`}>{t("Ver a ilha no mapa", "See the island on the map")}</a></p>
 </Pagina>
 <script>
   import "../../scripts/hoje.ts";

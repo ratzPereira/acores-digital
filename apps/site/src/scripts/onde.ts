@@ -8,6 +8,7 @@ import { reachName, warningType, warningsFor } from "@acores/core/view";
 import { nextChange } from "./mudanca";
 import { ROUTE } from "../data/mapa";
 import { decimal, named, el } from "./dom.ts";
+import { clock } from "./sentidos.ts";
 import { SPAN, hourLabel, hourStart } from "./horas.ts";
 import { LEVEL, weatherAt, type Data } from "./painel.ts";
 import { beachAt, type Beach } from "./praia.ts";
@@ -24,6 +25,9 @@ const only = (data: Data, now: number): Data => ({ ...data, now: fresh(data.now,
 export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trail[], offset: number, now: number): Answer {
   const data = only(all, now), at = (o: number) => { const x = weatherAt(data, id, o, now); return { ...x, view: warningsFor(data.warnings, id, now, x.t) }; };
   const here = at(offset), { mood, why } = moodOf(here.w, here.light, here.view);
+  if (here.view.kind === "ilegivel" || here.view.stale) {
+    return { mood: "sem-dados", text: tr("Sugestões suspensas até confirmarmos os avisos.", "Suggestions paused until warnings are confirmed."), when: null, choices: [] };
+  }
   const moods = Array.from({ length: SPAN + 1 }, (_, o) => { const x = at(o); return moodOf(x.w, x.light, x.view).mood; });
   const label = (o: number) => hourLabel(hourStart(now) + o * H, o, now), end = (o: number) => azoresTime(new Date(hourStart(now) + o * H).toISOString());
   const opening = mood === "bem" || mood === "sem-dados" ? null : nextOpening(moods, offset + 1);
@@ -37,7 +41,6 @@ export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trai
       : mood === "noite" ? tr("É de noite.", "It is night.") : mood === "chuva" ? tr("Está a chover.", "It is raining.")
       : why === "aviso" ? tr(`Há um aviso ${LEVEL[level][0]}. É melhor ficares abrigado e longe da costa.`, `There is ${level === "red" ? "a red" : "an orange"} warning. Stay sheltered and away from the coast.`)
       : why === "trovoada" ? tr("Há trovoada. É melhor ficares dentro de casa.", "There is thunder. Better to stay indoors.") : tr("O vento está muito forte. É melhor ficares abrigado.", "The wind is very strong. Better to stay sheltered.");
-  if (here.view.kind === "ilegivel" || here.view.stale) return { mood, text, when, choices: [] };
     return { mood, text, when, choices: [] };
   }
   const shores = beaches.map((b) => ({ b, vira: b.vira, reach: data.sea ? beachAt(data, id, b, offset, now).reach : null }));
@@ -47,13 +50,14 @@ export function whereNow(all: Data, id: IslandId, beaches: Beach[], trails: Trai
     if (t.grau !== "fácil" || !t.minutos || (t.risco ?? 1) > 1) return false;
     const s = trailState(data.trails, t.codigo, now);
     if (s.kind !== "livre" || s.stale) return false;
+    if (data.warnings?.data.some(a => a.islands.includes(id) && Date.parse(a.start) < here.t + t.minutos! * 60_000 && Date.parse(a.end) > here.t)) return false;
     const w = walkWeather(hours?.hours ?? null, here.t, t.minutos);
     return daylightFor(hours?.sun ?? null, here.t, t.minutos)?.kind === "dia" && !!w && !w.rainAt && !w.storm && w.gust < 50;
   }).sort((a, b) => a.minutos! - b.minutos!).slice(0, calm.length ? 1 : 2);
   const text = [tr("Não chove.", "It is dry."),
     danger ? tr("Há um aviso para o mar: fica longe da costa.", "There is a sea warning: stay away from the coast.") : side ? tr(`O mar está mais calmo na costa ${side}.`, `The sea is calmer on the ${side === "norte" ? "north" : "south"} coast.`)
       : known && !calm.length ? tr("O mar está agitado à volta da ilha.", "The sea is rough around the island.") : !known && beaches.length ? tr("Não temos dados recentes do mar.", "We have no recent sea data.") : "",
-    here.view.kind === "ilegivel" || here.view.stale ? tr("Não conseguimos ler os avisos: vê em ipma.pt antes de sair.", "We could not read the warnings: check ipma.pt before going out.") : ""].filter(Boolean).join(" ");
+  ].filter(Boolean).join(" ");
   return { mood, text, when, choices: [
     ...calm.map(({ b, reach }) => ({ to: b.id, name: b.nome, why: reachName(reach!).short })),
     ...walks.map((t) => ({ to: TRAIL + t.id, name: t.nome, why: tr(`Trilho fácil, ${decimal(t.km)}\u00a0km, ${lasts(t.minutos!)}`, `Easy trail, ${decimal(t.km)}\u00a0km, ${lasts(t.minutos!)}`) })),
@@ -78,6 +82,15 @@ export function createWhere(data: Data, id: IslandId, beaches: Beach[], trails: 
 
 /** As nove ilhas numa folha: primeiro a minha, depois onde está bom. */
 export function fillWhere(box: HTMLElement, data: Data, beaches: Record<string, Beach[]>, trails: Record<string, Trail[]>, mine: IslandId | null, offset: number, now: number) {
+  const check = warningsFor(data.warnings, "terceira", now);
+  if (check.kind === "ilegivel" || check.stale) {
+    const time = data.warnings?.fetchedAt;
+    box.replaceChildren(el("h3", {}, tr("Avisos por confirmar", "Warnings unconfirmed")),
+      el("p", {}, time && Number.isFinite(Date.parse(time)) && tr(`Última leitura às ${clock(time, now)}. `, `Last checked at ${clock(time, now)}. `),
+        tr("As sugestões voltam quando houver uma leitura atual.", "Suggestions will return when we have fresh data.")),
+      el("a", { href: "https://www.ipma.pt/" }, tr("Ver avisos no IPMA", "Check IPMA warnings")));
+    return;
+  }
   const rows = ROUTE.map((id) => ({ id, a: whereNow(data, id, beaches[id] ?? [], trails[id] ?? [], offset, now) })).sort((x, y) => Number(y.id === mine) - Number(x.id === mine));
   const row = ({ id, a }: (typeof rows)[number]) => {
     const view = warningsFor(data.warnings, id, now, offset ? hourStart(now) + offset * H : now), top = view.kind === "ativos" ? view.active[0]! : null;

@@ -13,14 +13,15 @@ const RANK = { yellow: 1, orange: 2, red: 3 } as const;
 
 /** "Não conseguimos ler" e "sem avisos" são estados diferentes. Sempre. `at` é a hora a mostrar; a idade dos dados conta-se sempre de agora. */
 export function warningsFor(file: File<Warning[]> | null, island: IslandId, now: number, at = now): WarningView {
-  if (!file || !Array.isArray(file.data)) return { kind: "ilegivel" };
+  if (!file || !Array.isArray(file.data) || !Number.isFinite(Date.parse(file.fetchedAt)) ||
+      !Number.isFinite(Date.parse(file.staleAfter))) return { kind: "ilegivel" };
   // passadas doze horas, uma lista sem nada não prova que não haja avisos novos; um que ainda esteja dentro do prazo continua a contar
   const expired = now - Date.parse(file.fetchedAt) > 12 * 3_600_000;
   const active = file.data
     .filter((w) => w.islands.includes(island) && Date.parse(w.start) <= at && at < Date.parse(w.end))
     .sort((a, b) => RANK[b.level] - RANK[a.level]);
   if (expired && !active.length) return { kind: "ilegivel" };
-  return { kind: active.length ? "ativos" : "nenhum", stale: now > Date.parse(file.staleAfter), fetchedAt: file.fetchedAt, active };
+  return { kind: active.length ? "ativos" : "nenhum", stale: now >= Date.parse(file.staleAfter) || now < Date.parse(file.fetchedAt), fetchedAt: file.fetchedAt, active };
 }
 
 /** Pelos valores medidos, porque o código do modelo por vezes diz "limpo" com o céu coberto. */

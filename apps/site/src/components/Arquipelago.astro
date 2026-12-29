@@ -96,6 +96,7 @@ const at = (id: IslandId, lat: number, lon: number) =>
       </button>
       <label for="hora">{t("Vê o arquipélago", "See the islands")} <strong id="hora-texto">{t("agora", "now")}</strong></label>
       <input id="hora" type="range" min="0" max="24" step="1" value="0" />
+      <div id="marcas-mapa" role="group" aria-label={t("Saltar para uma hora", "Jump to an hour")}></div>
     </section>
     <dialog id="escolher-trilho" aria-labelledby="trilhos-proximos">
       <div class="folha"><div class="cabeca"><h2 id="trilhos-proximos">{t("Trilhos nesta zona", "Trails in this area")}</h2><button class="fechar" type="button">{t("Fechar", "Close")}</button></div><div id="vizinhos"></div></div>

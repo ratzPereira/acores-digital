@@ -7,7 +7,7 @@ import { skyText, warningType, warningsFor, worstSea } from "@acores/core/view";
 import { euros, fuelAt, fuelIsCurrent, monthName } from "@acores/core/useful";
 import fuel from "../../../../content/combustiveis.json";
 import boxes from "../data/ilhas.json";
-import { ROUTE } from "../data/mapa";
+import { COLOURS, ROUTE } from "../data/mapa";
 import { HOME, WHOLE, createCamera, type View } from "./camara.ts";
 import type { createScene, Item } from "./cena.ts";
 import { clearMosaic, drawMosaic, metresAcross } from "./mosaico.ts";
@@ -41,6 +41,16 @@ let saved: string | null = null;
 let open: IslandId | null = null;
 /** Horas a partir de agora que o site está a mostrar. */
 let offset = 0;
+const memory = "na-ilha:previsao";
+let selectedTime = 0;
+// Guardar uma hora absoluta apenas durante a navegação no mesmo separador.
+try {
+  if (location.hash === "#previsao" || document.referrer.startsWith(location.origin + "/") ||
+    (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type === "back_forward") {
+    const at = Number(sessionStorage.getItem(memory));
+    if (at > Date.now() && at <= Date.now() + SPAN * 3_600_000) selectedTime = at;
+  } else sessionStorage.removeItem(memory);
+} catch { /* armazenamento opcional */ }
 let slices: Record<string, Slice> | null = null;
 let board: { nodes: HTMLElement[]; set(offset: number): void; stop(): void } | null = null;
 let beaches: Beaches | null = null;
@@ -172,8 +182,12 @@ function switchTongue() {
 }
 
 const expandPanel = $("#alargar"), menu = $("#menu-site");
+function coverMap() {
+  scene?.cover(tall() && expandPanel.getAttribute("aria-expanded") === "true");
+}
 function expand(value: boolean) {
   expandPanel.setAttribute("aria-expanded", String(value));
+  coverMap();
   expandPanel.setAttribute("aria-label", value ? tr("Recolher painel", "Collapse panel") : tr("Expandir painel", "Expand panel"));
 }
 expandPanel.addEventListener("click", () => expand(expandPanel.getAttribute("aria-expanded") !== "true"));
@@ -183,9 +197,10 @@ function show(id: IslandId | null, ms: number, b: string | null = null) {
   else if (id !== open) tab = "tempo";
   app.dataset.vista = tab;
   open = id;
+  app.style.setProperty("--ilha", id ? COLOURS[id] : "#88e3d7");
   beach = id && b && (pinOf(id, b) || crossingOf(id, b)) ? b : null;
   switchTongue();
-  expand(false);
+  expand(!!id && !beach && location.hash === "#previsao");
   updateDestinations(id, id ? nameOf(id) : "");
   app.classList.toggle("na-praia", beach !== null);
   app.classList.toggle("perto", id !== null);
@@ -311,18 +326,28 @@ function paintTravel() {
 }
 const time = $<HTMLInputElement>("#hora"), timeText = $("#hora-texto"), timeBox = $(".tempo");
 function setupTime(now: number) {
-  const list = upcoming(data.hours?.data ?? null, "terceira", now);
+  const list = upcoming(data.hours && now < Date.parse(data.hours.staleAfter) ? data.hours.data : null, "terceira", now);
   timeBox.hidden = !list.length;
   if (!list.length) { offset = 0; return; }
   const last = Math.min(SPAN, list.length - 1), sun = data.hours!.data.find((x) => x.island === "terceira")!.sun;
-  offset = Math.min(offset, last);
+  offset = selectedTime ? Math.max(0, Math.round((selectedTime - hourStart(now)) / 3_600_000)) : 0;
+  if (offset > last) offset = 0;
   time.max = String(last);
   time.style.setProperty("--dia", daylight(sun, hourStart(now), last, "#0A1E28", "#8FC3CB"));
+  const jumps = [0, Math.round(last / 3), Math.round(last * 2 / 3), last];
+  $("#marcas-mapa").replaceChildren(...Array.from(new Set(jumps), h => {
+    const button = el("button", { type: "button", "data-h": String(h),
+      "aria-label": h ? `+${h} h, ${hourLabel(Date.parse(list[h]!.time), h, now)}` : tr("Voltar a agora", "Back to now") },
+      h ? `+${h} h` : tr("Agora", "Now"));
+    button.onclick = () => setHour(h);
+    return button;
+  }));
   label(now);
 }
 function label(now: number) {
   const s = hourLabel(hourStart(now) + offset * 3_600_000, offset, now);
   time.value = String(offset);
+  for (const jump of timeBox.querySelectorAll<HTMLElement>("[data-h]")) jump.setAttribute("aria-pressed", String(Number(jump.dataset.h) === offset));
   time.setAttribute("aria-valuetext", s);
   timeText.textContent = s;
   $("#abrir-hora span").textContent = offset ? azoresTime(new Date(hourStart(now) + offset * 3_600_000).toISOString()) : tr("Agora", "Now");
@@ -331,13 +356,15 @@ function label(now: number) {
 let queued = 0;
 function setHour(h: number) {
   offset = h;
+  selectedTime = h ? hourStart(Date.now()) + h * 3_600_000 : 0;
+  try { sessionStorage.setItem(memory, String(selectedTime)); } catch { /* opcional */ }
   queued ||= requestAnimationFrame(() => { queued = 0; const now = Date.now(); paint(now); label(now); if (open) board?.set(offset); });
 }
 time.addEventListener("input", () => setHour(Number(time.value)));
 
 function render() {
   const now = Date.now();
-  if (loaded) { paint(now); setupTime(now); }
+  if (loaded) { setupTime(now); paint(now); }
   const home = mine.get();
   if (sheet.open) fillWhere($("#onde-lista"), data, beaches ?? {}, trails ?? {}, home, offset, now);
   for (const link of document.querySelectorAll<HTMLAnchorElement>("#minha, #minha-menu")) {
@@ -402,7 +429,8 @@ function render() {
     } };
     // cabeçalho e avisos ficam sempre; por baixo, uma vista de cada vez
     const [title, phrase, alerts, ...rest] = main.nodes as [HTMLElement, HTMLElement, HTMLElement, ...HTMLElement[]];
-    const views = { tempo: el("div", {}, where.node, ...rest, alertsFor(id, nameOf(id))), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)), festas: el("div", {}, ...feastList(id, now, data.bullfights)) };
+    const views = { tempo: el("div", { class: "previsao-ilha" }, ...rest, alertsFor(id, nameOf(id))), praias: el("div", {}, ...list.nodes), trilhos: el("div", {}, ...trailList(data, id, trails?.[id] ?? [], now)), viajar: el("div", {}, ...travelList(id)), festas: el("div", {}, ...feastList(id, now, data.bullfights)) };
+    views.tempo.querySelector(".horas")!.after(where.node);
     const pick = (t: typeof tab) => {
       tab = t;
       app.dataset.vista = t;
@@ -458,27 +486,49 @@ function usefulLinks(id: IslandId, now: number) {
     el("a", { class: "so-telemovel", href: `${EN ? "" : "/en"}/${id}`, lang: EN ? "pt" : "en", hreflang: EN ? "pt" : "en" }, el("strong", {}, EN ? "Português" : "English"), el("span", {}, EN ? "Ver esta ilha em português" : "See this island in English")));
 }
 
+let generation = 0, expiry = 0;
+const unconfirmed = (file: File<Warning> | null) => file && { ...file, staleAfter: new Date(0).toISOString() };
+
+function trackWarnings() {
+  clearTimeout(expiry);
+  const now = Date.now(), limit = Date.parse(data.warnings?.staleAfter ?? "");
+  const deadlines = [hourStart(now) + 3_600_000, limit,
+    ...(data.warnings?.data ?? []).flatMap(w => [Date.parse(w.start), Date.parse(w.end)])];
+  const next = Math.min(...deadlines.filter(time => time > now));
+  expiry = window.setTimeout(() => {
+    render();
+    trackWarnings();
+    if (next === limit && navigator.onLine) void load();
+  }, next - now + 10);
+}
 async function load() {
+  const request = ++generation;
   const read = async <T>(file: string): Promise<File<T> | null> => {
     try {
-      const res = await fetch(`${app.dataset.url}/${file}`, { cache: "no-cache" });
+      const res = await fetch(`${app.dataset.url}/${file}`, { cache: "no-cache", signal: AbortSignal.timeout(15000) });
       const body = await res.json();
+      if (request !== generation) return null;
       if (file === "now.json") saved = res.headers.get("x-guardado") ? body.fetchedAt : null;
+      if (file === "warnings.json" && (res.headers.get("x-guardado") || res.headers.get("x-dados-antigos"))) body.staleAfter = new Date(0).toISOString();
       return res.ok && Array.isArray(body?.data) ? body : null;
     } catch { return null; }
   };
   // Na primeira abertura do mapa, o tempo e os avisos aparecem logo, sem esperar pelo resto.
   const first = [read<Now>("now.json"), read<Warning>("warnings.json")] as const;
-  if (!loaded && !open) void Promise.all(first).then(([now, warnings]) => { if (!loaded && !open && now && warnings) { data = { ...data, now, warnings }; paint(Date.now()); } });
+  if (!loaded && !open) void Promise.all(first).then(([now, warnings]) => { if (request === generation && !loaded && !open && now && warnings) { data = { ...data, now, warnings }; paint(Date.now()); } });
   const [now, hours, sea, warnings, forecast, quakes, felt, closed] = await Promise.all([
     first[0], read<Hours>("hours.json"), read<Sea>("sea.json"), first[1], read<DailyForecast>("forecast.json"), read<Quake>("quakes.json"), read<Felt>("felt.json"), read<TrailStatus>("trails.json"), loadReports()]);
   const fights = features.touradas ? await read<Bullfight>("bullfights.json") : null;
+  if (request !== generation) return;
   // Se uma leitura falhar, fica a anterior: a hora continua à vista e passa sozinha a "pode ter mudado".
-  data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? data.warnings, forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes, felt: felt ?? data.felt, trails: closed ?? data.trails, bullfights: fights ?? data.bullfights ?? null };
+  data = { now: now ?? data.now, hours: hours ?? data.hours, sea: sea ?? data.sea, warnings: warnings ?? unconfirmed(data.warnings), forecast: forecast ?? data.forecast, quakes: quakes ?? data.quakes, felt: felt ?? data.felt, trails: closed ?? data.trails, bullfights: fights ?? data.bullfights ?? null };
   const early = trails === null;
   [slices, beaches, trails] = await Promise.all([slices ?? import("../data/cortes.json").then((m) => m.default, () => null),
     beaches ?? import("../data/praias.json").then((m) => m.default as Beaches, () => null), trails ?? import("../data/trilhos.json").then((m) => m.default as unknown as Trails, () => null)]);
+  if (request !== generation) return;
+  if (!navigator.onLine) data.warnings = unconfirmed(data.warnings);
   loaded = true;
+  trackWarnings();
   render();
   if (early) mosaic(); // só agora se sabe onde são as praias
   if (early && open && trailOf(open, beach)) camera.fly(aim(), 600); // só agora se sabe o tamanho do trilho
@@ -496,7 +546,7 @@ timeButton.onclick = () => toggleTime(timeButton.getAttribute("aria-expanded") !
 document.addEventListener("pointerdown", e => { if (!timeBox.contains(e.target as Node)) toggleTime(false); });
 timeBox.addEventListener("keydown", e => { if (e.key === "Escape") { toggleTime(false); timeButton.focus(); } });
 timeBox.addEventListener("focusout", e => { if (e.relatedTarget instanceof Node && !timeBox.contains(e.relatedTarget)) toggleTime(false); });
-const credits = $(".app > footer details"), compact = matchMedia("(max-height: 550px), (orientation: portrait) and (max-height: 760px), (max-width: 380px), (orientation: landscape) and (max-width: 980px)");
+const credits = $(".app > footer details"), compact = matchMedia("(max-height: 550px), (orientation: portrait), (max-width: 980px)");
 const moveCredits = () => (compact.matches ? menu : $(".app > footer")).append(credits);
 compact.addEventListener("change", moveCredits);
 moveCredits();
@@ -534,8 +584,19 @@ new ResizeObserver(() => { camera.fly(aim(), 0); if (loaded && open) { paintBeac
 
 { const [i, b] = fromUrl(); show(i, 0, b); }
 const ready = load();
+addEventListener("resize", coverMap);
+addEventListener("offline", () => {
+  saved = data.now?.fetchedAt ?? null;
+  data.warnings = unconfirmed(data.warnings);
+  if (loaded) render();
+});
+addEventListener("online", () => void load());
 setInterval(() => { if (!document.hidden) void load(); }, 5 * 60_000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) void load(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  if (loaded) { render(); trackWarnings(); }
+  void load();
+});
 // o mar e as nuvens são o mais pesado da página: vêm depois do tempo e dos avisos
 await ready;
 scene = await import("./cena.ts").then((m) => m.createScene({
@@ -544,4 +605,5 @@ scene = await import("./cena.ts").then((m) => m.createScene({
   focus: () => (open ? ROUTE.indexOf(open) : null),
 })).catch(() => null);
 app.classList.toggle("com-mar", scene !== null);
+coverMap();
 scene?.refresh();

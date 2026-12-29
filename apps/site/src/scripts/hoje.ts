@@ -15,6 +15,8 @@ import { skyText, windForce } from "@acores/core/view";
 import fuel from "../../../../content/combustiveis.json";
 import places from "../data/passeios.json";
 import { decimal, el, named } from "./dom.ts";
+import { hourStart } from "./horas.ts";
+import { nextChange } from "./mudanca.ts";
 import { createWhere, type Answer } from "./onde.ts";
 import { canVisit, chooseStory } from "./descoberta.ts";
 import { skyIcon } from "./icones";
@@ -34,16 +36,16 @@ const { miradouros, parques } = places[id] as unknown as { miradouros: ViewPoint
 const longDay = (day: string) => new Intl.DateTimeFormat(LOCALE, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(`${day}T12:00:00Z`));
 const metres = (m: number) => `${m.toLocaleString(LOCALE)}\u00a0m`;
 const map = (s: Spot) => `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=16/${s.lat}/${s.lon}`;
-const fresh = <T>(f: File<T> | null, now: number) => (f && now <= Date.parse(f.staleAfter) ? f : null);
+const fresh = <T>(f: File<T> | null, now: number) => (f && Date.parse(f.fetchedAt) <= now && now < Date.parse(f.staleAfter) ? f : null);
 const section = (key: string, title: string, ...children: (Node | string | null | false | undefined)[]) => el("section", { id: key, "aria-labelledby": `t-${key}` }, el("h2", { id: `t-${key}` }, title), ...children);
 
 /** As primeiras à vista e as outras a um toque: no telemóvel, dezasseis seguidas escondiam o resto da página. */
 function shortList(items: HTMLElement[], more: string): HTMLElement[] {
-  if (items.length <= 7) return [el("ul", { class: "sitios" }, ...items)];
-  return [el("ul", { class: "sitios" }, ...items.slice(0, 5)), el("details", {}, el("summary", {}, more), el("ul", { class: "sitios" }, ...items.slice(5)))];
+  if (items.length <= 3) return [el("ul", { class: "sitios" }, ...items)];
+  return [el("ul", { class: "sitios" }, ...items.slice(0, 2)), el("details", {}, el("summary", {}, more), el("ul", { class: "sitios" }, ...items.slice(2)))];
 }
 
-/** O resto do dia numa frase: quando chove, e até onde sobe a temperatura. */
+/** A chuva prevista para o resto do dia, numa frase. */
 export function dayAhead(hours: Hours["hours"] | null, now: number): string | null {
   const day = azoresDay(now), left = (hours ?? []).filter((h) => Date.parse(h.time) + H > now && azoresDay(Date.parse(h.time)) === day);
   if (left.length < 2) return null;
@@ -81,25 +83,37 @@ function labelMetric(dt: HTMLElement) {
 function weather(data: Today, now: number) {
   const at = weatherAt(data, id, 0, now), { w } = at, today = data.forecast?.data.find((d) => d.island === id && d.date === azoresDay(now)), hours = fresh(data.hours, now)?.data.find((h) => h.island === id);
   const sea = fresh(data.sea, now) ? at.sea.filter((s) => s.height !== null) : [];
-  const ahead = dayAhead(hours?.hours ?? null, now);
+  const ahead = nextChange(hours?.hours ?? [], hourStart(now)) ?? dayAhead(hours?.hours ?? null, now);
   const place = ISLANDS.find((i) => i.id === id)!.ipmaPlace;
   const fact = (metric: string, name: string, value: string, more = "") => el("div", { "data-medida": metric }, el("dt", {}, name), el("dd", {}, value, more && el("small", {}, more)));
   const sun = hours?.sun.find((s) => azoresDay(Date.parse(s.sunset)) === azoresDay(now));
-  const report = el("div", { class: "tempo-hoje" },
+  const coast = (side: "norte" | "sul") => {
+    const wave = sea.find(s => s.coast === side);
+    return fact("onda", side === "norte" ? tr("Mar a norte", "North coast") : tr("Mar a sul", "South coast"),
+      wave ? `${decimal(wave.height!)} m` : tr("sem dados", "no data"));
+  };
+  const details = [
+    today && today.tMin !== null && today.tMax !== null && fact("dia", tr("Hoje", "Today"), tr(`${Math.round(today.tMin)}° a ${Math.round(today.tMax)}°`, `${Math.round(today.tMin)}° to ${Math.round(today.tMax)}°`)),
+    sun && fact("sol", tr("Pôr do sol", "Sunset"), azoresTime(sun.sunset), tr(`nasceu às ${azoresTime(sun.sunrise)}`, `rose at ${azoresTime(sun.sunrise)}`)),
+    ...airDetails(w),
+    ...sea.map(s => fact("onda", s.coast === "norte" ? tr("Ao largo · norte", "Offshore, north") : tr("Ao largo · sul", "Offshore, south"),
+      s.seaTemp !== null ? tr(`Água a ${Math.round(s.seaTemp)}°`, `Water ${Math.round(s.seaTemp)}°`) : `${decimal(s.height!)} m`, waveDetails(s))),
+  ];
+  const report = el("div", { class: "tempo-hoje", id: "resumo-hoje" },
     w ? el("p", { class: "grande" }, skyIcon(w, at.light === "noite"), `${Math.round(w.temp)}°`, el("span", {}, capital(skyText(w)))) : el("p", {}, tr("Não temos dados recentes do tempo.", "We have no recent weather data.")),
     ahead && el("p", { class: "frase" }, ahead),
-    el("dl", { class: "factos" },
-      today && today.tMin !== null && today.tMax !== null && fact("dia", tr("Hoje", "Today"), tr(`${Math.round(today.tMin)}° a ${Math.round(today.tMax)}°`, `${Math.round(today.tMin)}° to ${Math.round(today.tMax)}°`)),
-      w && fact("vento", tr("Vento", "Wind"), capital(windForce(w.wind)), `${Math.round(w.wind)} km/h`),
-      sun && fact("sol", tr("Pôr do sol", "Sunset"), azoresTime(sun.sunset), tr(`nasceu às ${azoresTime(sun.sunrise)}`, `rose at ${azoresTime(sun.sunrise)}`)),
-      ...airDetails(w)),
-    el("dl", { class: "factos mar-hoje" },
-      ...(sea.length ? sea.map((s) => fact("onda", s.coast === "norte" ? tr("Ao largo · norte", "Offshore, north") : tr("Ao largo · sul", "Offshore, south"), `${decimal(s.height!)} m`,
-        [s.seaTemp !== null && tr(`água a ${Math.round(s.seaTemp)}°`, `water ${Math.round(s.seaTemp)}°`), waveDetails(s)].filter(Boolean).join("\n"))) : [fact("onda", tr("Mar", "Sea"), tr("sem dados", "no data"))])),
-    el("a", { class: "toque previsao-ilha", href: `${ROOT}/${id}` }, tr("Ver previsão e mar no mapa", "See weather and sea on the map")),
-    at.source && el("p", { class: "nota" }, `Open-Meteo · ${weatherNote(at, place, now)}.`),
-    sea.length > 0 && data.sea && el("p", { class: "nota" }, tr(`Mar ao largo · Open-Meteo, ${collected(data.sea, now)}.`, `Offshore sea · Open-Meteo, ${collected(data.sea, now)}.`)),
-    today && data.forecast && el("p", { class: "nota" }, tr(`Mínima e máxima · IPMA, ${collected(data.forecast, now)}.`, `Low and high · IPMA, ${collected(data.forecast, now)}.`)));
+    el("dl", { class: "factos essenciais" },
+      fact("vento", tr("Vento", "Wind"), w ? `${Math.round(w.wind)} km/h` : tr("sem dados", "no data")),
+      coast("norte"), coast("sul")),
+    at.source && el("p", { class: "nota origem" }, `Open-Meteo · ${weatherNote(at, place, now)}.`),
+    (w || details.some(Boolean)) && el("details", { class: "tecnica" },
+      el("summary", {}, tr("Detalhes do tempo e do mar", "Weather and sea details")),
+      el("dl", { class: "factos" }, w && fact("vento", tr("Vento", "Wind"), capital(windForce(w.wind)), tr(`rajadas de ${Math.round(w.gust)} km/h`, `gusts of ${Math.round(w.gust)} km/h`)), ...details),
+      sea.length > 0 && data.sea && el("p", { class: "nota" }, tr(`Mar ao largo · Open-Meteo, ${collected(data.sea, now)}.`, `Offshore sea · Open-Meteo, ${collected(data.sea, now)}.`)),
+      today && data.forecast && el("p", { class: "nota" }, tr(`Mínima e máxima · IPMA, ${collected(data.forecast, now)}.`, `Low and high · IPMA, ${collected(data.forecast, now)}.`))),
+    el("div", { class: "atalhos" },
+      el("a", { class: "toque previsao-ilha", href: `${ROOT}/${id}#previsao` }, tr("Perfil e previsão", "Profile and forecast")),
+      el("a", { class: "toque postal", href: "#cartao", "aria-controls": "cartao" }, tr("Ver postal", "Preview card"))));
   report.querySelectorAll<HTMLElement>(".factos dt").forEach(labelMetric);
   return report;
 }
@@ -157,8 +171,11 @@ function lunch(data: Today, now: number) {
   const today = azoresDay(now), hour = Number(azoresTime(new Date(now).toISOString()).slice(0, 2)), day = hour < 14 ? today : addDays(today, 1), name = day === today ? tr("hoje", "today") : tr("amanhã", "tomorrow");
   const hours = fresh(data.hours, now)?.data.find((h) => h.island === id)?.hours.filter((h) => azoresDay(Date.parse(h.time)) === day && ["12", "13", "14"].includes(azoresTime(h.time).slice(0, 2))) ?? [];
   const rain = hours.reduce((s, h) => s + h.rain, 0), gust = Math.max(0, ...hours.map((h) => h.gust)), storm = hours.some((h) => h.code >= 95);
-  const verdict = !hours.length ? tr("Não temos previsão para a hora do almoço.", "We have no forecast for lunchtime.") : storm ? tr(`Ao almoço ${name} pode haver trovoada. Fica por casa.`, `There may be thunder at lunchtime ${name}. Stay in.`) : rain >= 0.3 ? tr(`Ao almoço ${name} deve chover. Escolhe mesas cobertas.`, `Rain is likely at lunchtime ${name}. Choose covered tables.`)
-    : gust >= 50 ? tr(`Ao almoço ${name} não deve chover, mas há vento forte.`, `It should be dry at lunchtime ${name}, but very windy.`) : tr(`Ao almoço ${name} está bom para comer na rua: ${Math.round(hours[Math.floor(hours.length / 2)]!.temp)}° e sem chuva.`, `Lunchtime ${name} looks good for eating outside: ${Math.round(hours[Math.floor(hours.length / 2)]!.temp)}° and dry.`);
+  const verdict = !hours.length ? tr("Não temos previsão para a hora do almoço.", "We have no forecast for lunchtime.")
+    : storm ? tr(`Ao almoço ${name} pode haver trovoada.`, `There may be thunder at lunchtime ${name}.`)
+    : rain >= 0.3 ? tr(`Ao almoço ${name} deve chover.`, `Rain is likely at lunchtime ${name}.`)
+    : gust >= 50 ? tr(`Ao almoço ${name} não deve chover, mas há vento forte.`, `It should be dry at lunchtime ${name}, but very windy.`)
+    : tr(`Ao almoço ${name} preveem-se ${Math.round(hours[Math.floor(hours.length / 2)]!.temp)}° e tempo seco.`, `Lunchtime ${name} should be dry and ${Math.round(hours[Math.floor(hours.length / 2)]!.temp)}°.`);
   const sunday = data.forecast?.data.find((d) => d.island === id && d.date > day && new Date(`${d.date}T12:00:00Z`).getUTCDay() === 0), sky = sunday && weatherName(sunday.weatherType);
   const holiday = feastsFor(id, now, 2).some((f) => f.dia === day && !f.costuma && (f.tipo === "nacional" || f.tipo === "regional"));
   const rank = (k: string) => ["horas", "sempre", "militar", "sem-dados", "encerrado"].indexOf(k);
@@ -253,26 +270,112 @@ function markPlace() {
   }
   return target;
 }
-addEventListener("hashchange", markPlace);
+const share = createShare(id);
+function followAnchor() {
+  const target = markPlace();
+  const open = target === share.node;
+  share.show(open);
+  if (open) share.node.focus({ preventScroll: true });
+  if (target?.id === "resumo-hoje") box.querySelector<HTMLAnchorElement>(".postal")?.focus({ preventScroll: true });
+  target?.scrollIntoView({ block: target.matches(".sitios li") ? "center" : "start" });
+}
+addEventListener("hashchange", () => { if (box.getAttribute("aria-busy") === "false") followAnchor(); });
 
-async function load() {
-  const read = async <T>(file: string): Promise<File<T> | null> => { try { const r = await fetch(`${box.dataset.url}/${file}`, { cache: "no-cache" }), b = await r.json(); return r.ok && Array.isArray(b?.data) ? b : null; } catch { return null; } };
-  const [now, hours, sea, warnings, forecast, trails, clouds, bullfights, beaches, paths] = await Promise.all([read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<TrailStatus>("trails.json"), read<Airport>("clouds.json"),
-    features.touradas && id === "terceira" ? read<Bullfight>("bullfights.json") : null, import("../data/praias.json").then((m) => m.default as unknown as Record<string, Beach[]>, () => null), import("../data/trilhos.json").then((m) => m.default as unknown as Record<string, Trail[]>, () => null)]);
-  const data: Today = { now, hours, sea, warnings, forecast, trails, clouds, bullfights, quakes: null as File<Quake> | null, felt: null as File<Felt> | null }, t = Date.now();
-  const where = createWhere(data, id, beaches?.[id] ?? [], paths?.[id] ?? [], "h2");
+let latest: Today | undefined, beaches: Beach[] = [], paths: Trail[] | null = null;
+let refresh: number, sequence = 0, last = 0;
+const announcements = el("div", { class: "avisos", "aria-live": "polite" });
+const summary = el("div");
+const rest = el("div");
+
+// Manter os detalhes abertos e o foco quando uma leitura envelhece.
+function replaceContent(parent: HTMLElement, ...nodes: HTMLElement[]) {
+  const old = [...parent.querySelectorAll("details")];
+  const focus = document.activeElement;
+  const selector = "a, button, summary";
+  const index = [...parent.querySelectorAll(selector)].findIndex(n => n === focus);
+  parent.replaceChildren(...nodes);
+  parent.querySelectorAll("details").forEach((d, i) => { d.open = !!old[i]?.open; });
+  if (index >= 0) {
+    const next = parent.querySelectorAll<HTMLElement>(selector)[index];
+    if (next && next.textContent === focus?.textContent) next.focus({ preventScroll: true });
+  }
+}
+
+function render() {
+  if (!latest) return;
+  const t = Date.now(), first = box.getAttribute("aria-busy") === "true";
+  const data = latest, warnings = data.warnings;
+  const where = createWhere(data, id, beaches, paths ?? [], "h2");
   const seasonal = pair.find(s => s.months.includes(Number(azoresDay(t).slice(5, 7))));
   const conditions = where.set(0, t, seasonal?.key.split("/trilho/")[1]);
-  const jump = location.hash && box.getAttribute("aria-busy") === "true";
-  const kept = jump || document.activeElement?.closest("#hoje") ? null : scrollY;
-  box.replaceChildren(el("div", { class: "avisos" }, ...warningBlocks(warnings, id, t, 0, t)), weather(data, t), where.node, views(data, t), lunch(data, t), tonight(data, t), trailsToday(data, paths?.[id] ?? null, t), events(data, t), nature(t, data, conditions, paths?.[id] ?? []), handy(t), createShare(data, id, t));
-  box.setAttribute("aria-busy", "false");
-  const target = markPlace();
-  if (kept !== null) scrollTo(0, kept);
-  else target?.scrollIntoView({ block: target.matches(".sitios li") ? "center" : "start" });
+  const story = nature(t, data, conditions, paths ?? []);
+  const alerts = warningBlocks(warnings, id, t, 0, t);
+  if (announcements.textContent !== alerts.map(n => n.textContent).join("")) announcements.replaceChildren(...alerts);
+  const report = weather(data, t);
+  if (conditions.when && conditions.when === report.querySelector(".frase")?.textContent) {
+    where.node.querySelector("p")!.textContent = conditions.text;
+  }
+  replaceContent(summary, report);
+  // O aviso e a próxima mudança já estão no resumo. Só repetir o painel se trouxer locais.
+  replaceContent(rest, story, ...(conditions.choices.length ? [where.node] : []),
+    views(data, t), lunch(data, t), tonight(data, t), trailsToday(data, paths, t), events(data, t), handy(t));
+  share.update(data, story);
+  document.querySelector("#dia")!.textContent = capital(longDay(azoresDay(t)));
+  if (first) {
+    box.replaceChildren(announcements, summary, share.node, rest);
+    box.setAttribute("aria-busy", "false");
+    if (location.hash) followAnchor();
+  } else markPlace();
+
+  // As horas de início e fim dos avisos não têm de coincidir com a hora inteira.
+  const deadlines = [hourStart(t) + H,
+    ...[warnings, data.now, data.hours, data.sea, data.trails, data.clouds].map(f => f ? Date.parse(f.staleAfter) : 0),
+    ...(warnings?.data ?? []).flatMap(w => [Date.parse(w.start), Date.parse(w.end)]),
+    ...(data.hours?.data.find(h => h.island === id)?.sun ?? []).flatMap(s => [Date.parse(s.sunrise), Date.parse(s.sunset)]),
+  ].filter(time => time > t);
+  clearTimeout(refresh);
+  refresh = window.setTimeout(() => {
+    render();
+    if (navigator.onLine && Date.now() - last >= 600_000) void load();
+  }, Math.min(600_000, Math.min(...deadlines) - t + 1));
+}
+
+async function load() {
+  const request = ++sequence;
+  const read = async <T>(file: string): Promise<File<T> | null> => {
+    try {
+      const r = await fetch(`${box.dataset.url}/${file}`, { cache: "no-cache", signal: AbortSignal.timeout(10_000) });
+      const b = await r.json();
+      if (file === "warnings.json" && (r.headers.get("x-guardado") || r.headers.get("x-dados-antigos"))) b.staleAfter = new Date(0).toISOString();
+      return r.ok && Array.isArray(b?.data) && Number.isFinite(Date.parse(b.fetchedAt)) && Number.isFinite(Date.parse(b.staleAfter)) ? b : null;
+    } catch { return null; }
+  };
+  const [now, hours, sea, warnings, forecast, trails, clouds, bullfights, shores, routes] = await Promise.all([read<Now>("now.json"), read<Hours>("hours.json"), read<Sea>("sea.json"), read<Warning>("warnings.json"), read<DailyForecast>("forecast.json"), read<TrailStatus>("trails.json"), read<Airport>("clouds.json"),
+    features.touradas && id === "terceira" ? read<Bullfight>("bullfights.json") : null, import("../data/praias.json").then((m) => m.default as unknown as Record<string, Beach[]>, () => null), import("../data/trilhos.json").then((m) => m.default as unknown as Record<string, Trail[]>, () => null)]);
+  if (request !== sequence) return;
+  beaches = shores?.[id] ?? [];
+  paths = routes?.[id] ?? null;
+  const previous = latest?.warnings;
+  latest = { now, hours, sea, warnings: warnings ?? (previous && { ...previous, staleAfter: new Date(0).toISOString() }) ?? null,
+    forecast, trails, clouds, bullfights, quakes: null as File<Quake> | null, felt: null as File<Felt> | null };
+  last = Date.now();
+  if (navigator.onLine) render();
+  else offline();
+}
+
+function offline() {
+  if (!latest) return;
+  ++sequence;
+  // Conservar o último aviso lido, sem o confirmar de novo ao recuperar a ligação.
+  if (latest.warnings) latest.warnings = { ...latest.warnings, staleAfter: new Date(0).toISOString() };
+  render();
 }
 document.querySelector("#dia")!.textContent = capital(longDay(azoresDay(Date.now())));
 void load();
-// quem está a ler ou a partilhar não vê a página mudar debaixo dos dedos: só se renova ao voltar a ela
-let last = Date.now();
-document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 10 * 60_000) { last = Date.now(); document.querySelector("#dia")!.textContent = capital(longDay(azoresDay(last))); void load(); } });
+addEventListener("offline", offline);
+addEventListener("online", () => void load());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  render();
+  if (navigator.onLine && Date.now() - last >= 600_000) void load();
+});

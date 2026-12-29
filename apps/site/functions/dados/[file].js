@@ -15,8 +15,17 @@ export async function onRequest({ request, params, env }) {
     if (!object) return unavailable(404);
     const body = FILES[file].safeParse(await object.json());
     if (!body.success) return unavailable(502);
+    // O relógio do Pages continua a detetar atrasos mesmo quando a recolha parou.
+    const now = Date.now(), headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" };
+    const late = file === "status.json"
+      ? now - Date.parse(body.data.updatedAt) > 60 * 60_000
+      : now >= Date.parse(body.data.staleAfter) || now < Date.parse(body.data.fetchedAt);
+    if (late) {
+      headers["X-Dados-Antigos"] = "1";
+      if (file === "status.json" || file === "warnings.json") console.warn("Leitura por confirmar", file, body.data.updatedAt ?? body.data.fetchedAt);
+    }
     return new Response(request.method === "HEAD" ? null : JSON.stringify(body.data), {
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60" },
+      headers,
     });
   } catch {
     // O site pode usar a última leitura boa quando o R2 está indisponível.

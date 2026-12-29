@@ -241,6 +241,56 @@ test("um 'sem avisos' antigo vem assinalado", async ({ page }) => {
   await serve(page, { ...ALL, "warnings.json": file([], -5) });
   await page.goto("/");
   await expect(page.locator("#resumo")).toContainText("Dados antigos");
+  await page.locator("#onde-abrir").click();
+  await expect(page.locator("#onde-lista")).toContainText("Avisos por confirmar");
+  await expect(page.locator("#onde-lista")).not.toContainText("Está bom");
+  await expect(page.locator("#onde-lista a")).toHaveAttribute("href", "https://www.ipma.pt/");
+  await page.goto("/terceira");
+  await expect(page.locator(".onde")).toContainText("Sugestões suspensas");
+  await expect(page.locator(".onde .escolhas")).toHaveCount(0);
+});
+
+test("o aviso começa e acaba entre duas leituras do mapa", async ({ page }) => {
+  await serve(page, { ...ALL, "warnings.json": file([{ ...warnings.data[0], start: iso(1), end: iso(3) }]) });
+  await page.clock.install();
+  await page.goto("/terceira");
+  await expect(page.locator(".calmo").first()).toContainText("Sem avisos");
+  await page.clock.fastForward(120_000);
+  await expect(page.locator(".aviso").first()).toContainText("Rajadas fortes");
+  await page.clock.fastForward(120_000);
+  await expect(page.locator(".calmo").first()).toContainText("Sem avisos");
+});
+
+test("a comparação suspende sugestões quando a leitura expira e recupera quando volta a rede", async ({page}) => {
+  const data = { ...ALL, "warnings.json": file([]) };
+  await serve(page, data);
+  await page.clock.install();
+  await page.goto("/");
+  await page.locator("#onde-abrir").click();
+  await expect(page.locator("#onde-lista li")).toHaveCount(9);
+  await page.clock.fastForward(61 * 60_000);
+  await expect(page.locator("#onde-lista li")).toHaveCount(0);
+  await expect(page.locator("#onde-lista")).toContainText("Avisos por confirmar");
+  data["warnings.json"] = file([], 120);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.locator("#onde-lista li")).toHaveCount(9);
+});
+
+test("a paisagem mantém a hora ao trocar de gráfico e de página", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await serve(page, ALL);
+  await page.goto("/pico#previsao");
+  await expect(page.locator("#alargar")).toHaveAttribute("aria-expanded", "true");
+  const range = page.locator(".grafico input");
+  await range.fill("4");
+  await page.locator(".metricas button").nth(1).click();
+  await expect(page.locator(".barras")).toBeVisible();
+  await expect(range).toHaveValue("4");
+  await page.goto("/hoje/pico");
+  await page.goto("/pico#previsao");
+  await expect(range).toHaveValue("4");
+  await page.locator(".voltar").click();
+  await expect(range).toHaveValue("0");
 });
 
 test.describe("sem JavaScript", () => {

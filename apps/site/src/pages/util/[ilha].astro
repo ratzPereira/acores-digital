@@ -15,7 +15,7 @@ const { island } = Astro.props, k = en ? 1 : 0, heading = `${t("Telefones úteis
 const groups = KINDS.map((k) => ({ ...k, list: PHONES[island.id].filter((c) => c.tipo === k.tipo) }));
 ---
 <Pagina title={`${heading} · Na Ilha`}>
-  <div class="capa"><h1>{heading}</h1><img src={`/ilhas/${island.id}-640.webp`} alt="" /></div>
+  <div class="capa"><h1>{heading}</h1><img src={`/ilhas/${island.id}-320.webp`} alt="" /></div>
   <Socorro />
   <Indice label={t("Telefones por serviço e combustíveis", "Phones by service and fuel")} links={[
     ...groups.map((g): [string, string] => [g.tipo, g.titulo[k]]),

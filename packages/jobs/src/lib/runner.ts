@@ -15,7 +15,12 @@ export function isDue(id: JobId, status: JobStatus | undefined, now: number): bo
 export async function runJobs(o: { store: Store; collectors: Collectors; only?: JobId[]; scheduled?: readonly JobId[]; now?: () => Date }) {
   const now = o.now ?? (() => new Date());
   const saved = await o.store.read("status.json");
-  const before = saved === null ? {} : Status.parse(JSON.parse(saved)).jobs;
+  const previous = saved === null ? null : Status.parse(JSON.parse(saved));
+  const before = previous?.jobs ?? {};
+  if (previous && !o.only) {
+    const gap = Math.floor((now().getTime() - Date.parse(previous.updatedAt)) / 60_000);
+    if (gap > 60) console.warn(`::warning::Passaram ${gap} minutos desde a ronda anterior.`);
+  }
   const chosen = o.only ?? (o.scheduled ?? JOB_IDS).filter((id) => isDue(id, before[id], now().getTime()));
 
   const ran = await Promise.all(chosen.map(async (id): Promise<[JobId, JobStatus]> => {

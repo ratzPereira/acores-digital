@@ -27,7 +27,7 @@ export function daylight(sun: Hours["sun"], from: number, hours: number, dark: s
   return `linear-gradient(90deg, ${dark} -999%, ${sun.map((s) => `${dark} ${at(s.sunrise, -H)}, ${light} ${at(s.sunrise, H / 2)}, ${light} ${at(s.sunset, -H)}, ${dark} ${at(s.sunset, H / 2)}`).join(", ")})`;
 }
 
-export function createRuler(hours: Hours, now: number, onHour: (offset: number) => void) {
+export function createRuler(hours: Hours, now: number, onHour: (offset: number) => void, compact = false) {
   const list = upcoming([hours], hours.island, now), last = list.length - 1, from = hourStart(now);
   const x = (i: number) => (i / last) * 100;
   const temps = list.map((h) => h.temp), min = Math.min(...temps), max = Math.max(...temps);
@@ -59,6 +59,20 @@ export function createRuler(hours: Hours, now: number, onHour: (offset: number) 
     strip(tr("Chuva", "Rain"), first < 0 ? tr("não prevista", "none expected") : `${first ? tr(`a partir das ${azoresTime(list[first]!.time)}`, `from ${azoresTime(list[first]!.time)}`) : tr("já a começar", "starting now")}, ${tr("até", "up to")} ${decimal(wettest)} ${tr("mm por hora", "mm per hour")}`, bars),
     strip(tr("Vento", "Wind"), tr("em km/h, a seta mostra para onde vai", "in km/h, the arrow shows where it blows to"), winds), ticks, el("div", { class: "cursor", "aria-hidden": "true" }), input);
   plot.style.setProperty("--sol-e-noite", daylight(hours.sun, from, last, "transparent", "#F6F3EC1A"));
+  const metrics = el("div", { class: "metricas", role: "group", "aria-label": tr("Gráfico por hora", "Hourly chart") });
+  if (compact) {
+    const strips = [...plot.querySelectorAll<HTMLElement>(".faixa")];
+    const controls = strips.map((strip, i) => {
+      const b = el("button", { type: "button", "aria-pressed": String(i === 0) }, strip.querySelector("b")!.textContent!);
+      strip.hidden = i !== 0;
+      b.onclick = () => {
+        controls.forEach((c, j) => { c.setAttribute("aria-pressed", String(j === i)); strips[j]!.hidden = j !== i; });
+        input.focus({ preventScroll: true });
+      };
+      return b;
+    });
+    metrics.append(...controls);
+  }
   // Saltos para a previsão. O primeiro ponto é a próxima hora, não uma segunda estimativa de agora.
   const shortcuts = Array.from({ length: 5 }, (_, k) => {
     const index = 1 + Math.round((last - 1) * k / 4);
@@ -74,10 +88,10 @@ export function createRuler(hours: Hours, now: number, onHour: (offset: number) 
     el("table", {}, el("thead", {}, el("tr", {}, ...tr(["Hora", "Céu", "Temp.", "Chuva", "Vento"], ["Time", "Sky", "Temp.", "Rain", "Wind"]).map((h) => el("th", { scope: "col" }, h)))),
       el("tbody", {}, ...list.map((h) => el("tr", {}, el("th", { scope: "row" }, azoresTime(h.time)), el("td", {}, skyText(h)), el("td", {}, `${Math.round(h.temp)}°`),
         el("td", {}, `${decimal(h.rain)} mm`), el("td", {}, `${windName(h.windDirDeg)}, ${Math.round(h.wind)}`))))));
+  const touch = el("div", { class: "atalhos-hora", role: "group", "aria-label": tr("Escolhe uma hora", "Choose an hour") }, ...shortcuts.map(s => s.button));
+  const hint = el("p", { class: "dica" }, tr("Arrasta no gráfico para veres outra hora.", "Drag on the chart to see another hour."));
   return {
-    nodes: [el("div", { class: "atalhos-hora", role: "group", "aria-label": tr("Escolhe uma hora", "Choose an hour") },
-      ...shortcuts.map(s => s.button)), selected, plot,
-      el("p", { class: "dica" }, tr("Arrasta no gráfico para veres outra hora.", "Drag on the chart to see another hour.")), table], input, last,
+    nodes: compact ? [metrics, plot, touch, selected, table] : [touch, selected, plot, hint, table], input, last,
     set(offset: number) {
       const i = Math.min(offset, last), h = list[i]!;
       input.value = String(i);
@@ -86,7 +100,7 @@ export function createRuler(hours: Hours, now: number, onHour: (offset: number) 
       selected.hidden = !i;
       plot.style.setProperty("--h", `${x(i)}%`);
       dot.style.top = `${y(h.temp)}%`;
-      input.setAttribute("aria-valuetext", `${hourLabel(Date.parse(h.time), i, now)}: ${Math.round(h.temp)} ${tr("graus", "degrees")}, ${skyText(h)}`);
+      input.setAttribute("aria-valuetext", `${hourLabel(Date.parse(h.time), i, now)}: ${Math.round(h.temp)} ${tr("graus", "degrees")}, ${skyText(h)}, ${tr("chuva", "rain")} ${decimal(h.rain)} mm, ${tr("vento", "wind")} ${Math.round(h.wind)} km/h`);
     },
   };
 }

@@ -104,7 +104,7 @@ export function warningBlocks(file: Data["warnings"], id: IslandId, t: number, o
   if (!view.active.length) return [el("p", { class: "calmo" }, tr(`Sem avisos ${offset ? "emitidos para esta hora" : "para esta ilha"}.`, `No warnings ${offset ? "issued for this hour" : "for this island"}.`))];
   return view.active.map((w) => el("p", { class: "aviso", "data-nivel": w.level }, warningIcon(w.level, "#0B2530", LEVEL[w.level][1]),
     el("span", {}, el("strong", {}, stale + tr(`Aviso ${LEVEL[w.level][0]}: ${warningType(w.type)}`, `${capital(LEVEL[w.level][0])} warning: ${warningType(w.type)}`)),
-      w.text && el("span", EN ? { lang: "pt" } : {}, `${w.text} `), tr(`Até às ${azoresTime(w.end)} de ${dayMonth(w.end)}.`, `Until ${azoresTime(w.end)} on ${dayMonth(w.end)}.`))));
+      w.text && el("span", EN ? { lang: "pt" } : {}, `${w.text} `), tr(`Até às ${azoresTime(w.end)} de ${dayMonth(w.end)}.`, `Until ${azoresTime(w.end)} on ${dayMonth(w.end)}.`), stale && " ", stale && ipma())));
 }
 
 function days(data: Data, id: IslandId, place: string, now: number): HTMLElement[] {
@@ -155,19 +155,42 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
   const when = el("h3", { class: "quando", "aria-live": "off" });
   const back = el("button", { type: "button", class: "voltar" }, tr("Voltar a agora", "Back to now"));
   back.addEventListener("click", () => { onHour(0); ruler?.input.focus(); });
-  const hours = data.hours?.data.find((h) => h.island === id);
-  const ruler = hours && upcoming([hours], id, now).length ? createRuler(hours, now, onHour) : null;
+  const hours = data.hours && now < Date.parse(data.hours.staleAfter) ? data.hours.data.find((h) => h.island === id) : null;
+  const ruler = hours && upcoming([hours], id, now).length ? createRuler(hours, now, onHour, true) : null;
   const section = slice && canvas.getContext("2d") ? createSection(canvas, slice) : null;
   const facts = el("p", { class: "nota" });
   const air = el("dl", { class: "factos ar" });
+  const reading = el("strong"), rain = el("span"), time = el("strong"), location = el("span", {}, island.ipmaPlace);
+  const horizon = el("div", { class: "horizonte" }, canvas, el("div", { class: "ceu-hora" },
+    el("div", {}, reading, location), el("div", {}, time, rain)));
+  const sunTimes = el("div", { class: "horario-sol" });
+  if (hours && ruler) {
+    for (const key of ["sunrise", "sunset"] as const) {
+      const event = hours.sun.map(s => s[key]).find(s => Date.parse(s) >= now);
+      if (!event) continue;
+      const at = Date.parse(event), index = Math.round((at - hourStart(now)) / 3_600_000);
+      if (index > ruler.last) continue;
+      const name = key === "sunrise" ? tr("Nascer", "Sunrise") : tr("Pôr", "Sunset");
+      const target = hourLabel(hourStart(now) + index * 3_600_000, index, now);
+      const title = tr(`${name} ${azoresTime(event)}. Ver previsão para ${target}`, `${name} ${azoresTime(event)}. See forecast for ${target}`);
+      const button = el("button", { type: "button", title, "aria-label": title }, name, el("b", {}, azoresTime(event)));
+      button.onclick = () => onHour(index);
+      sunTimes.append(button);
+    }
+  }
+  const [metrics, plot, touch, selected, table] = ruler?.nodes ?? [];
+  const hoursView = el("div", { class: "horas" },
+    el("div", { class: "cabeca" }, when, ruler && back),
+    metrics, plot, touch, selected, sunTimes,
+    !ruler && el("p", {}, tr("Não conseguimos ler a previsão das próximas horas.", "We could not read the forecast for the next hours.")));
 
   const nodes = [
     el("div", { class: "titulo" }, el("h2", {}, island.name), temp), phrase, alerts,
-    air,
-    el("div", { class: "corte" }, section && canvas, el("div", { class: "legenda" }, north, wind, south)),
+    el("div", { class: "corte" }, section && horizon, el("div", { class: "legenda" }, north, wind, south)),
+    hoursView,
+    air, facts, table,
     el("p", { class: "nota" }, data.sea ? tr(`A ilha vista de oeste, com altura e ondas exageradas. Mar: estimativa ao largo, ${collected(data.sea, now)}. Não usar para navegação.`, `The island seen from the west, with height and waves exaggerated. Sea: offshore estimate, ${collected(data.sea, now)}. Not for navigation.`) : tr("A ilha vista de oeste, com a altura exagerada.", "The island seen from the west, with height exaggerated.")),
     seaTable(data.sea && now <= Date.parse(data.sea.staleAfter) ? data.sea : null, id, now),
-    el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, tr("Não conseguimos ler a previsão das próximas horas.", "We could not read the forecast for the next hours."))]), facts),
     el("div", { class: "bloco" }, ...days(data, id, island.ipmaPlace, now)),
     el("div", { class: "bloco" }, ...felt(data, id, now)),
     el("div", { class: "bloco" }, ...quakes(data, id, now)),
@@ -176,6 +199,12 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
   function set(offset: number) {
     const at = weatherAt(data, id, offset, now);
     const { t, w, sun, light, sea } = at;
+    horizon.hidden = !w;
+    reading.textContent = w ? `${Math.round(w.temp)}°` : "";
+    time.textContent = offset ? azoresTime(new Date(t).toISOString()) : tr("Agora", "Now");
+    const evening = sun && t <= Date.parse(sun.sunset) && Date.parse(sun.sunset) - t <= 3_600_000;
+    rain.textContent = !w ? "" : w.rain > 0 ? tr(`${decimal(w.rain)} mm de chuva`, `${decimal(w.rain)} mm rain`)
+      : evening ? tr(`Pôr do sol às ${azoresTime(sun.sunset)}`, `Sunset at ${azoresTime(sun.sunset)}`) : tr("Sem chuva prevista", "No rain forecast");
     air.replaceChildren(...airDetails(w));
     temp.replaceChildren(...(w ? [skyIcon(w, light === "noite"), `${Math.round(w.temp)}°`] : []));
     phrase.replaceChildren(...(w ? [tr(`${capital(skyText(w))}, com vento de ${windName(w.windDirDeg)} a ${Math.round(w.wind)}\u00a0km/h.`, `${capital(skyText(w))}, wind from the ${windName(w.windDirDeg)} at ${Math.round(w.wind)}\u00a0km/h.`)] : offset ? [tr("Sem previsão para esta hora.", "No forecast for this hour.")] : [tr("Não conseguimos ler o tempo. Vê em ", "We could not read the weather. See "), ipma(), "."]));
@@ -200,5 +229,5 @@ export function createPanel(data: Data, id: IslandId, slice: Slice | null, now: 
     section?.set({ cloud: w?.cloud ?? 0, rain: w?.rain ?? 0, wind: w?.wind ?? 0, windFromDeg: w?.windDirDeg ?? 0,
       north: coast("norte")?.height ?? null, south: coast("sul")?.height ?? null, night: NIGHT[light], sun: sunSpan(sun, t) });
   }
-  return { nodes: nodes.filter((n) => n !== null), set, stop: () => section?.stop() };
+  return { nodes: nodes.filter((n) => n != null), set, stop: () => section?.stop() };
 }

@@ -15,7 +15,9 @@ const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getEle
 const select = (id: string) => get<HTMLSelectElement>(id);
 const search = get<HTMLInputElement>("pesquisa"), island = select("ilha");
 const list = get("lista"), near = get("perto"), favs = get("favoritos"), reset = get("limpar"), more = get("mais");
-const panel = get("painel"), card = get("ficha"), dialog = document.querySelector<HTMLDialogElement>("dialog[aria-labelledby=nome-local]")!;
+const panel = get("painel"), card = get("ficha"), dialog = get<HTMLDialogElement>("local");
+const removed = get("removido");
+const storyFor = (p: Place) => get<HTMLTemplateElement>(`historia-${p.key}`);
 const viewer = get<HTMLDialogElement>("fotografia"), expand = get("ampliar"), toggle = get("alternar");
 const aerialLabel = tr("Vista aérea", "Aerial view");
 const narrow = matchMedia("(max-width: 54rem)");
@@ -44,24 +46,53 @@ const icon = (id: string) => {
   return svg;
 };
 const distanceText = (km: number | null) => km === null ? "" : km < 1 ? `${Math.round(km * 1000)} m` : `${decimal(km)} km`;
+function saveFavourites() {
+  try { localStorage.setItem(storageKey, JSON.stringify([...saved])); }
+  catch { get("aviso-memoria").textContent = tmp; }
+  get("quantos").textContent = String(saved.size);
+}
+function syncHearts(p: Place) {
+  for (const button of document.querySelectorAll<HTMLElement>(".guardar")) if (button.dataset.key === p.key) markHeart(button, p);
+}
+function offerUndo(p: Place, inCard: boolean) {
+  const focusHeart = () => {
+    const buttons = (inCard && (!narrow.matches || dialog.open) ? card : list).querySelectorAll<HTMLElement>(".guardar");
+    const target = Array.from(buttons).find(b => b.dataset.key === p.key);
+    (target ?? (dialog.open ? get("fechar") : favs)).focus({preventScroll:true});
+  };
+  (dialog.open ? dialog : panel.parentElement!).append(removed);
+  removed.hidden = false;
+  removed.querySelector("span")!.textContent = tr(`${p.item.nome} saiu dos favoritos.`, `${p.item.nome} removed from favourites.`);
+  get("desfazer").onclick = () => {
+    removed.hidden = true;
+    saved.add(p.key);
+    saveFavourites();
+    if (savedOnly) { selected = p.key; draw(false); }
+    else syncHearts(p);
+    focusHeart();
+  };
+  get("dispensar").onclick = () => { removed.hidden = true; focusHeart(); };
+}
 function heart(p: Place) {
   const b = el("button", { class: "guardar", type: "button", "data-key": p.key }, icon("heart"));
   markHeart(b, p);
-  b.addEventListener("click", () => {
+  b.addEventListener("click", (event) => {
     const inCard = card.contains(b);
     const index = results.findIndex(r => r.p.key === p.key);
-    if (saved.has(p.key)) saved.delete(p.key); else saved.add(p.key);
-    try { localStorage.setItem(storageKey, JSON.stringify([...saved])); }
-    catch { get("aviso-memoria").textContent = tmp; }
+    const removing = saved.delete(p.key);
+    if (!removing) saved.add(p.key);
+    saveFavourites();
+    removed.hidden = true;
     if (savedOnly) {
       selected = results[index + 1]?.p.key ?? results[index - 1]?.p.key ?? "";
       draw(false);
       if (!results.length) favs.focus();
       else (inCard ? card.querySelector<HTMLElement>(".guardar") : list.querySelector<HTMLElement>('[aria-current] + .guardar'))?.focus();
-      return;
+    } else syncHearts(p);
+    if (removing) {
+      offerUndo(p, inCard);
+      if (event.detail === 0 || (inCard && savedOnly && !results.length)) get("desfazer").focus({preventScroll: true});
     }
-    get("quantos").textContent = String(saved.size);
-    for (const button of document.querySelectorAll<HTMLElement>(".guardar")) if (button.dataset.key === p.key) markHeart(button, p);
   });
   return b;
 }
@@ -117,7 +148,7 @@ function showMedia(p: Place) {
       const byline = el("button", {type:"button", "aria-haspopup":"dialog", title: tr("Ver créditos", "View credits")},
         icon("camera"), el("span", {}, typeof photo.id === "string" ? aerialLabel + " · IDEiA" : photo.credito.split(/ from | \/ www\./)[0]));
       byline.addEventListener("click", () => expand.click());
-      caption.append(byline);
+      caption.append(el("small", {class:"arquivo"}, tr("Imagem de arquivo", "Archive image")), byline);
       toggle.replaceChildren(el("span", {}, tr("Mapa", "Map")));
     } else {
       caption.append(el("small", {}, `${lat.toFixed(4)}° N   ${Math.abs(lon).toFixed(4)}° ${tr("O", "W")}`));
@@ -132,7 +163,7 @@ function showMedia(p: Place) {
   const img = new Image();
   img.dataset.key = p.key;
   const aerial = typeof photo.id === "string";
-  img.alt = tr(photo.alt, (aerial ? "Aerial view, 2024. " : "") + `${nome}, ${p.islandName}`);
+  img.alt = storyFor(p)?.dataset.alt ?? tr(photo.alt, (aerial ? "Aerial view, 2024. " : "") + `${nome}, ${p.islandName}`);
   img.onload = () => {
     if (img.parentNode !== expand) return;
     display("photo");
@@ -241,6 +272,8 @@ function showPlace() {
     ...(p.kind === "trilho" ? [trailNotice(p.item.codigo, true)] : []),
     el("div", { class: "acoes" }, el("a", { class: "abrir", href: ROOT + path }, label),
       el("a", { href: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`, rel: "noreferrer", target: "_blank" }, tr("Localização", "Location")), share(p), heart(p)));
+  const story = storyFor(p);
+  if (story) get("texto").append(story.content.cloneNode(true));
   for (const b of list.querySelectorAll<HTMLElement>(".escolher")) {
     if (b.dataset.key === selected) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
   }
@@ -260,12 +293,27 @@ function remember(push = false) {
   (get("idioma") as HTMLAnchorElement).hash = hash;
   updateDestinations(island.value);
 }
-function choose(key: string, push = true) {
+let listScroll = 0;
+function choose(key: string, push = true, thumb?: HTMLElement) {
   selected = key;
   const opening = narrow.matches && !dialog.open;
-  if (opening) { dialog.append(card); dialog.showModal(); }
+  if (opening) {
+    listScroll = window.scrollY;
+    removed.hidden = true;
+    dialog.append(card);
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
   showPlace();
   remember(opening && push);
+  if (opening && thumb && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const from = thumb.getBoundingClientRect(), to = dialog.getBoundingClientRect();
+    const x = from.left + from.width / 2 - to.left - to.width / 2;
+    dialog.animate([
+      { transform: `translate(${x}px,${from.top - to.top}px) scale(${from.width / to.width})`, opacity: .6 },
+      { transform: "none", opacity: 1 },
+    ], { duration: 260, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
 }
 function rowFor({ p, km }: typeof results[number]) {
   const { nome, lat, lon } = p.item, box = boxes[p.island];
@@ -288,18 +336,18 @@ function rowFor({ p, km }: typeof results[number]) {
     el("span", { class: "descr" }, el("span", { class: "especie" }, icon(p.kind), types[p.kind], " · ", el("span", named(), p.islandName)),
       el("strong", named(), nome), el("span", { class: "extra" }, km !== null && el("b", {}, distanceText(km)), detail),
       p.kind === "trilho" && trailNotice(p.item.codigo)));
-  button.addEventListener("click", () => choose(p.key));
+  button.addEventListener("click", () => choose(p.key, true, thumb));
   return el("li", { "data-kind": p.kind }, button, heart(p));
 }
 function draw(restart = true) {
-  if (restart) { get("repor-pesquisa")?.remove(); limit = pageSize; selected = ""; }
+  if (restart) { get("repor-pesquisa")?.remove(); limit = pageSize; selected = ""; removed.hidden = true; }
   results = findPlaces(current());
   const n = results.length, index = results.findIndex(r => r.p.key === selected);
   if (index < 0) selected = results[0]?.p.key ?? "";
   else limit = Math.max(limit, index + 1);
   list.replaceChildren(...results.slice(0, limit).map(rowFor));
   more.hidden = limit >= n;
-  get("quantidade").textContent = quantity(n);
+  get("quantidade").replaceChildren(String(n), el("span", {}, quantity(n).slice(String(n).length)));
   reset.hidden = !(search.value || filters.kind || island.value || savedOnly || origin || pending || filters.alphabetical);
   const number = filters.options.length + Number(!!filters.radius) + Number(!origin && filters.alphabetical);
   get("filtros").querySelector("span")!.textContent = number ? String(number) : "";
@@ -429,14 +477,19 @@ function dismiss() {
   else { dialog.close(); remember(); }
 }
 get("fechar").addEventListener("click", dismiss);
+dialog.addEventListener("click", e => {
+  if (e.target === dialog && e.clientY < dialog.getBoundingClientRect().top) dismiss();
+});
 dialog.addEventListener("cancel", e => { e.preventDefault(); dismiss(); });
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
   panel.append(card);
+  if (dialog.contains(removed)) panel.parentElement!.append(removed);
   const row = list.querySelector<HTMLElement>("[aria-current]");
-  if (row && narrow.matches) {
-    row.focus({ preventScroll:true });
-    row.scrollIntoView({block:"nearest"});
+  if (narrow.matches) {
+    window.scrollTo(0, listScroll);
+    (row ?? favs).focus({ preventScroll:true });
+    row?.scrollIntoView({block:"nearest"});
   }
 });
 narrow.addEventListener("change", () => {
@@ -444,7 +497,7 @@ narrow.addEventListener("change", () => {
   remember();
 });
 window.addEventListener("storage", (e) => {
-  if (e.key === storageKey || e.key === null) { saved = readSaved(); draw(false); }
+  if (e.key === storageKey || e.key === null) { removed.hidden = true; saved = readSaved(); draw(false); }
 });
 window.addEventListener("popstate", event => {
   if (event.state?.lista && dialog.open) {

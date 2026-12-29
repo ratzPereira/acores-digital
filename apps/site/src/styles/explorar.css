@@ -12,18 +12,22 @@
 .explorar :is(a,button) { -webkit-tap-highlight-color: transparent; }
 .explorar :focus-visible { outline: 3px solid #ffdb86; outline-offset: 2px; }
 .explorar main { max-width: 100rem; margin-inline: auto; }
-.favoritos, #perto, .acoes, .entrada, .total, .passos { display: flex; align-items: center; }
+.favoritos, #perto, .acoes, .entrada, .titulo-guia, .passos { display: flex; align-items: center; }
 .explorar footer a:hover { color: var(--sky); }
 .explorar main { padding: 0; display: grid; grid-template-columns: minmax(27rem, 43%) 1fr; }
 .guia { padding: clamp(1.4rem,3vw,3rem) clamp(1.5rem,3.8vw,4.25rem) 2rem; }
-.entrada, .total { justify-content: space-between; gap: .5rem; }
-.explorar h1 { font-size: clamp(3rem,4.5vw,5.25rem); letter-spacing: -.06em; line-height: 1; margin: 0; }
+.entrada { justify-content: space-between; gap: .5rem; }
+.titulo-guia { gap: .55rem; }
+#quantidade { font-size: 1.15rem; color: var(--sky); font-weight: 580; font-variant-numeric: tabular-nums; }
+#quantidade span { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; white-space: nowrap; }
+.explorar h1 { font-size: clamp(2.5rem,3.8vw,4rem); letter-spacing: -.06em; line-height: 1; margin: 0; }
 .explorar .favoritos { gap: .4rem; border: 1px solid var(--hair); border-radius: .8rem; padding: 0 .65rem; background: #ffffff09; font-weight: 620; min-height: 44px; }
 .explorar .favoritos:hover, .explorar .favoritos[aria-pressed=true] { border-color: var(--heart); color: var(--heart); }
 .favoritos span { display: inline-grid; place-content: center; min-width: 1.6rem; height: 1.6rem; border-radius: 1rem; background: #ffffff19; font-variant-numeric: tabular-nums; padding: 0 .4rem; }
 .favoritos[aria-pressed=true], .guardar[aria-pressed=true], .guardar:hover { color: var(--heart); }
 .favoritos[aria-pressed=true] svg, .guardar[aria-pressed=true] svg { fill: currentColor; }
-.busca { display: flex; align-items: center; margin: 1.65rem 0 1.2rem; padding: 0 1.1rem; gap: .8rem; color: var(--mar); background: var(--texto); border-radius: .9rem; }
+.pesquisar { display: flex; gap: .5rem; margin: 1rem 0; }
+.busca { display: flex; flex: 1; min-width: 0; align-items: center; padding: 0 .85rem; gap: .55rem; color: var(--mar); background: var(--texto); border-radius: .9rem; }
 .busca:focus-within { outline: 3px solid var(--sky); outline-offset: 3px; }
 .busca input { color-scheme: light; width: 100%; min-width: 0; min-height: 3.55rem; font-size: 1.1rem; outline: none !important; }
 .busca input::placeholder { opacity: 1; color: #4a6067; }
@@ -36,16 +40,13 @@
 :is([data-tipo=trilho],[data-kind=trilho]) { --tone: #ffca76; }
 :is([data-tipo=miradouro],[data-kind=miradouro]) { --tone: #d3baff; }
 :is([data-tipo=parque],[data-kind=parque]) { --tone: #9de5a2; }
-.escolhas { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.escolhas { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: .5rem; margin-bottom: .85rem; }
 .escolhas select, #perto { min-width: 0; width: 100%; border: 1px solid #78959d; border-radius: .7rem; padding: 0 .7rem; font-weight: 580; }
 #perto { justify-content: center; gap: .5rem; }
 #perto[aria-pressed=true] { background: var(--sky); border-color: var(--sky); color: var(--mar); }
 .explorar option { background: var(--mar); color: var(--texto); }
 .escolhas select:hover, #perto:hover { border-color: var(--sky); }
-.total { padding: 1rem 0 .55rem; flex-wrap: wrap; }
-.total strong { font-weight: 660; }
-.total select, #limpar { color: var(--muted); font-size: .95rem; }
-#limpar { display: inline-flex; align-items: center; gap: .3rem; padding-inline: .5rem; border-radius: .7rem; background: #ffffff0f; color: #a0eee5; font-weight: 600; }
+#limpar { display: inline-flex; align-items: center; gap: .3rem; padding-inline: .5rem; border-radius: .7rem; background: #ffffff0f; color: #a0eee5; font-weight: 600; font-size: .95rem; }
 #limpar:hover { background: #ffffff20; }
 #limpar svg { width: 1rem; height: 1rem; }
 #lista { padding: 0; list-style: none; margin: 0; }
@@ -62,14 +63,14 @@
 .descr { display: grid; gap: .18rem; overflow-wrap: anywhere; }
 .especie { color: var(--tone); font-size: .95rem; font-weight: 600; margin: 0; }
 .especie svg { width: 1.05rem; height: 1.05rem; vertical-align: -.16em; margin-right: .4rem; }
-.descr strong { font-size: 1.235rem; letter-spacing: -.025em; line-height: 1.22; }
+.descr strong { font-size: 1.235rem; letter-spacing: -.025em; line-height: 1.22; text-wrap: balance; }
 .extra { color: var(--muted); font-size: .95rem; }
 .extra b { margin-right: .75rem; color: var(--texto); }
 .guardar, .passos button, #fechar { display: grid; place-content: center; width: 2.85rem; }
 .guardar { color: #c8dce2; }
 .guardar svg { width: 1.55rem; height: 1.55rem; }
 #mais { display: block; color: var(--sky); margin: .75rem auto; font-weight: 650; }
-#aviso-geo, #aviso-memoria, #vazio { margin: 1rem 0 0; color: var(--muted); }
+#aviso-geo, #aviso-memoria, #vazio { margin: .5rem 0 .85rem; color: var(--muted); }
 #aviso-geo:empty, #aviso-memoria:empty { display: none; }
 #vazio { font-size: 1.2rem; }
 .explorar footer { display: flex; gap: 1.25rem; padding-top: 2rem; color: var(--muted); }
@@ -95,7 +96,7 @@
 #ampliar, #ampliar img, #ampliar::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 #ampliar { cursor: zoom-in; }
 #ampliar img { object-fit: cover; }
-#ampliar::after { content: ""; background: linear-gradient(transparent 48%,#03182024 61%,#031820e6); }
+#ampliar::after { content: ""; background: linear-gradient(transparent 30%,#03182088 64%,#031820ed); }
 #ampliar:focus-visible { outline-offset: -5px; }
 #ampliar > span, #fechar-foto { display: grid; place-content: center; position: absolute; top: 1.2rem; left: 1.3rem; width: 2.8rem; height: 2.8rem; border-radius: 50%; background: #041f2dd9; color: white; }
 #ampliar:hover > span, #fechar-foto:hover { background: var(--mar); color: var(--sky); }
@@ -116,6 +117,13 @@
 #legenda button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #legenda button:hover span { text-decoration: underline; }
 #legenda button svg { width: 1.15rem; height: 1.15rem; }
+#legenda .arquivo { font-size: .85rem; font-weight: 650; }
+.historia-local { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+.historia-local h3 { margin: 0 0 .45rem; line-height: 1.15; font-size: 1.4rem; letter-spacing: -.025em; text-wrap: balance; }
+.historia-local p { text-wrap: pretty; line-height: 1.55; }
+.historia-local details { margin-top: .35rem; font-size: .95rem; color: #a0eee5; }
+.historia-local :is(summary,a) { min-height: 2.75rem; padding-block: .65rem; }
+.historia-local a { display: block; }
 .dados { margin: 1.6rem 6% 2rem; border-top: 1px solid #e1f3f555; padding-top: 1.5rem; }
 .dados h2 { font-size: clamp(2rem,3vw,3.65rem); line-height: 1.05; letter-spacing: -.045em; margin: .4rem 0 .8rem; text-wrap: balance; }
 .dados p { margin: 0; max-width: 50ch; }
@@ -135,6 +143,17 @@
 .explorar dialog { width: min(100%,36rem); max-width: 100%; max-height: 94dvh; padding: 0; border: 0; color: inherit; background: var(--mar); border-radius: 1.5rem; }
 .explorar dialog::backdrop { background: #03151ccc; }
 body:has(.explorar dialog[open]) { overflow: hidden; }
+#local { transform-origin: center top; overscroll-behavior: contain; }
+#removido {
+  position: fixed; z-index: 9; inset: auto 0 max(.75rem,env(safe-area-inset-bottom)); margin-inline: auto;
+  width: min(28rem,100% - 1.5rem); display: flex; align-items: center; gap: .5rem; padding: .3rem .3rem .3rem 1rem;
+  background: #061c25; color: var(--texto); border-radius: 1rem; border: 1px solid #78959d;
+  box-shadow: 0 .4rem 1.25rem #00121d80; font-size: .95rem;
+}
+#removido span { overflow-wrap: anywhere; flex: 1; }
+#desfazer { color: #a0eee5; font-weight: 700; }
+#dispensar { width: 2.75rem; display: grid; place-items: center; }
+#local #removido { position: sticky; }
 #fechar { position: absolute; z-index: 3; top: 1rem; right: 1rem; background: var(--mar); }
 #fotografia { width: min(96vw, 80rem); border-radius: 1rem; background: #061c25; }
 #fotografia figure { margin: 0; }
@@ -157,18 +176,17 @@ body:has(.explorar dialog[open]) { overflow: hidden; }
   .dados .nota { margin-bottom: .8rem; }
   .dados h2 { font-size: 2rem; }
   .guia { padding-top: 1.4rem; }
-  .busca { margin-block: 1rem; }
 }
 @media (max-width: 54rem) {
   .explorar main { display: block; max-width: 40rem; }
-  .explorar h1 { font-size: clamp(2.35rem,10vw,3.5rem); }
-  .busca { margin: 1.15rem 0 .85rem; }
-  .busca input { font-size: 1rem; min-height: 3.2rem; }
+  .explorar h1 { font-size: clamp(1.9rem,8.5vw,2.75rem); }
+  .pesquisar { margin: .5rem 0 .375rem; }
+  .busca input { font-size: 1rem; min-height: 2.75rem; }
   #painel, #lista li:has([aria-current])::before { display: none; }
   #ficha { min-height: 0; }
   .carta { flex: none; min-height: 0; height: clamp(13.5rem,36svh,22rem); }
   .bussola { width: 3rem; top: 1.6rem; left: 1rem; }
-  .dados { margin: 1rem 1.25rem 1.7rem; padding-top: 1rem; }
+  .dados { margin: 1rem 1.25rem max(1.25rem,env(safe-area-inset-bottom)); padding-top: 1rem; }
   #legenda { left: 1.25rem; }
   #legenda > span { font-size: 1.8rem; }
   #alternar, .com-foto .enquadramento { width: 5.1rem; height: 4.75rem; right: 1rem; bottom: 1rem; }
@@ -180,10 +198,11 @@ body:has(.explorar dialog[open]) { overflow: hidden; }
   #imagem-inteira img { max-height: 54dvh; }
   .acoes { gap: .8rem; flex-wrap: wrap; }
   .acoes .abrir { padding-inline: 1rem; }
-  .guia { padding: 1.3rem 1rem; }
-  #categorias { margin-bottom: .95rem; }
-  #categorias button { font-size: .9375rem; }
-  .total { padding-top: .5rem; padding-bottom: .25rem; }
+  .guia { padding: .5rem 1rem 1.3rem; }
+  #categorias { margin-bottom: .5rem; }
+  #categorias button { font-size: .9375rem; padding-block: .125rem .375rem; gap: .2rem; }
+  #categorias svg { width: 1.45rem; height: 1.45rem; }
+  .escolhas { margin-bottom: .5rem; }
   #lista { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.35rem .85rem; }
   #lista li { display: block; border: 0; }
   #lista .guardar { position: absolute; top: .35rem; right: .35rem; background: #041f2dd9; border-radius: 50%; width: 2.75rem; }
@@ -213,9 +232,7 @@ body:has(.explorar dialog[open]) { overflow: hidden; }
   #perto { gap: .25rem; font-size: .91rem; }
   .busca { padding-inline: .75rem; gap: .55rem; }
   .busca input::placeholder { font-size: .9rem; }
-  .total { gap: .25rem; font-size: .9rem; }
-  .total select, #limpar { font-size: .875rem; }
-  .explorar h1 { font-size: 2rem; }
+  .explorar h1 { font-size: 1.75rem; }
 }
 @media (prefers-reduced-motion:no-preference) {
   #pino { transition: top .28s, left .28s; }
@@ -280,29 +297,24 @@ body:has(.explorar dialog[open]) { overflow: hidden; }
 .entrada, #categorias { flex-wrap: wrap; }
 .guia { container: guia / inline-size; min-width: 0; }
 @media (max-width:54rem) {
-  #filtrar { margin: auto auto 0; border-radius: 1.4rem 1.4rem 0 0; }
-  .guia { padding-top: .85rem; }
-  .busca { margin: .8rem 0 .6rem; }
-  .busca input { min-height: 3rem; }
-  #categorias { margin-bottom: .75rem; }
-  #categorias button { padding-block: .25rem .6rem; gap: .3rem; }
-  .total { padding-block: .45rem .65rem; }
+  #filtrar, #local { margin: auto auto 0; border-radius: 1.4rem 1.4rem 0 0; }
   #limpar, #filtros { font-size: .95rem; }
   .acoes .abrir { flex: 1; justify-content: center; }
 }
 @media (max-height: 500px) and (orientation:landscape) and (max-width:54rem) {
   .guia { padding-block: .6rem; }
-  .guia > .entrada { float: left; width: 48%; }
   .explorar h1 { font-size: 1.75rem; }
-  .busca { width: 49%; margin: 0 0 .5rem auto; }
-  #categorias { clear: both; }
   .explorar main { max-width: 48rem; }
   #lista { grid-template-columns: repeat(3,minmax(0,1fr)); }
   #filtrar > .entrada, #filtrar .fim-filtros { position: static; }
 }
 @container guia (max-width:21rem) {
   #filtros, #limpar { font-size: .87rem; padding-inline: .4rem; gap: .2rem; }
-  .total { gap: .25rem; font-size: .9rem; }
+  .titulo-guia { gap: .35rem; }
+  #quantidade { font-size: 1rem; }
+  #perto, #ilha { gap: .25rem; padding-inline: .3rem; font-size: .87rem; }
+  #perto svg, #filtros svg { width: 1rem; }
+  .busca { padding-inline: .55rem; gap: .4rem; }
   #categorias button { font-size: .82rem; min-width: 2.1rem; }
 }
 @container guia (max-width:17rem) {
@@ -310,6 +322,4 @@ body:has(.explorar dialog[open]) { overflow: hidden; }
   #categorias { justify-content: space-evenly; }
   #categorias button { flex: 1 1 40%; }
   .explorar h1 { font-size: 1.75rem; }
-  .guia > .entrada { float: none; width: 100%; }
-  .busca { width: 100%; }
 }

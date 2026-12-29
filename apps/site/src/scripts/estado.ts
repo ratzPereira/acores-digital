@@ -7,6 +7,7 @@ const list = document.querySelector<HTMLElement>("#recolhas")!;
 const summary = document.querySelector<HTMLElement>("#resumo")!;
 const url = list.dataset.url;
 let status: Status | null = null;
+let late = false;
 
 function render() {
   const now = Date.now();
@@ -34,6 +35,9 @@ function render() {
   summary.textContent = !status ? tr("Não conseguimos ler o registo das recolhas. Não sabemos como estão as fontes.", "We could not read the collection log. We don't know the state of the sources.")
     : current === rows.length ? tr("Está tudo em dia.", "Everything is up to date.")
     : tr(`${current} de ${rows.length} fontes em dia. As outras estão assinaladas em baixo.`, `${current} of ${rows.length} sources up to date. The others are marked below.`);
+  if (status && (late || now - Date.parse(status.updatedAt) > 60 * 60_000)) {
+    summary.append(tr(` A recolha está atrasada. Última ronda ${ago(status.updatedAt, now)}.`, `Collection is delayed. Last run ${ago(status.updatedAt, now)}.`));
+  }
 }
 
 async function load() {
@@ -44,6 +48,7 @@ async function load() {
     const body = await res.json();
     if (typeof body?.jobs !== "object" || body.jobs === null) throw new Error("formato inesperado");
     status = body;
+    late = res.headers.has("x-dados-antigos");
   } catch {
     // Mantém a última leitura: a idade continua a contar e passa sozinha a "antigo".
   }

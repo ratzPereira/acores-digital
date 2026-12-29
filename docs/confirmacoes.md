@@ -180,3 +180,9 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 - **Épocas da natureza:** ⚠️ vêm de guias e notícias, não de uma fonte oficial única. Cagarros e garajaus: SPEA e Observador. Baleias: Universidade do Porto e Visit Portugal. Hortênsias e aves americanas: guias de viagem. Camélias: whatson.azores.gov.pt.
 - **farmaciasdeservico.net:** vende o acesso automático. Usamos só a ligação para cada concelho. A lista é válida das 9 às 9 h.
 - **Não usados:** Geofabrik (o robots.txt proíbe os ficheiros), serviço WFS das reservas florestais (devolve uma página, não dados) e turismo.azores.gov.pt (robots.txt com regras próprias para programas, não lidas).
+
+## 29 de dezembro de 2026 · Revisão móvel e atualidade
+
+- Às 09h11 dos Açores a última leitura publicada dos avisos era das 02h41. Confirmado na [comparação das ilhas](https://na-ilha.pages.dev/) e na Terceira que os avisos por confirmar coexistiam com sugestões de saídas. A [recolha manual](https://github.com/ratzPereira/acores-digital/actions/runs/52508913985) recuperou as nove fontes às 10h17.
+- O [GitHub pode atrasar ou omitir rondas](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). A consulta à lista de publicações do Worker na Cloudflare devolveu HTTP 403. A verificação parou aí. Mantemos a recolha no GitHub e medimos a idade dos dados publicados.
+- Conferidos os nove perfis, as 18 descobertas e os ficheiros horários de previsão e mar validados com Zod em produção. O teste em Chrome a 390 × 844 colocou o início da grelha da Terceira nos 373 px e a natureza em Hoje nos 3904 px.

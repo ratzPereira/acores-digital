@@ -4,7 +4,8 @@ import { ROOT } from "@acores/core/lang";
 export function updateDestinations(island: string | null, name = "") {
   const explore = document.querySelector<HTMLAnchorElement>("#explorar");
   if (explore) {
-    explore.href = ROOT + "/explorar" + (island ? "#ilha=" + island : "");
+    // Na própria lista, mantém também os restantes filtros e os favoritos.
+    explore.href = explore.hasAttribute("aria-current") ? location.href : ROOT + "/explorar" + (island ? "#ilha=" + island : "");
     explore.querySelector("#destino-ilha")!.textContent = name;
   }
   const suffix = island ? "/" + island : "";

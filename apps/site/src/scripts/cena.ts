@@ -379,10 +379,11 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
     }
     schedule();
   }
+  let covered = false;
   /** Só há animação com o separador à vista, o mapa no ecrã e movimento permitido. */
   function schedule() {
     sky.dataset.nivel = String(level);
-    const run = visible && !document.hidden && !still.matches && level < SCALES.length && items.some((i) => i.weather);
+    const run = visible && !covered && !document.hidden && !still.matches && level < SCALES.length && items.some((i) => i.weather);
     if (run && !frame) frame = requestAnimationFrame(loop);
     if (!run) { cancelAnimationFrame(frame); frame = 0; last = 0; } // uma pausa não conta como atraso
     if (!run) wind.getContext("2d")!.clearRect(0, 0, wind.width, wind.height);
@@ -391,7 +392,7 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
   let pending = 0;
   /** Chamar depois de mudar `weather`, `rect` ou a câmara. Junta vários pedidos num só desenho. */
   const refresh = () => {
-    if (pending) return;
+    if (pending || covered) return;
     pending = requestAnimationFrame(() => {
       pending = 0;
       const ready = items.some((i) => i.weather);
@@ -413,5 +414,10 @@ export async function createScene({ ocean, sky, wind, items, view, focus }: Opti
     clearTimeout(rest);
     rest = window.setTimeout(() => { sky.style.visibility = ""; refresh(); }, 140);
   };
-  return { refresh, moved };
+  return { refresh, moved, cover(value: boolean) {
+    if (covered === value) return;
+    covered = value;
+    if (!value) { first = true; refresh(); }
+    else schedule();
+  } };
 }

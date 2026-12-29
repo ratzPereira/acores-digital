@@ -1,15 +1,19 @@
-# Uma só ronda a cada 30 min; o programa decide que fontes estão na hora (packages/core/src/jobs.ts).
+# Duas oportunidades por intervalo de 30 min. O programa só pede as fontes em falta.
 # Assim nunca há duas execuções a escrever status.json ao mesmo tempo.
 name: Dados
 on:
-  schedule: [{ cron: "11,41 * * * *" }]
+  schedule: [{ cron: "11,26,41,56 * * * *" }]
+  workflow_run:
+    workflows: [Deploy]
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
 permissions: { contents: read, issues: write }
 concurrency: { group: dados, cancel-in-progress: false }
 jobs:
   recolher:
     # Fica parado até a variável DADOS_ATIVOS ser "true" (docs/configurar-r2.md).
-    if: vars.DADOS_ATIVOS == 'true'
+    if: vars.DADOS_ATIVOS == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

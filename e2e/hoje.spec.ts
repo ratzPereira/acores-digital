@@ -31,8 +31,10 @@ test("hoje na Terceira: o tempo, o aviso e os miradouros, sem sair do ecrã e ac
   await expect(page.locator("#miradouros li", { hasText: "Serra de Santa Bárbara" })).toContainText("Deve estar tapado");
   await expect(page.locator("#miradouros li", { hasText: "Raminho" })).toContainText("Deve estar destapado");
   await expect(page.locator("#miradouros")).toContainText("Às 09:30, as nuvens tapavam o céu a partir dos 600 m");
-  await expect(page.locator("#merendas .resposta")).toHaveText("Ao almoço hoje está bom para comer na rua: 17° e sem chuva.");
+  await expect(page.locator("#merendas .resposta")).toHaveText("Ao almoço hoje preveem-se 17° e tempo seco.");
   await expect(page.locator("#ceu")).toContainText("Quadrântidas");
+  await expect(page.locator("#cartao")).toBeHidden();
+  await page.locator(".postal").click();
   await expect(page.locator(".cartao img")).toHaveAttribute("src", /^blob:/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -48,6 +50,7 @@ test("sem medição recente não se diz que está destapado, e sem listas não s
   await expect(page.locator(".tempo-hoje")).toContainText("Não temos dados recentes do tempo");
   await expect(page.locator("#merendas .resposta")).toHaveText("Não temos previsão para a hora do almoço.");
   await expect(page.locator("#ceu .resposta")).toHaveText("Não temos previsão das nuvens para esta noite.");
+  await page.locator(".postal").click();
   await expect(page.locator(".cartao img")).toHaveAttribute("alt", /Avisos do tempo: vê em ipma\.pt/);
 });
 
@@ -64,13 +67,77 @@ test("um parque fechado no inverno aparece como encerrado", async ({ page }) => 
 test("o cartão partilha a imagem e o texto com a hora e o aviso", async ({ page }) => {
   await page.addInitScript(() => { navigator.canShare = () => true; navigator.share = async (d) => { (window as unknown as { sent: unknown }).sent = { text: d!.text, type: d!.files![0]!.type, size: d!.files![0]!.size }; }; });
   await open(page, "/hoje/faial");
+  await page.locator(".postal").click();
   await page.getByRole("button", { name: "Mandar a alguém" }).click();
   const sent = await page.evaluate(() => (window as unknown as { sent: { text: string; type: string; size: number } }).sent);
-  expect(sent.text).toContain("Faial, domingo, 27 de dezembro, 10:00. 17°, muito nublado.".replace("muito", "Muito"));
+  expect(sent.text).toContain("Faial, domingo, 27 de dezembro. 17°, Muito nublado.");
+  expect(sent.text).toContain("Leitura IPMA · 27/12/2026 · 09:50");
+  expect(sent.text).toContain("Postal criado em 27/12/2026 · 10:00");
   expect(sent.text).toContain("Aviso amarelo: vento.");
   expect(sent.text).toMatch(/\/hoje\/faial$/);
   expect(sent.type).toBe("image/jpeg");
   expect(sent.size).toBeGreaterThan(40_000);
+});
+
+test("o resumo abre os detalhes, o perfil e o postal fotográfico com os créditos", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const data = files({ "warnings.json": file([]) });
+  Object.assign((data["now.json"] as { data: object[] }).data[2]!, { feelsLike: 15, humidity: 80, visibilityM: 6300 });
+  await open(page, "/hoje/terceira", data);
+  await expect(page.locator(".previsao-ilha")).toHaveAttribute("href", "/terceira#previsao");
+  await expect(page.locator(".descoberta figcaption")).toContainText("Fotografia de arquivo · Diego Delso");
+  await expect(page.locator(".descoberta img")).toBeInViewport();
+  const measure = page.locator('[data-medida="sensacao"]');
+  await expect(measure).toBeHidden();
+  await page.locator(".tecnica summary").click();
+  await expect(measure).toHaveText(/15°/);
+  await page.locator(".postal").click();
+  await page.getByRole("button", { name: "Fotografia" }).click();
+  await expect(page.locator(".cartao img")).toHaveAttribute("alt", /Diego Delso.*108273421.*CC BY-SA 4.0/);
+  await expect(page.locator(".cartao a[download]")).toHaveAttribute("download", "terceira-2026-12-27-foto.jpg");
+  await page.locator(".titulo-postal a").click();
+  await expect(page.locator(".postal")).toBeFocused();
+  await expect(page.locator("#cartao")).toBeHidden();
+});
+
+test("uma cópia guardada dos avisos não confirma o estado mesmo com rede", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(NOW));
+  const data = files();
+  await page.route("**/dados/*.json", r => {
+    const key = r.request().url().split("/").pop()!;
+    return key === "warnings.json" ? r.fulfill({ json: file([]), headers: { "x-guardado": "1" } }) : r.fulfill({ json: data[key] });
+  });
+  await page.goto("/hoje/terceira");
+  await expect(page.locator(".avisos")).toContainText("Última leitura às 09:50");
+  await page.locator(".postal").click();
+  await expect(page.locator(".cartao img")).toHaveAttribute("alt", /Avisos por confirmar/);
+});
+
+test("com a página aberta, a ligação à descoberta e o postal acompanham a validade dos avisos", async ({ page, context }) => {
+  await page.clock.install({ time: NOW });
+  let warnings = { ...file([]), staleAfter: iso(2) };
+  const data = files();
+  await page.route("**/dados/*.json", r => {
+    const key = r.request().url().split("/").pop()!;
+    return r.fulfill({ json: key === "warnings.json" ? warnings : data[key] });
+  });
+  await page.goto("/hoje/santa-maria#cartao");
+  const visit = page.locator(".ver-local");
+  const postcard = page.locator(".cartao img");
+  await expect(visit).toBeVisible();
+  await expect(postcard).toHaveAttribute("alt", /Sem avisos/);
+  await page.clock.fastForward(125_000);
+  await expect(visit).toHaveCount(0);
+  await expect(page.locator(".avisos")).toContainText("Última leitura às 09:50");
+  await expect(postcard).toHaveAttribute("alt", /Avisos por confirmar/);
+  await context.setOffline(true);
+  warnings = file([]);
+  await context.setOffline(false);
+  await expect(visit).toBeVisible();
+  await expect(postcard).toHaveAttribute("alt", /Sem avisos/);
+  await context.setOffline(true);
+  await expect(visit).toHaveCount(0);
+  await expect(page.locator(".avisos a")).toHaveText("ipma.pt");
 });
 
 test("em inglês, a página de hoje e a da natureza não deixam português esquecido", async ({ page }) => {

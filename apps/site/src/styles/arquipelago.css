@@ -650,3 +650,72 @@ details p a { display: inline; padding: 0; }
   .painel .conteudo { padding-inline: .75rem; }
   .app.perto .controlos { display: none; }
 }
+
+/* A régua do arquipélago cabe no mesmo espaço do controlo original. */
+.mar b { color: #f9f8ef; text-shadow: 0 1px 3px #04151d, 0 0 8px #04151d; }
+#marcas-mapa { display: flex; justify-content: space-between; width: 100%; }
+.app #marcas-mapa button { min-height: 44px; min-width: 44px; padding: 0; background: transparent; color: #d3e6e9; border: 0; font-size: .875rem; }
+.app #marcas-mapa button:is([aria-pressed=true],:hover) { color: #ffda84; }
+#onde-lista > a { display: inline-flex; min-height: 44px; align-items: center; color: #a4f3e8; }
+@media (min-height:761px) and (min-width:381px) and (orientation:portrait) {
+  .app > footer { display: none; }
+  .tempo { bottom: max(.25rem, env(safe-area-inset-bottom)); }
+  .tempo label { font-size: .9rem; }
+  .tempo input { height: 2.75rem; }
+  #onde-abrir { bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 550px), (orientation: portrait) and (max-height: 760px), (max-width: 380px), (orientation: landscape) and (max-width: 980px) {
+  #abrir-hora[aria-expanded=false] ~ #marcas-mapa { display: none; }
+  .tempo:has([aria-expanded=true]) #abrir-hora { grid-row: 4; }
+}
+
+/* Uma hora para toda a paisagem. A cor da ilha só acentua a seleção. */
+.app { --bruma: color-mix(in srgb, var(--ilha, #88e3d7) 44%, #f6f3ec); }
+.app .modos button[aria-pressed=true] { background: var(--bruma); }
+.previsao-ilha .corte { margin-top: .9rem; }
+.horizonte { position: relative; }
+.horizonte canvas { height: clamp(11rem,24vh,14rem); }
+.ceu-hora { position: absolute; inset: 0; display: flex; justify-content: space-between; gap: .75rem; padding: 1rem var(--borda); pointer-events: none; color: white; text-shadow: 0 1px 4px #04151d; background: linear-gradient(#041e30cf, #041e3059 34%, transparent 58%); border-top-right-radius: 1.25rem; }
+.ceu-hora div:last-child { text-align: right; }
+.ceu-hora strong { display: block; font-size: 1.5rem; line-height: 1.15; font-weight: 720; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ceu-hora div:first-child strong { font-size: 2rem; }
+.ceu-hora span { font-size: .875rem; font-weight: 610; }
+.previsao-ilha .legenda { margin-top: -.7rem; gap: .45rem; }
+.previsao-ilha .lado span, .previsao-ilha .lado small { font-size: clamp(.875rem,3.8cqw,.94rem); }
+.previsao-ilha .lado strong { font-size: clamp(1.1rem,5.4cqw,1.35rem); margin-block: .2rem; }
+.previsao-ilha .horas { margin-top: .9rem; }
+.previsao-ilha .cabeca { border-top: 1px solid #ffffff25; gap: .3rem; }
+.previsao-ilha .cabeca h3 { font-size: clamp(1rem,4.6cqw,1.18rem); }
+.app .previsao-ilha .voltar { border: none; background: none; color: #9ff1e3; padding: 0; }
+.previsao-ilha .grafico { margin: .25rem 1rem .5rem; }
+.previsao-ilha .grafico .cursor { bottom: 1.6rem; width: 1px; }
+.previsao-ilha .grafico .faixa { min-height: 5.35rem; }
+.previsao-ilha .grafico .faixa p { padding-bottom: .2rem !important; }
+.previsao-ilha .grafico .linha { height: 3.1rem; }
+.previsao-ilha .grafico .ventos, .previsao-ilha .grafico .barras { height: 2.7rem; }
+.previsao-ilha .grafico .bola { background: var(--fundo); box-shadow: 0 0 0 2px var(--texto); }
+.metricas, .horario-sol { display: flex; align-items: center; justify-content: space-between; }
+.app .metricas button, .app .horario-sol button { background: transparent; min-height: 44px; border: 0; font-size: .91rem; padding: 0 .4rem; color: #c4dfe2; }
+.app .metricas button { flex: 1; border-radius: 0; border-bottom: 2px solid #ffffff1f; }
+.app .metricas button[aria-pressed=true] { color: var(--bruma); border-bottom-color: currentColor; }
+.app .metricas button:hover, .app .horario-sol button:hover { color: white; }
+.horario-sol b { color: var(--sol); margin-inline-start: .4rem; font-variant-numeric: tabular-nums; }
+.previsao-ilha .atalhos-hora { padding-block: .3rem; }
+.app .previsao-ilha .atalhos-hora button { padding: .38rem 0; gap: .1rem; }
+.previsao-ilha .atalhos-hora strong { font-size: 1rem; }
+.previsao-ilha .atalhos-hora .icone { width: 1.4rem; height: 1.4rem; }
+.previsao-ilha .leitura-hora { text-align: center; margin: .4rem auto 0; font-size: .94rem; }
+.previsao-ilha .tabela { overflow-x: auto; }
+@media (max-aspect-ratio: 1/1) {
+  .ceu-hora { border-radius: 0; }
+  .painel:has(#alargar[aria-expanded=true]) { background: var(--fundo); }
+}
+@container (max-width: 20rem) {
+  .app .metricas button { font-size: .875rem; }
+  .previsao-ilha .lado span { text-wrap: balance; }
+  .previsao-ilha .voltar { font-size: .875rem; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .guardar-ilha[aria-pressed=true] svg { animation: guardar .32s ease-out; }
+  @keyframes guardar { 0% { transform: scale(.75) rotate(-12deg); } 55% { transform: scale(1.15); } }
+}

@@ -2,6 +2,7 @@
 import "@fontsource-variable/schibsted-grotesk/wght.css";
 import "../styles/explorar.css";
 import { ISLANDS } from "@acores/core/islands";
+import { discoveries } from "../data/descobertas";
 import Base from "../layouts/Base.astro";
 import { tongue } from "../lingua";
 import Navegacao from "../components/Navegacao.astro";
@@ -29,26 +30,28 @@ const icons = {
     <main>
       <section class="guia" aria-labelledby="titulo">
         <div class="entrada">
-          <h1 id="titulo">{t("Explorar", "Explore")}</h1>
+          <div class="titulo-guia">
+            <h1 id="titulo">{t("Explorar", "Explore")}</h1>
+            <strong id="quantidade" role="status" tabindex="-1"></strong>
+          </div>
           <button type="button" class="favoritos" id="favoritos" aria-pressed="false"><svg aria-hidden="true"><use href="#heart"/></svg>{t("Favoritos", "Favourites")} <span id="quantos">0</span></button>
         </div>
-        <div class="busca">
-          <svg aria-hidden="true"><use href="#search"/></svg>
-          <input type="search" id="pesquisa" autocomplete="off" maxlength="120" spellcheck="false" aria-label={t("Pesquisar locais e percursos", "Search places and trails")} placeholder={t("Pesquisa um local, trilho ou ilha", "Search for a place, trail or island")} />
+        <div class="pesquisar">
+          <div class="busca">
+            <svg aria-hidden="true"><use href="#search"/></svg>
+            <input type="search" id="pesquisa" autocomplete="off" maxlength="120" spellcheck="false" aria-label={t("Pesquisar locais e percursos", "Search places and trails")} placeholder={t("Local, trilho ou ilha", "Place, trail or island")} />
+          </div>
+          <button type="button" id="limpar" hidden aria-label={t("Limpar filtros", "Clear filters")}><svg aria-hidden="true"><use href="#close"/></svg>{t("Limpar", "Clear")}</button>
         </div>
         <div id="categorias" role="group" aria-label={t("Tipo de local", "Type of place")}></div>
         <div class="escolhas">
           <select id="ilha" aria-label={t("Ilha", "Island")}><option value="">{t("Todas as ilhas", "All islands")}</option>
             {ISLANDS.map(i => <option value={i.id}>{i.name}</option>)}
           </select>
-          <button id="perto" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#near"/></svg>{t("Perto de mim", "Near me")}</button>
-        </div>
-        <p id="aviso-geo" role="status"></p><p id="aviso-memoria" role="status"></p>
-        <div class="total">
-          <strong id="quantidade" role="status" tabindex="-1"></strong>
-          <button type="button" id="limpar" hidden aria-label={t("Limpar filtros", "Clear filters")}><svg aria-hidden="true"><use href="#close"/></svg>{t("Limpar", "Clear")}</button>
+          <button id="perto" type="button" aria-pressed="false" aria-label={t("Perto de mim", "Near me")}><svg aria-hidden="true"><use href="#near"/></svg>{t("Perto", "Near me")}</button>
           <button type="button" id="filtros" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sliders"/></svg>{t("Filtros", "Filters")}<span></span></button>
         </div>
+        <p id="aviso-geo" role="status"></p><p id="aviso-memoria" role="status"></p>
         <noscript>{t("Ativa o JavaScript para pesquisares os locais.", "Enable JavaScript to search for places.")}</noscript>
         <div id="vazio" hidden></div>
         <ul id="lista"></ul>
@@ -102,7 +105,26 @@ const icons = {
         <button id="aplicar" type="button" aria-live="polite"></button>
       </div></div>
     </dialog>
-    <dialog aria-labelledby="nome-local"><button id="fechar" type="button" aria-label={t("Fechar", "Close")}><svg aria-hidden="true"><use href="#close"/></svg></button></dialog>
+    <dialog id="local" aria-labelledby="nome-local">
+      <button id="fechar" type="button" aria-label={t("Fechar", "Close")}><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </dialog>
+    {discoveries.map(({ key, title, body, alt, sources }) =>
+      <template id={`historia-${key}`} data-alt={t(...alt)}>
+        <section class="historia-local">
+          <h3>{t(...title)}</h3>
+          <p>{t(...body)}</p>
+          <details>
+            <summary>{t("Fontes da história", "Story sources")}</summary>
+            {sources.map(([name, url]) => <a lang="pt" href={url} target="_blank" rel="noreferrer">{name}</a>)}
+          </details>
+        </section>
+      </template>
+    )}
+    <div id="removido" hidden>
+      <span role="status"></span>
+      <button id="desfazer" type="button">{t("Desfazer", "Undo")}</button>
+      <button id="dispensar" type="button" aria-label={t("Fechar mensagem", "Dismiss message")}><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
     <dialog id="fotografia" aria-labelledby="titulo-foto">
       <button id="fechar-foto" type="button" aria-label={t("Fechar fotografia", "Close photo")}><svg aria-hidden="true"><use href="#close"/></svg></button>
       <figure>
@@ -115,7 +137,7 @@ const icons = {
           </div>
           <strong id="titulo-foto" aria-live="polite" lang="pt"></strong>
           <div id="creditos"></div>
-          <small>{t("Imagem redimensionada e convertida para WebP. As pré-visualizações podem mostrar apenas parte da fotografia.", "Resized and converted to WebP. Previews may show only part of the photograph.")}</small>
+          <small>{t("Imagem de arquivo redimensionada e convertida para WebP. As pré-visualizações podem mostrar apenas parte da fotografia.", "Archive image resized and converted to WebP. Previews may show only part of the photograph.")}</small>
         </figcaption>
       </figure>
     </dialog>

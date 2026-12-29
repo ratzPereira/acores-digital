@@ -11,8 +11,15 @@ const items = [...NATURE].sort((a, b) => Number(a.months.length === 12) - Number
 ---
 <Pagina title={t("A natureza por mês · Na Ilha", "Nature by month · Na Ilha")}>
   <h1>{t("A natureza por mês", "Nature by month")}</h1>
-  <p class="entrada">{t("O que podes ver nas ilhas em cada altura do ano. As épocas mudam um pouco de ano para ano.", "What you can see on the islands at each time of year. The seasons shift a little every year.")}</p>
-  <ul class="ano">{items.map((n) => { const k = en ? 1 : 0; return <li><h2>{n.name[k]}</h2><p>{n.text[k]}</p>
+  <p>{t("As épocas mudam um pouco de ano para ano.", "The seasons shift a little every year.")}</p>
+  <div class="epoca" hidden>
+    <select aria-label={t("Escolhe o mês", "Choose a month")} aria-controls="ano">
+      <option value="">{t("Todo o ano", "All year")}</option>
+      {Array.from({ length: 12 }, (_, i) => <option value={i + 1}>{month(i + 1, "long").replace(/^./, c => c.toUpperCase())}</option>)}
+    </select>
+    <button type="button" aria-controls="ano" data-ano={t("Ver todo o ano", "Show all year")} data-mes-atual={t("Mês atual", "This month")}></button>
+  </div>
+  <ul class="ano" id="ano">{items.map((n) => { const k = en ? 1 : 0; return <li><h2>{n.name[k]}</h2><p>{n.text[k]}</p>
     <p><strong>{span(n.months)}</strong>{n.best && t(`, sobretudo em ${n.best.map((m) => month(m, "long")).join(" e ")}`, `, especially in ${n.best.map((m) => month(m, "long")).join(" and ")}`)}{n.islands !== "todas" && `. ${n.islands.map((i) => ISLANDS.find((x) => x.id === i)!.name).join(", ")}`}.</p>
     {n.id === "aves-migratorias" && <p>{t("Em Santa Maria, a Ribeira de São Francisco recebe aves migratórias no outono e no inverno.", "On Santa Maria, migratory birds visit Ribeira de São Francisco in autumn and winter.")} <a href={root + "/hoje/santa-maria#natureza"}>{t("Santa Maria hoje", "Santa Maria today")}</a></p>}
     <ol class="meses" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <li data-mes={i + 1} class:list={[n.months.includes(i + 1) && "sim", n.best?.includes(i + 1) && "auge"]}>{month(i + 1, "narrow")}</li>)}</ol></li>; })}</ul>
@@ -31,6 +38,31 @@ const items = [...NATURE].sort((a, b) => Number(a.months.length === 12) - Number
 </Pagina>
 <script>
   import { azoresDay } from "@acores/core/calendar";
-  const month = Number(azoresDay(Date.now()).slice(5, 7));
-  for (const e of document.querySelectorAll(`[data-mes="${month}"]`)) e.classList.add("agora");
+  const controls = document.querySelector<HTMLElement>(".epoca")!;
+  const select = controls.querySelector("select")!;
+  const toggle = controls.querySelector("button")!;
+  const items = document.querySelectorAll<HTMLLIElement>("#ano > li");
+  const currentMonth = () => String(Number(azoresDay(Date.now()).slice(5, 7)));
+  function show(value: string) {
+    select.value = value;
+    toggle.textContent = value ? toggle.dataset.ano! : toggle.dataset.mesAtual!;
+    const highlight = value || currentMonth();
+    for (const item of items) {
+      const month = item.querySelector(`[data-mes="${highlight}"]`)!;
+      item.hidden = value !== "" && !month.classList.contains("sim");
+      item.querySelector(".agora")?.classList.remove("agora");
+      month.classList.add("agora");
+    }
+  }
+  select.addEventListener("change", () => show(select.value));
+  toggle.addEventListener("click", () => show(select.value ? "" : currentMonth()));
+  show(currentMonth());
+  controls.hidden = false;
 </script>
+<style>
+  .epoca:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: 1.25rem 1rem; }
+  .epoca select, .epoca button { min-height: 2.75rem; cursor: pointer; font: inherit; font-size: 1rem; font-weight: 650; }
+  .epoca select { background: #0c303e; color: var(--texto); border: 1px solid #a2edec80; border-radius: .6rem; padding-inline: .75rem; }
+  .epoca button { color: #a4f3e8; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
+  .epoca + .ano { margin-top: 0; }
+</style>

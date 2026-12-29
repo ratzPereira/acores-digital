@@ -7,6 +7,18 @@ const request = (file, get, method = "GET") => onRequest({
   params: { file }, request: new Request("https://example.org/dados/" + file, { method }), env: { DADOS: { get } },
 });
 
+it("o Pages deteta uma ronda em atraso sem depender de outra recolha", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(Date.parse(state.updatedAt) + 3600001);
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  try {
+    const get = async () => ({ json: async () => state });
+    expect((await request("status.json", get, "HEAD")).headers.get("x-dados-antigos")).toBe("1");
+    clock.mockReturnValue(Date.parse(state.updatedAt) + 500);
+    expect((await request("status.json", get)).headers.has("x-dados-antigos")).toBe(false);
+    expect(warn).toHaveBeenCalledOnce();
+  } finally { clock.mockRestore(); warn.mockRestore(); }
+});
+
 it("só lê os JSON das fontes ativas e o estado", async () => {
   const get = vi.fn(async () => null);
   for (const id of JOB_IDS) {
