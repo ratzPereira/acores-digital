@@ -1,0 +1,51 @@
+name: Revisão das fontes
+on:
+  schedule:
+    - cron: "37 13 * 4-6 2"
+    - cron: "37 13 7 * *"
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+concurrency: { group: revisao, cancel-in-progress: false }
+jobs:
+  verificar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        fonte: [praias, contactos, ceu]
+    steps:
+      - id: devido
+        env:
+          FONTE: ${{ matrix.fonte }}
+          HORA: ${{ github.event.schedule }}
+        run: |
+          mes=$(date -u +%m)
+          enviar=sim
+          if [[ "$HORA" = "37 13 * 4-6 2" && "$FONTE" != praias ]]; then enviar=nao; fi
+          if [[ "$HORA" = "37 13 7 * *" && "$FONTE" = ceu && "$mes" != 11 && "$mes" != 12 && "$mes" != 01 ]]; then enviar=nao; fi
+          echo "sim=$enviar" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        if: steps.devido.outputs.sim == 'sim'
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@v6
+        if: steps.devido.outputs.sim == 'sim'
+      - uses: actions/setup-node@v7
+        if: steps.devido.outputs.sim == 'sim'
+        with: { node-version: 24, cache: pnpm }
+      - if: steps.devido.outputs.sim == 'sim'
+        run: pnpm install --frozen-lockfile --filter @acores/jobs... --filter acores-digital
+      - if: steps.devido.outputs.sim == 'sim' && matrix.fonte == 'ceu'
+        run: python -m pip install --only-binary=:all: PyMuPDF==1.27.2.2
+      - if: steps.devido.outputs.sim == 'sim'
+        run: node packages/jobs/src/revisao/run.ts "${{ matrix.fonte }}"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: steps.devido.outputs.sim == 'sim' && success()
+        with:
+          name: revisao-${{ matrix.fonte }}
+          path: revisao-${{ matrix.fonte }}.json
+          if-no-files-found: ignore
+          retention-days: 30

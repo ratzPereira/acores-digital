@@ -1,5 +1,6 @@
 ---
 import { JOBS, JOB_IDS, LABELS_EN } from "@acores/core/jobs";
+import season from "../data/epoca.json";
 import Pagina from "../layouts/Pagina.astro";
 import { tongue } from "../lingua";
 const { en, root, t } = tongue(Astro.url);
@@ -24,7 +25,7 @@ const GROUPS: { titulo: string; fontes: Source[] }[] = [
   ] },
   { titulo: t("Sítios, festas e telefones", "Places, festivals and phone numbers"), fontes: [
     { nome: "Wikimedia Commons", url: "https://commons.wikimedia.org/", usa: t("Fotografias dos locais e percursos em Explorar. Abre a fotografia para consultar a autoria, a licença e o original.", "Photos of places and trails in Explore. Open a photo to see the author, licence and original."), nota: t("As imagens são guardadas no site, redimensionadas e convertidas para WebP. As pré-visualizações podem mostrar apenas parte da fotografia.", "Images are hosted locally, resized and converted to WebP. Previews may show only part of the photograph.") },
-    { nome: t("Jornal Oficial dos Açores", "Azores Official Journal"), url: "https://jo.azores.gov.pt/", usa: t("Lista oficial das praias de 2026 e preços máximos dos combustíveis.", "Official 2026 list of beaches and maximum fuel prices.") },
+    { nome: t("Diário da República", "Portuguese Official Gazette"), url: season.url, usa: t(`Lista oficial das praias de ${season.year} e despachos açorianos de preços máximos dos combustíveis.`, `Official ${season.year} bathing waters and Azorean orders setting maximum fuel prices.`) },
     { nome: t("Agência Portuguesa do Ambiente", "Portuguese Environment Agency"), url: "https://apambiente.pt/", usa: t("Localização das praias.", "Location of the beaches.") },
     { nome: t("Direção Regional do Turismo, na IDEiA Açores", "Regional Directorate for Tourism, on IDEiA Açores"), url: "https://sma.idea.azores.gov.pt/geonetwork/srv/api/records/c9e7064d-dc9e-45e2-b26d-1de15b00cabc", usa: t("Traçado dos trilhos, em dados abertos.", "Trail routes, as open data.") },
     { nome: t("Proteção Civil dos Açores", "Azores Civil Protection"), url: "https://www.prociv.azores.gov.pt/", usa: t("Telefones de saúde, bombeiros, polícia e farmácias.", "Phone numbers for health, fire, police and pharmacies.") },

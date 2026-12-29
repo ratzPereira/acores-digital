@@ -12,3 +12,4 @@ playwright-report/
 
 tools/render-islands/.venv/
 tools/render-islands/.cache/
+/revisao-*.json

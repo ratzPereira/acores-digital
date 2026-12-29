@@ -1,4 +1,5 @@
 /** As praias: a lista de uma ilha, a ficha de cada uma e as ondas e o vento desenhados no sítio, por cima do mapa. */
+import season from "../data/epoca.json";
 import { ROOT, tr } from "@acores/core/lang";
 import { ISLANDS, type IslandId } from "@acores/core/islands";
 import { azoresTime } from "@acores/core/time";
@@ -28,7 +29,7 @@ export function beachAt(data: Data, id: IslandId, b: Beach, offset: number, now:
 
 export function beachList(data: Data, id: IslandId, beaches: Beach[]) {
   const groups = el("div", { class: "grupos" });
-  const note = el("p", { class: "nota" }, tr("As águas balneares oficiais de 2026. A altura das ondas é um cálculo nosso, com a direção da ondulação ao largo e a terra à volta de cada praia. Não conta com rebentação, correntes nem marés, e não diz se é seguro nadar.", "The official bathing waters for 2026. Wave height is our own calculation, from the direction of the offshore swell and the land around each beach. It does not include breaking waves, currents or tides, and does not say whether it is safe to swim."));
+  const note = el("p", { class: "nota" }, tr(`As águas balneares oficiais de ${season.year}. A altura das ondas é um cálculo nosso, com a direção da ondulação ao largo e a terra à volta de cada praia. Não conta com rebentação, correntes nem marés, e não diz se é seguro nadar.`, `The official bathing waters for ${season.year}. Wave height is our own calculation, from the direction of the offshore swell and the land around each beach. It does not include breaking waves, currents or tides, and does not say whether it is safe to swim.`));
   return {
     nodes: [groups, note],
     set(offset: number, now: number) {
@@ -104,7 +105,7 @@ export function createBeach(data: Data, id: IslandId, b: Beach, now: number, onH
   const nodes = [
     el("p", { class: "caminho" }, el("a", { href: `${ROOT}/${id}`, "data-ir": id }, `← ${island.name}`)),
     el("h2", named({ class: "praia" }), b.nome),
-    el("p", { class: "tipo" }, tr(`${beachKind(b)}, virada a ${windName(b.vira)}, no concelho ${/^(Horta|Madalena|Calheta|Lagoa|Povoação|Ribeira|Praia)/.test(b.concelho) ? "da" : /^(Lajes|Velas)/.test(b.concelho) ? "das" : /^(Corvo)/.test(b.concelho) ? "do" : "de"} ${b.concelho}. Época balnear de 2026: ${b.epoca}.${b.aproximado ? " O sítio no mapa é aproximado." : ""}`, `${beachKind(b)}, facing ${windName(b.vira)}, in the municipality of ${b.concelho}. 2026 bathing season: ${period(b.epoca)}.${b.aproximado ? " The place on the map is approximate." : ""}`)),
+    el("p", { class: "tipo" }, tr(`${beachKind(b)}, virada a ${windName(b.vira)}, no concelho ${/^(Horta|Madalena|Calheta|Lagoa|Povoação|Ribeira|Praia)/.test(b.concelho) ? "da" : /^(Lajes|Velas)/.test(b.concelho) ? "das" : /^(Corvo)/.test(b.concelho) ? "do" : "de"} ${b.concelho}. Época balnear de ${season.year}: ${b.epoca}.${b.aproximado ? " O sítio no mapa é aproximado." : ""}`, `${beachKind(b)}, facing ${windName(b.vira)}, in the municipality of ${b.concelho}. ${season.year} bathing season: ${period(b.epoca)}.${b.aproximado ? " The place on the map is approximate." : ""}`)),
     card && el("div", { class: "postal" }, canvas), verdict, why, alerts, facts, joining ? createReports(`${id}/${b.id}`) : null,
     el("div", { class: "horas" }, el("div", { class: "cabeca" }, when, ruler && back), ...(ruler ? ruler.nodes : [el("p", {}, tr("Não conseguimos ler a previsão das próximas horas.", "We could not read the forecast for the next hours."))])),
     el("p", { class: "ligacoes" }, el("a", { href: `https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}` }, tr("Como chegar, no Google Maps", "Directions, on Google Maps"))),

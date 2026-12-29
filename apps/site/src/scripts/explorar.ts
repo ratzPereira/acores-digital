@@ -1,3 +1,4 @@
+import season from "../data/epoca.json";
 import { ROOT, tr } from "@acores/core/lang";
 import { updateDestinations } from "./navegacao";
 import type { Point } from "@acores/core/islands";
@@ -114,7 +115,7 @@ function info(p: Place) {
 }
 function details(p: Place) {
   switch (p.kind) {
-    case "praia": return tr("Época balnear de 2026, ", "2026 bathing season, ") + period(p.item.epoca) + "." +
+    case "praia": return tr(`Época balnear de ${season.year}, `, `${season.year} bathing season, `) + period(p.item.epoca) + "." +
       (p.item.aproximado ? tr(" Localização aproximada.", " Approximate location.") : "");
     case "trilho": return [p.item.codigo, refinements.trilho[p.item.forma], tr("O ponto marca o início do trilho.", "The pin marks the trailhead.")].join(" · ");
     case "miradouro": return tr("Consulta a estimativa de nuvens na página de hoje da ilha.", "Check the cloud estimate on the island’s Today page.");
