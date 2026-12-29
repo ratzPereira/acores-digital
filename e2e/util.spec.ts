@@ -26,6 +26,11 @@ test("os telefones ligam a um toque e o que não está confirmado não aparece",
 });
 
 test("o preço do combustível avisa quando o mês já passou", async ({ page }) => {
+  // Isolar o relógio do teste das futuras recolhas reais.
+  await page.route(/\/util\/?$/, async r => {
+    const res = await r.fetch(), rows = [{ product: "Gasolina 95", unit: "litro", priceEur: 1.834, validFrom: "2026-12-01", actUrl: "https://jo.azores.gov.pt/x" }];
+    await r.fulfill({ response: res, body: (await res.text()).replace(/data-precos="[^"]*"/, `data-precos="${JSON.stringify(rows).replaceAll('"', "&#34;")}"`) });
+  });
   await page.clock.setFixedTime(new Date("2026-12-26T12:00:00Z"));
   await page.goto("/util");
   await expect(page.locator(".precos")).toContainText("1,834 €");
@@ -37,14 +42,15 @@ test("o preço do combustível avisa quando o mês já passou", async ({ page })
 
 test("quando já se sabe o preço do mês seguinte, a página diz quanto muda e troca sozinha no dia 1", async ({ page }) => {
   await page.route(/\/util\/?$/, async (r) => {
-    const res = await r.fetch(), rows = [1.834, 1.812].map((priceEur, i) => ({ product: "Gasolina 95", unit: "litro", priceEur, validFrom: i ? "2027-01-01" : "2026-12-01", actUrl: "https://jo.azores.gov.pt/x" }));
+    const res = await r.fetch(), rows = [1.834, 1.812].map((priceEur, i) => ({ product: "Gasolina 95", unit: "litro", priceEur, validFrom: i ? "2027-01-01" : "2026-12-01", actUrl: i ? "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/42-2026-999" : "https://jo.azores.gov.pt/x" }));
     await r.fulfill({ response: res, body: (await res.text()).replace(/data-precos="[^"]*"/, `data-precos="${JSON.stringify(rows).replaceAll('"', "&#34;")}"`) });
   });
-  await page.clock.setFixedTime(new Date("2026-12-30T12:00:00Z"));
+  await page.clock.install({ time: new Date("2027-01-01T00:58:00Z") });
   await page.goto("/util");
   await expect(page.locator(".precos").first()).toContainText("A partir de 1 de janeiro: 1,812 €, desce 2,2 cêntimos");
-  await page.clock.setFixedTime(new Date("2027-01-01T09:00:00Z"));
-  await page.reload();
+  await expect(page.locator(".atos a")).toHaveCount(2);
+  await page.clock.fastForward(130000);
+  await expect(page.locator(".atos a")).toHaveText("Despacho 42/2026 · janeiro de 2027");
   await expect(page.locator("#combustiveis")).toHaveText("Combustíveis em janeiro de 2027");
   await expect(page.locator(".precos dd").first()).toHaveText("1,812 €");
   await expect(page.locator("#passou")).toBeHidden();

@@ -32,8 +32,10 @@ describe("formulário dos combustíveis", () => {
     expect(() => merge(december, fromForm({ ...form, GASOLINA: "2,812" }), at("2026-12-30T12:00:00Z"))).toThrow("grande demais");
     expect(() => merge(december, fromForm({ ...form, MES: "03/2027" }), at("2026-12-30T12:00:00Z"))).toThrow("deste mês ou do próximo");
   });
-  it("só começa a pedir os do mês seguinte no dia 29", () => {
-    expect([wanted(at("2026-12-28T12:00:00Z")), wanted(at("2026-12-29T12:00:00Z")), wanted(at("2027-01-01T12:00:00Z"))]).toEqual(["2026-12-01", "2027-01-01", "2027-01-01"]);
+  it("começa a pedir o mês seguinte na última semana dos Açores, incluindo fevereiro", () => {
+    expect([wanted(at("2026-12-25T00:59:00Z")), wanted(at("2026-12-25T01:00:00Z")), wanted(at("2027-01-01T12:00:00Z"))]).toEqual(["2026-12-01", "2027-01-01", "2027-01-01"]);
+    expect(wanted(at("2027-02-22T13:00:00Z"))).toBe("2027-03-01");
+    expect(wanted(at("2028-02-23T13:00:00Z"))).toBe("2028-03-01");
     expect(missing(december, "2026-12-01")).toEqual([]);
     expect(missing(december, "2027-01-01")).toHaveLength(6);
   });

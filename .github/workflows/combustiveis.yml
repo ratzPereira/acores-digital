@@ -1,29 +1,34 @@
-# Preços dos combustíveis. Lembra quando faltam os do mês seguinte e recebe-os num formulário (botão "Run workflow").
+# Recolha oficial na última semana. Se ainda faltar um mês, continuar a procurá-lo.
 name: Combustíveis
 on:
-  schedule: [{ cron: "23 9 29-31,1-5 * *" }]
+  schedule:
+    - cron: "23 * 22-31,1-4 * *"
+    - cron: "23 12 5-21 * *"
   workflow_dispatch:
     inputs:
-      mes: { description: "Mês dos preços, por exemplo 01/2027", required: true }
-      ligacao: { description: "Ligação do despacho no Jornal Oficial", required: true }
+      verificar: { type: boolean, default: false, description: "Só verificar, sem guardar nem publicar" }
+      mes: { description: "Vazio para recolha automática. Para preencher à mão, por exemplo 01/2027" }
+      ligacao: { description: "Só para o formulário manual, ligação ao Jornal Oficial" }
       gasolina: { description: "Gasolina 95, por litro (exemplo: 1,834)" }
       gasoleo: { description: "Gasóleo, por litro" }
       agricola: { description: "Gasóleo agrícola, por litro" }
       pesca: { description: "Gasóleo da pesca, por litro" }
       gas: { description: "Gás em garrafa, por quilo" }
       gas_leve: { description: "Gás em garrafa leve, por quilo" }
-permissions: { contents: write, issues: write }
+permissions: { contents: write, actions: write, issues: write }
 concurrency: { group: combustiveis, cancel-in-progress: false }
 jobs:
   precos:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with: { persist-credentials: false }
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile --filter @acores/jobs...
+      - run: pnpm install --frozen-lockfile --filter @acores/jobs... --filter acores-digital
       - id: precos
         run: node packages/jobs/src/combustiveis/run.ts
         env:
@@ -35,14 +40,39 @@ jobs:
           PESCA: ${{ inputs.pesca }}
           GAS: ${{ inputs.gas }}
           GAS_LEVE: ${{ inputs.gas_leve }}
-          COMBUSTIVEIS_AUTO: ${{ vars.COMBUSTIVEIS_AUTO }}
-          CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+          SO_VERIFICAR: ${{ inputs.verificar }}
           SITE_URL: ${{ vars.SITE_URL }}
-          GITHUB_TOKEN: ${{ github.token }}
+      - name: Suspender as consultas se a fonte recusar o acesso
+        if: failure() && steps.precos.outputs.parar == 'sim'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          echo "::error::Recolha suspensa. Rever as condições de acesso antes de reativar."
+          gh workflow disable combustiveis.yml
       - if: steps.precos.outputs.mudou == 'sim'
         run: |
+          pnpm install --frozen-lockfile
+          pnpm exec vitest run packages/jobs/src/combustiveis apps/site/src/data/util.test.ts
+      - if: steps.precos.outputs.mudou == 'sim'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add content/combustiveis.json
           git commit -m "chore: preços dos combustíveis"
-          git push
+          git push origin HEAD:main
+      # Um push com o GITHUB_TOKEN não dispara o Deploy. Recuperar também uma
+      # interrupção entre o push e o pedido de publicação na ronda seguinte.
+      - name: Pedir a publicação do commit de preços
+        if: success() && !inputs.verificar
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [[ "$(git log -1 --format=%s)" != "chore: preços dos combustíveis" ]]; then exit 0; fi
+          status=$(gh run list --workflow deploy.yml --commit "$(git rev-parse HEAD)" --limit 1 --json status,conclusion --jq '.[0] | if .status == "completed" then .conclusion else .status // "" end')
+          case "$status" in
+            ""|failure|cancelled|timed_out) gh workflow run deploy.yml --ref main ;;
+          esac
+      - name: Atualizar o lembrete se o mês começou sem preços ou se houve uma correção
+        if: always() && !inputs.verificar && (steps.precos.outcome == 'failure' || steps.precos.outputs.mudou == 'sim')
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: node packages/jobs/src/combustiveis/avisar.ts

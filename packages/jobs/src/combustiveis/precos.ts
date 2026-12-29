@@ -1,5 +1,5 @@
 import { FuelPrice } from "@acores/core";
-import { azoresDay } from "@acores/core/calendar";
+import { addDays, azoresDay } from "@acores/core/calendar";
 
 /** Os seis preços que o despacho fixa. `campo` é o nome no formulário do GitHub. */
 export const PRODUCTS = [
@@ -10,10 +10,10 @@ export const PRODUCTS = [
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 const nextMonth = (day: string) => { const [y, m] = day.split("-").map(Number) as [number, number]; return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`; };
-/** O mês cujos preços já deviam estar no site: a partir do dia 29, o seguinte. */
+/** Procurar o mês seguinte na última semana, incluindo fevereiro. */
 export function wanted(now: number): string {
   const today = azoresDay(now);
-  return Number(today.slice(8)) >= 29 ? nextMonth(today) : `${today.slice(0, 7)}-01`;
+  return addDays(today, 7).slice(0, 7) !== today.slice(0, 7) ? nextMonth(today) : `${today.slice(0, 7)}-01`;
 }
 export const missing = (rows: FuelPrice[], month: string) => PRODUCTS.filter((p) => !rows.some((r) => r.product === p.product && r.validFrom === month)).map((p) => p.product);
 

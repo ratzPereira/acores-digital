@@ -20,7 +20,7 @@ describe("o que é mantido à mão", () => {
     for (const f of FUEL) {
       expect(f.priceEur, f.product).toBeGreaterThan(0.8);
       expect(f.priceEur, f.product).toBeLessThan(4);
-      expect(new URL(f.actUrl).host).toBe("jo.azores.gov.pt");
+      expect(f.actUrl).toMatch(/^https:\/\/(?:jo\.azores\.gov\.pt\/\S+|diariodarepublica\.pt\/dr\/detalhe\/despacho-normativo\/\d+-20\d\d-\d+)$/);
     }
   });
 });
