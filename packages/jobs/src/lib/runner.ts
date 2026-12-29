@@ -5,19 +5,34 @@ export type Collectors = Record<JobId, () => Promise<unknown>>;
 type JobStatus = Status["jobs"][string];
 const FRESH: JobStatus = { lastSuccessAt: null, lastError: null, consecutiveFailures: 0 };
 
-/** Folga de 10 min, porque o GitHub atrasa os agendamentos. Quem falhou tenta outra vez na ronda seguinte. */
+/** Um minuto de tolerância para a duração da ronda anterior. A mesma regra nas três vias. */
 export function isDue(id: JobId, status: JobStatus | undefined, now: number): boolean {
   if (suspended(status)) return false;
   if (!status?.lastSuccessAt || status.consecutiveFailures > 0) return true;
-  return now - Date.parse(status.lastSuccessAt) >= (JOBS[id].everyMinutes - 10) * 60_000;
+  return now - Date.parse(status.lastSuccessAt) >= (JOBS[id].everyMinutes - 1) * 60_000;
 }
 
 export function suspended(s?: JobStatus) {
   return !!s?.consecutiveFailures && !!s.lastError?.message.startsWith("Recolha suspensa:");
 }
 
+type Options = { store: Store; collectors: Collectors; only?: JobId[]; scheduled?: readonly JobId[]; now?: () => Date };
+
+/** No GitHub, verificar o estado antes de ocupar a reserva do cron. Continuar a vigiar falhas. */
+export async function runWithLease(o: Options) {
+  if (o.store.acquire) {
+    const raw = await o.store.read("status.json");
+    const status = raw === null ? null : Status.parse(JSON.parse(raw));
+    const now = o.now?.().getTime() ?? Date.now();
+    if (!o.only && status && !(o.scheduled ?? JOB_IDS).some(id => isDue(id, status.jobs[id], now)))
+      return { status, ran: [] };
+    if (!await o.store.acquire()) return status ? { status, ran: [] } : undefined;
+  }
+  return runJobs(o);
+}
+
 /** Cada fonte corre isolada. Uma falha regista-se e o ficheiro publicado antes fica como estava. */
-export async function runJobs(o: { store: Store; collectors: Collectors; only?: JobId[]; scheduled?: readonly JobId[]; now?: () => Date }) {
+export async function runJobs(o: Options) {
   const now = o.now ?? (() => new Date());
   const saved = await o.store.read("status.json");
   const previous = saved === null ? null : Status.parse(JSON.parse(saved));

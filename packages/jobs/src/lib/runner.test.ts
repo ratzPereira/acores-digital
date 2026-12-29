@@ -1,7 +1,7 @@
 import { JOB_IDS, type JobId, type Status } from "@acores/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { syncIssues, type Tracker } from "./issues.ts";
-import { runJobs, type Collectors } from "./runner.ts";
+import { runJobs, runWithLease, type Collectors } from "./runner.ts";
 import type { Store } from "./store.ts";
 
 const at = (min: number) => () => new Date(Date.UTC(2026, 11, 25, 12, min));
@@ -16,6 +16,19 @@ beforeEach(() => {
 });
 
 describe("runJobs", () => {
+  it("o GitHub só reserva o R2 quando há trabalho e continua a ver o estado durante uma ronda do cron", async () => {
+    const options = { store, collectors: good() };
+    const { status } = await runJobs({ ...options, now: at(0) });
+    const acquire = vi.fn(async () => false);
+    store.acquire = acquire;
+    expect(await runWithLease({ ...options, now: at(24) })).toEqual({ status, ran: [] });
+    expect(acquire).not.toHaveBeenCalled();
+    expect(await runWithLease({ ...options, now: at(30) })).toEqual({ status, ran: [] });
+    expect(acquire).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(files.get("status.json")!)).toEqual(status);
+    acquire.mockResolvedValue(true);
+    expect((await runWithLease({ ...options, now: at(31) }))?.ran).toHaveLength(5);
+  });
   it("uma fonte em baixo não afeta as outras nem apaga a última versão boa", async () => {
     await runJobs({ store, collectors: good(), now: at(0) });
     const before = files.get("warnings.json");

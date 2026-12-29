@@ -4,7 +4,7 @@
 import { fileURLToPath } from "node:url";
 import { JOB_IDS, type JobId } from "@acores/core";
 import { githubTracker, syncIssues } from "./lib/issues.ts";
-import { runJobs } from "./lib/runner.ts";
+import { runWithLease } from "./lib/runner.ts";
 import { collectors } from "./collectors.ts";
 import { diskStore, r2Store } from "./lib/store.ts";
 
@@ -22,11 +22,9 @@ const store = r2
   : diskStore(fileURLToPath(new URL("../../../apps/site/public/dados", import.meta.url)));
 
 const weather = ["openmeteo-now", "openmeteo-hours", "openmeteo-sea", "ipma-forecast", "ipma-warnings"] as const;
-if (store.acquire && !await store.acquire()) {
-  console.log("Já há uma recolha em curso ou acabada de executar.");
-  process.exit(0);
-}
-const { status, ran } = await runJobs({ store, collectors, ...(local ? { scheduled: weather } : args.length && { only: args as JobId[] }) });
+const result = await runWithLease({ store, collectors, ...(local ? { scheduled: weather } : args.length && { only: args as JobId[] }) });
+if (!result) process.exit(0);
+const { status, ran } = result;
 for (const id of ran) console.log(status.jobs[id]!.consecutiveFailures ? "falhou" : "ok    ", id);
 if (!ran.length) console.log("nada para recolher agora");
 if (CI && GITHUB_REPOSITORY && GITHUB_TOKEN) await syncIssues(status, githubTracker(GITHUB_REPOSITORY, GITHUB_TOKEN));
