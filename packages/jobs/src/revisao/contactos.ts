@@ -1,7 +1,7 @@
 import { Contact, ISLAND_IDS } from "@acores/core";
 import { z } from "zod";
 import { readFileSync } from "node:fs";
-import { html } from "./fontes.ts";
+import { html, Parar } from "./fontes.ts";
 
 const directory = "https://www.prociv.azores.gov.pt/proximidades/";
 const police = "https://www.psp.pt/Pages/onde-estamos.aspx?d=Ilha+";
@@ -34,9 +34,19 @@ export async function contactos(get = html) {
   const all = Object.values(current).flat();
   const known = phones(await get(directory));
   const check = all.filter(t=>!known.has(t.telefone) && !exceptions.has(t.nome)).map(c=>c.nome);
+  const pending: string[] = [];
   for (const [region,unit,name] of units) {
-    const list = policeNumbers(await get(police + region),unit);
-    if (!list.includes(all.find(t=>t.nome===name)?.telefone ?? "")) check.push(name);
+    try {
+      const list = policeNumbers(await get(police + region),unit);
+      if (!list.includes(all.find(t=>t.nome===name)?.telefone ?? "")) check.push(name);
+    } catch (e) {
+      if (e instanceof Parar) throw e;
+      if (!(e instanceof Error && (e.name==="TimeoutError" ||
+          (e.cause instanceof Error && "code" in e.cause && e.cause.code==="UND_ERR_CONNECT_TIMEOUT")))) throw e;
+      // Não fazer outro pedido ao mesmo servidor se a primeira ligação expirou.
+      pending.push(...units.slice(units.findIndex(u=>u[0]===region)).map(u=>u[2]));
+      break;
+    }
   }
-  return { total: all.length, matched: all.filter(t=>known.has(t.telefone)).length, check: [...new Set(check)] };
+  return { total: all.length, matched: all.filter(t=>known.has(t.telefone)).length, pending, check: [...new Set(check)] };
 }

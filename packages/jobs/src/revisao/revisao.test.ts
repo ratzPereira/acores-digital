@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { inspect } from "./farmacias.ts";
 import { parseCalendar } from "./ceu.ts";
 import { periodo, praias } from "./praias.ts";
-import { policeNumbers } from "./contactos.ts";
-import { verificar } from "./fontes.ts";
+import { contactos, policeNumbers } from "./contactos.ts";
+import { Parar, verificar } from "./fontes.ts";
 
 const beach = ["Açores","Corvo","Corvo","PTAE8N","Corvo/Areia","-","20 de junho a 30 de setembro"];
 it("exige códigos distintos e datas válidas no ano da portaria",()=>{
@@ -34,4 +34,22 @@ it("rejeita desafios e calendários de outros anos",()=>{
   const data = ["QUA","LYR","ETA","PER","ORI","LEO","GEM"].map(c=>" (001 "+c+") Apr 02–Apr 25 Apr 22 32◦ 220◦ +15◦ 49 2.1 15+ ").join("");
   expect(parseCalendar(head+data+"Table 6 (next page)"+data,2027)).toHaveLength(7);
   expect(()=>parseCalendar(head+data+data,2027)).toThrow();
+});
+
+it("guarda a comparação regional se a PSP demorar, mas interrompe em caso de recusa",async()=>{
+  const page = "pinos_json = JSON.parse('" + JSON.stringify(Array.from({length:100},(_,i)=>
+    ({conteudo:"Telefone</small></td><td>"+(292100000+i)+"</td>"}))) + "');";
+  let requests = 0;
+  const review = await contactos(async url=>{
+    if (url.includes("prociv")) return page;
+    requests++;
+    throw new DOMException("tempo esgotado","TimeoutError");
+  });
+  expect(requests).toBe(1);
+  expect(review.pending).toEqual(["PSP, Horta","PSP, Angra do Heroísmo"]);
+  expect(review.matched).toBeGreaterThan(0);
+  await expect(contactos(async url=>{
+    if (url.includes("prociv")) return page;
+    throw new Parar("403");
+  })).rejects.toThrow(Parar);
 });

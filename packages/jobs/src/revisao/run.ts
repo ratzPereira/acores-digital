@@ -32,11 +32,17 @@ async function resolve(title: string) {
 const read = (name: string) => JSON.parse(readFileSync(new URL("../../../../apps/site/src/data/"+name+".json",import.meta.url),"utf8"));
 const save = (data: unknown) => writeFileSync("revisao-"+source+".json", JSON.stringify(data,null,2)+"\n");
 const norm = (value:string) => value.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g,"");
+let partial = false;
 async function run(): Promise<string | null> {
   if (source==="contactos") {
     const result = await contactos();
     save(result);
     console.log(result.total, "contactos,",result.matched,"números presentes na lista regional");
+    if (result.pending.length) {
+      partial = true;
+      console.warn("::warning::Comparação regional concluída. A ligação à PSP expirou. Verificar",result.pending.join(", "));
+      await issue(failure,"Comparação regional concluída. Falta a segunda confirmação da PSP por tempo limite de ligação.");
+    }
     return result.check.length ? result.check.length+" contactos a rever no relatório." : null;
   }
   if (source==="ceu") {
@@ -83,8 +89,8 @@ if (open.some(x=>x.title===stopped)) {
   try {
     const change = await run();
     if (change && change!=="pendente") await issue(report,change);
-    if (!change) await resolve(report);
-    await resolve(failure);
+    if (!partial && !change) await resolve(report);
+    if (!partial) await resolve(failure);
   } catch(e) {
     if (e instanceof Parar) await issue(stopped,"Recusa de acesso. Rever a origem e os termos antes de fechar este aviso.");
     else await issue(failure,"A consulta ou a validação não foi concluída. Verificar a estrutura da fonte.");
