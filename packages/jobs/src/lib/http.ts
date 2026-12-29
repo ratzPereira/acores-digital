@@ -1,5 +1,6 @@
-const contact = process.env.CONTACT_EMAIL?.trim();
-const about = process.env.SITE_URL ? `${process.env.SITE_URL}/sobre` : "https://github.com/ratzPereira/acores-digital";
+const env = typeof process === "undefined" ? {} : process.env;
+const contact = env.CONTACT_EMAIL?.trim();
+const about = env.SITE_URL ? `${env.SITE_URL}/sobre` : "https://na-ilha.pages.dev/sobre/";
 export const USER_AGENT = `AcoresDigital/1.0 (+${about}${contact ? `; ${contact}` : ""})`;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -11,14 +12,20 @@ export async function getText(url: string, retryMs = 2000): Promise<string> {
     let failure: string;
     try {
       const res = await fetch(url, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(20_000) });
-      if (res.ok) return await res.text();
+      if (res.ok) {
+        const body = await res.text();
+        if (/cf-chl-|<title>\s*Just a moment|verify you are human|verifique que é humano|<title>[^<]*captcha/i.test(body.slice(0, 12000)))
+          throw new Refused(`Recolha suspensa: ${host} pediu verificação humana`);
+        return body;
+      }
       failure = `${host} respondeu ${res.status}`;
+      if ([401, 403].includes(res.status)) throw new Refused("Recolha suspensa: " + failure);
       if (res.status < 500) throw new Refused(failure);
     } catch (e) {
       if (e instanceof Refused) throw e;
       failure = `${host} não respondeu (${e instanceof Error ? e.name : "erro"})`;
     }
-    if (attempt === 3) throw new Error(failure);
+    if (attempt === 3 || typeof process === "undefined") throw new Error(failure);
     await wait(retryMs * attempt);
   }
 }

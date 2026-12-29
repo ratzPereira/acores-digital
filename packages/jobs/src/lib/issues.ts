@@ -1,4 +1,5 @@
 import { JOBS, JOB_IDS, type JobId, type Status } from "@acores/core";
+import { suspended } from "./runner.ts";
 
 export type Tracker = {
   open(): Promise<{ number: number; title: string }[]>;
@@ -14,7 +15,7 @@ export async function syncIssues(status: Status, tracker: Tracker): Promise<void
     const s = status.jobs[id];
     if (!s) continue;
     const existing = open.filter((i) => i.title === title(id));
-    if (s.consecutiveFailures >= 3 && existing.length === 0)
+    if ((s.consecutiveFailures >= 3 || suspended(s)) && existing.length === 0)
       await tracker.create(title(id), [
         `**Fonte:** ${JOBS[id].sourceName}, ${JOBS[id].label}`,
         `**Erro:** \`${s.lastError?.message.replaceAll("`", "'")}\``,

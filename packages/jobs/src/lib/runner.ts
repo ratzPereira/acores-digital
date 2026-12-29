@@ -7,8 +7,13 @@ const FRESH: JobStatus = { lastSuccessAt: null, lastError: null, consecutiveFail
 
 /** Folga de 10 min, porque o GitHub atrasa os agendamentos. Quem falhou tenta outra vez na ronda seguinte. */
 export function isDue(id: JobId, status: JobStatus | undefined, now: number): boolean {
+  if (suspended(status)) return false;
   if (!status?.lastSuccessAt || status.consecutiveFailures > 0) return true;
   return now - Date.parse(status.lastSuccessAt) >= (JOBS[id].everyMinutes - 10) * 60_000;
+}
+
+export function suspended(s?: JobStatus) {
+  return !!s?.consecutiveFailures && !!s.lastError?.message.startsWith("Recolha suspensa:");
 }
 
 /** Cada fonte corre isolada. Uma falha regista-se e o ficheiro publicado antes fica como estava. */

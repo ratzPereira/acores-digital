@@ -4,23 +4,9 @@
 import { fileURLToPath } from "node:url";
 import { JOB_IDS, type JobId } from "@acores/core";
 import { githubTracker, syncIssues } from "./lib/issues.ts";
-import { runJobs, type Collectors } from "./lib/runner.ts";
+import { runJobs } from "./lib/runner.ts";
+import { collectors } from "./collectors.ts";
 import { diskStore, r2Store } from "./lib/store.ts";
-import { collect as bullfights } from "./sources/cmpv-touradas/fetch.ts";
-import { collect as forecast } from "./sources/ipma-forecast/fetch.ts";
-import { collect as seismic } from "./sources/ipma-seismic/fetch.ts";
-import { collect as warnings } from "./sources/ipma-warnings/fetch.ts";
-import { collect as clouds } from "./sources/noaa-metar/fetch.ts";
-import { collect as hours } from "./sources/openmeteo-hours/fetch.ts";
-import { collect as now } from "./sources/openmeteo-now/fetch.ts";
-import { collect as sea } from "./sources/openmeteo-sea/fetch.ts";
-import { collect as felt } from "./sources/prociv-felt/fetch.ts";
-import { collect as trails } from "./sources/visitazores-trails/fetch.ts";
-
-const collectors: Collectors = {
-  "ipma-warnings": warnings, "ipma-seismic": seismic, "prociv-felt": felt, "ipma-forecast": forecast,
-  "openmeteo-now": now, "openmeteo-hours": hours, "openmeteo-sea": sea, "visitazores-trails": trails, "noaa-metar": clouds, "cmpv-touradas": () => bullfights(),
-};
 
 const args = process.argv.slice(2);
 const local = args.length === 1 && args[0] === "--tempo-local";
@@ -36,6 +22,10 @@ const store = r2
   : diskStore(fileURLToPath(new URL("../../../apps/site/public/dados", import.meta.url)));
 
 const weather = ["openmeteo-now", "openmeteo-hours", "openmeteo-sea", "ipma-forecast", "ipma-warnings"] as const;
+if (store.acquire && !await store.acquire()) {
+  console.log("Já há uma recolha em curso ou acabada de executar.");
+  process.exit(0);
+}
 const { status, ran } = await runJobs({ store, collectors, ...(local ? { scheduled: weather } : args.length && { only: args as JobId[] }) });
 for (const id of ran) console.log(status.jobs[id]!.consecutiveFailures ? "falhou" : "ok    ", id);
 if (!ran.length) console.log("nada para recolher agora");

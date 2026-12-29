@@ -17,6 +17,7 @@
     {"tipo": "saude", "nome": "Centro de Saúde da Horta", "telefone": "292207200"},
     {"tipo": "bombeiros", "nome": "Bombeiros do Faial", "telefone": "292200850"},
     {"tipo": "policia", "nome": "GNR da Horta", "telefone": "292202110"},
+    {"tipo": "policia", "nome": "PSP, Horta", "telefone": "292100000"},
     {"tipo": "farmacia", "nome": "Farmácia Ayres Pinheiro", "telefone": "292292749"},
     {"tipo": "farmacia", "nome": "Farmácia Corrêa", "telefone": "292292968"},
     {"tipo": "farmacia", "nome": "Farmácia Lecoq", "telefone": "292200054"}
@@ -60,6 +61,7 @@
     {"tipo": "bombeiros", "nome": "Bombeiros da Praia da Vitória", "telefone": "295540220"},
     {"tipo": "bombeiros", "nome": "Bombeiros de Angra do Heroísmo", "telefone": "295204110"},
     {"tipo": "policia", "nome": "GNR de Angra do Heroísmo", "telefone": "295206970"},
+    {"tipo": "policia", "nome": "PSP, Angra do Heroísmo", "telefone": "295105500"},
     {"tipo": "policia", "nome": "GNR, Praia da Vitória", "telefone": "295545380"},
     {"tipo": "policia", "nome": "PSP, Praia da Vitória", "telefone": "295105580"},
     {"tipo": "farmacia", "nome": "Farmácia Bettencourt Nunes", "telefone": "295214724"},

@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { FUEL, LINES, PHONES } from "./util.ts";
 
 describe("o que é mantido à mão", () => {
+  it("inclui as duas esquadras confirmadas nos diretórios da PSP e da Proteção Civil", () => {
+    expect(PHONES.faial).toContainEqual({ tipo: "policia", nome: "PSP, Horta", telefone: "292100000" });
+    expect(PHONES.terceira).toContainEqual({ tipo: "policia", nome: "PSP, Angra do Heroísmo", telefone: "295105500" });
+  });
   it("cada ilha só tem números dela, sem repetidos", () => {
     const area = (id: string) => (["corvo", "flores", "faial", "pico"].includes(id) ? "292" : ["sao-miguel", "santa-maria"].includes(id) ? "296" : "295");
     for (const id of ISLAND_IDS) {

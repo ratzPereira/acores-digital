@@ -12,8 +12,8 @@ FIXED = {  # nome na Proteção Civil -> número confirmado noutra fonte oficial
     ("Hospitais", "Hospital de Santo Espírito da Ilha Terceira, E.P.E."): "295403200",
     ("Centros de Saúde", "Madalena"): "292240570",
     ("Centros de Saúde", "Velas"): "295412122",
-    ("PSP", "Horta - Esquadra"): None,
-    ("PSP", "Angra do Heroísmo - Esquadra"): None,
+    ("PSP", "Horta - Esquadra"): "292100000",
+    ("PSP", "Angra do Heroísmo - Esquadra"): "295105500",
     ("Corpos de Bombeiros", "Corpo de Bombeiros de Santa Maria"): None,
     ("GNR", "Posto Territorial Da Horta"): "292202110",
 }
