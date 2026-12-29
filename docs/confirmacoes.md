@@ -186,3 +186,9 @@ Cada visita com o site aberto lê os relatos de 5 em 5 minutos, ou seja, 12 pedi
 - Às 09h11 dos Açores a última leitura publicada dos avisos era das 02h41. Confirmado na [comparação das ilhas](https://na-ilha.pages.dev/) e na Terceira que os avisos por confirmar coexistiam com sugestões de saídas. A [recolha manual](https://github.com/ratzPereira/acores-digital/actions/runs/52508913985) recuperou as nove fontes às 10h17.
 - O [GitHub pode atrasar ou omitir rondas](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule). A consulta à lista de publicações do Worker na Cloudflare devolveu HTTP 403. A verificação parou aí. Mantemos a recolha no GitHub e medimos a idade dos dados publicados.
 - Conferidos os nove perfis, as 18 descobertas e os ficheiros horários de previsão e mar validados com Zod em produção. O teste em Chrome a 390 × 844 colocou o início da grelha da Terceira nos 373 px e a natureza em Hoje nos 3904 px.
+
+## 29 de dezembro de 2026 · Hoje, Pico e combustíveis
+
+- No [Pico em produção](https://na-ilha.pages.dev/hoje/pico/), a 390 px, o Índice aberto deslocou-se de x 210 para 20 e de y 154 para 209. A Lua já usa a fase calculada para a noite local. Confirmados os cortes de relevo das nove ilhas em `cortes.json`.
+- A alteração mensal no dia 1 consta do [Despacho Normativo 33/2026](https://files.diariodarepublica.pt/bases_especiais/legacor/2026/10/30/1189840875.pdf). O [Despacho Normativo 39/2025](https://jo.azores.gov.pt/pdf/jornais/I-2025-163-S0.pdf#page=12) saiu a 30 de dezembro para vigorar a 1 de janeiro de 2026. A data da publicação varia.
+- [Preço dos combustíveis baixa em janeiro nos Açores](https://acores.rtp.pt/radio/preco-dos-combustiveis-baixa-em-janeiro-nos-acores/) · RTP Açores, 29 de dezembro. Ainda sem despacho confirmado para janeiro de 2027. Manter no site apenas preços validados pelo Jornal Oficial.

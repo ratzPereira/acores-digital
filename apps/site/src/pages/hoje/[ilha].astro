@@ -4,6 +4,8 @@ import { ISLANDS, type Island } from "@acores/core/islands";
 import Pagina from "../../layouts/Pagina.astro";
 import Indice from "../../components/Indice.astro";
 import Descobertas from "../../components/Descobertas.astro";
+import cortes from "../../data/cortes.json";
+import { FUEL } from "../../data/util";
 import { tongue } from "../../lingua";
 const { root, t } = tongue(Astro.url);
 export const getStaticPaths = () => ISLANDS.map((island) => ({ params: { ilha: island.id }, props: { island } }));
@@ -22,7 +24,8 @@ const { island } = Astro.props;
     ["festas", t("Festas", "Festivals")], ["util", t("Combustíveis e farmácia", "Fuel and pharmacy")],
   ]} />
   </div>
-  <div id="hoje" data-ilha={island.id} data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"} aria-busy="true"><p role="status">{t("A ver como está a ilha…", "Checking the island…")}</p></div>
+  <div id="hoje" data-ilha={island.id} data-corte={JSON.stringify(cortes[island.id])} data-precos={JSON.stringify(FUEL)}
+    data-url={import.meta.env.PUBLIC_DADOS_URL || "/dados"} aria-busy="true"><p role="status">{t("A ver como está a ilha…", "Checking the island…")}</p></div>
   <Descobertas island={island.id} />
   <noscript><p>{t("Esta página precisa de JavaScript. Os avisos do tempo estão em", "This page needs JavaScript. Weather warnings are at")} <a href="https://www.ipma.pt/">ipma.pt</a>.</p></noscript>
 </Pagina>
@@ -32,4 +35,27 @@ const { island } = Astro.props;
   // ao voltar atrás, o browser guardava a escolha anterior
   select.value = [...select.options].find((o) => o.defaultSelected)!.value;
   select.addEventListener("change", () => { location.href = select.value; });
+  const contents = document.querySelector<HTMLDetailsElement>(".outra .indice")!;
+  const trigger = contents.querySelector("summary")!;
+  contents.addEventListener("keydown", event => {
+    if (event.key === "Escape" && contents.open) {
+      contents.open = false;
+      trigger.focus({ preventScroll: true });
+    }
+  });
+  const dismiss = (event: Event) => {
+    if (contents.open && !contents.contains(event.target as Node)) contents.open = false;
+  };
+  document.addEventListener("pointerdown", dismiss);
+  document.addEventListener("focusin", dismiss);
+  contents.addEventListener("click", event => {
+    const link = (event.target as Element).closest("a");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    contents.open = false;
+    const section = document.getElementById(link.hash.slice(1));
+    if (section) {
+      section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+    }
+  });
 </script>

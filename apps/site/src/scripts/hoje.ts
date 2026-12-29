@@ -10,9 +10,9 @@ import { weatherName } from "@acores/core/tables";
 import { azoresTime } from "@acores/core/time";
 import type { Bullfight } from "@acores/core/touradas";
 import { trailState } from "@acores/core/trails";
-import { euros, fuelAt, fuelIsCurrent, monthName } from "@acores/core/useful";
+import { euros, fuelAt, fuelChange, fuelIsCurrent, monthName } from "@acores/core/useful";
 import { skyText, windForce } from "@acores/core/view";
-import fuel from "../../../../content/combustiveis.json";
+import type { FuelPrice } from "@acores/core";
 import places from "../data/passeios.json";
 import { decimal, el, named } from "./dom.ts";
 import { hourStart } from "./horas.ts";
@@ -20,7 +20,9 @@ import { nextChange } from "./mudanca.ts";
 import { createWhere, type Answer } from "./onde.ts";
 import { canVisit, chooseStory } from "./descoberta.ts";
 import { skyIcon } from "./icones";
-import { airDetails, capital, waveDetails, weatherNote, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { airDetails, capital, NIGHT, sunSpan, waveDetails, weatherNote, warningBlocks, weatherAt, type Data } from "./painel.ts";
+import { createSection, type Slice } from "./corte.ts";
+import { moonDrawing } from "./lua.ts";
 import { createShare } from "./partilha.ts";
 import type { Beach } from "./praia.ts";
 import { clock, collected, type File } from "./sentidos.ts";
@@ -37,7 +39,18 @@ const longDay = (day: string) => new Intl.DateTimeFormat(LOCALE, { timeZone: "UT
 const metres = (m: number) => `${m.toLocaleString(LOCALE)}\u00a0m`;
 const map = (s: Spot) => `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=16/${s.lat}/${s.lon}`;
 const fresh = <T>(f: File<T> | null, now: number) => (f && Date.parse(f.fetchedAt) <= now && now < Date.parse(f.staleAfter) ? f : null);
-const section = (key: string, title: string, ...children: (Node | string | null | false | undefined)[]) => el("section", { id: key, "aria-labelledby": `t-${key}` }, el("h2", { id: `t-${key}` }, title), ...children);
+const marks: Record<string, string> = {
+  natureza: "M5 18C-1 6 13 7 20 3C22 14 17 22 5 18ZM3 21L15 10",
+  miradouros: "M2 19L10 5L18 19ZM14 12L17 8L23 19H18M7 11L10 13L13 11",
+  merendas: "M4 9H20V6H4ZM2 15H22M10 9L5 21M14 9L19 21",
+  trilhos: "M5 4H16L20 7L16 10H5ZM12 2V4M12 10V21M8 21H16",
+  festas: "M2 4Q12 11 22 4M4 5L6 12L10 8M14 8L18 12L20 5M6 17V20M4.5 18.5H7.5M14 15L16 19",
+};
+function section(key: string, title: string, ...children: (Node | string | null | false | undefined)[]) {
+  const heading = el("h2", { id: `t-${key}` }, title);
+  if (marks[key]) heading.prepend(symbol(marks[key]));
+  return el("section", { id: key, "aria-labelledby": heading.id }, heading, ...children);
+}
 
 /** As primeiras à vista e as outras a um toque: no telemóvel, dezasseis seguidas escondiam o resto da página. */
 function shortList(items: HTMLElement[], more: string): HTMLElement[] {
@@ -71,15 +84,19 @@ const symbols: Record<string, string> = {
 };
 function labelMetric(dt: HTMLElement) {
   const d = symbols[dt.parentElement!.dataset.medida!];
-  if (!d) return;
+  if (d) dt.prepend(symbol(d));
+}
+function symbol(d: string) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS(svg.namespaceURI, "path");
   path.setAttribute("d", d);
   svg.append(path);
-  dt.prepend(svg);
+  return svg;
 }
+const slice: Slice = JSON.parse(box.dataset.corte!);
+let landscape: ReturnType<typeof createSection> | null = null;
 function weather(data: Today, now: number) {
   const at = weatherAt(data, id, 0, now), { w } = at, today = data.forecast?.data.find((d) => d.island === id && d.date === azoresDay(now)), hours = fresh(data.hours, now)?.data.find((h) => h.island === id);
   const sea = fresh(data.sea, now) ? at.sea.filter((s) => s.height !== null) : [];
@@ -99,8 +116,17 @@ function weather(data: Today, now: number) {
     ...sea.map(s => fact("onda", s.coast === "norte" ? tr("Ao largo · norte", "Offshore, north") : tr("Ao largo · sul", "Offshore, south"),
       s.seaTemp !== null ? tr(`Água a ${Math.round(s.seaTemp)}°`, `Water ${Math.round(s.seaTemp)}°`) : `${decimal(s.height!)} m`, waveDetails(s))),
   ];
+  landscape?.stop();
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  landscape = w && canvas.getContext("2d") ? createSection(canvas, slice) : null;
+  if (w) landscape?.set({ cloud: w.cloud, rain: w.rain, wind: w.wind, windFromDeg: w.windDirDeg,
+    north: sea.find(s => s.coast === "norte")?.height ?? null, south: sea.find(s => s.coast === "sul")?.height ?? null,
+    night: NIGHT[at.light], sun: sunSpan(at.sun, now) });
   const report = el("div", { class: "tempo-hoje", id: "resumo-hoje" },
-    w ? el("p", { class: "grande" }, skyIcon(w, at.light === "noite"), `${Math.round(w.temp)}°`, el("span", {}, capital(skyText(w)))) : el("p", {}, tr("Não temos dados recentes do tempo.", "We have no recent weather data.")),
+    w ? el("div", { class: "panorama" }, landscape && canvas,
+      el("p", { class: "grande" }, el("b", {}, `${Math.round(w.temp)}°`), el("span", {}, skyIcon(w, at.light === "noite"), capital(skyText(w)))))
+      : el("p", {}, tr("Não temos dados recentes do tempo.", "We have no recent weather data.")),
     ahead && el("p", { class: "frase" }, ahead),
     el("dl", { class: "factos essenciais" },
       fact("vento", tr("Vento", "Wind"), w ? `${Math.round(w.wind)} km/h` : tr("sem dados", "no data")),
@@ -188,23 +214,24 @@ function lunch(data: Today, now: number) {
     rows.length > 0 && el("p", { class: "nota" }, tr("Parques, horários e equipamentos: Recursos Florestais e Governo dos Açores, dezembro de 2026. Em feriados o horário pode mudar.", "Parks, hours and facilities: Azores Forestry Services and Government, December 2026. Hours may change on public holidays.")));
 }
 
-function moonDrawing(angle: number): SVGElement {
-  const right = angle < 180, k = Math.cos((angle * Math.PI) / 180), rx = Math.abs(k) * 44, t = document.createElement("template");
-  // metade iluminada mais (ou menos) a elipse do terminador
-  const lit = `M50 6A44 44 0 0 ${right ? 1 : 0} 50 94A${rx} 44 0 0 ${(k > 0) === right ? 0 : 1} 50 6Z`;
-  t.innerHTML = `<svg class="lua" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#1C4656"/><path d="${lit}" fill="#FFF3CF"/><g fill="#0B2530" fill-opacity=".09"><circle cx="38" cy="34" r="9"/><circle cx="60" cy="42" r="12"/><circle cx="46" cy="64" r="8"/><circle cx="66" cy="68" r="5"/></g></svg>`;
-  return t.content.firstChild as SVGElement;
-}
 function tonight(data: Today, now: number) {
-  const hours = data.hours && now - Date.parse(data.hours.fetchedAt) < 24 * H ? data.hours.data.find((h) => h.island === id) : undefined, today = azoresDay(now);
-  const sun = hours?.sun.find((s) => azoresDay(Date.parse(s.sunset)) === today), sky = sun && hours ? nightClouds(hours.hours, sun.sunset) : null, moon = moonAt(sun ? Date.parse(sun.sunset) + 3 * H : now), shower = nextShower(today);
+  const hours = fresh(data.hours, now)?.data.find(h => h.island === id), today = azoresDay(now);
+  const sun = hours?.sun.find(s => azoresDay(Date.parse(s.sunset)) === today);
+  const moon = moonAt(sun ? Date.parse(sun.sunset) + 3 * H : now);
+  const sky = sun && hours ? nightClouds(hours.hours, sun.sunset) : null;
   const clouds = sky === "limpo" ? tr("O céu deve estar limpo.", "The sky should be clear.") : sky === "abertas" ? tr("Deve haver nuvens, com abertas.", "Expect cloud with some gaps.") : sky === "tapado" ? tr("O céu deve estar tapado.", "The sky will probably be overcast.") : tr("Não temos previsão das nuvens para esta noite.", "We have no cloud forecast for tonight.");
-  const days = shower ? Math.round((Date.parse(shower.peak) - Date.parse(today)) / 86_400_000) : 99;
-  return section("ceu", tr("O céu esta noite", "Tonight's sky"), el("div", { class: "noite" }, moonDrawing(moon.angle), el("div", {}, el("p", { class: "resposta" }, clouds),
-    el("p", {}, `${moon.name}, ${tr(`${Math.round(moon.lit * 100)}% iluminada`, `${Math.round(moon.lit * 100)}% lit`)}.`, sun ? tr(` O sol põe-se às ${azoresTime(sun.sunset)}.`, ` The sun sets at ${azoresTime(sun.sunset)}.`) : ""),
-    shower && el("p", {}, days <= 1 ? tr("Hoje é noite de estrelas cadentes: ", "Tonight is good for shooting stars: ") : tr("Próximas estrelas cadentes: ", "Next shooting stars: "), el("strong", {}, shower.name), tr(`, à volta de ${longDay(shower.peak)}.`, `, around ${longDay(shower.peak)}.`),
-      moonAt(Date.parse(shower.peak)).lit > 0.6 ? tr(" Este ano a lua vai atrapalhar.", " This year the moon will get in the way.") : tr(" A lua não deve atrapalhar.", " The moon should not get in the way.")))),
-    el("p", { class: "nota" }, tr("Nuvens: previsão do Open-Meteo. Estrelas cadentes: International Meteor Organization.", "Clouds: Open-Meteo forecast. Shooting stars: International Meteor Organization.")));
+  const shower = nextShower(today), light = Math.round(moon.lit * 100);
+  return section("ceu", tr("O céu esta noite", "Tonight's sky"),
+    el("div", { class: "noite" }, moonDrawing(moon.angle), el("div", {},
+      el("strong", {}, moon.name), el("span", {}, tr(`${light}% iluminada`, `${light}% lit`)),
+      sun && el("span", { class: "ocaso" }, tr("Pôr do sol", "Sunset"), " · ", azoresTime(sun.sunset)))),
+    el("p", { class: "resposta" }, clouds),
+    shower && el("div", { class: "meteoros" },
+      el("span", {}, tr("Estrelas cadentes", "Shooting stars")),
+      el("strong", {}, shower.name),
+      el("p", {}, tr(`Pico por volta de ${longDay(shower.peak)}.`, `Peak around ${longDay(shower.peak)}.`),
+        moonAt(Date.parse(shower.peak)).lit > 0.6 ? tr(" A luz da Lua pode dificultar a observação.", " Moonlight may make viewing harder.") : tr(" A luz da Lua não deve atrapalhar.", " Moonlight is unlikely to interfere."))),
+    el("p", { class: "nota" }, "Open-Meteo · International Meteor Organization"));
 }
 
 const pair = Array.from(document.querySelectorAll<HTMLTemplateElement>("template[data-descoberta]"), template => ({
@@ -248,13 +275,27 @@ function nature(now: number, data: Today, conditions: Answer, trails: Trail[]) {
 }
 
 
+const fuel: FuelPrice[] = JSON.parse(box.dataset.precos!);
 function handy(now: number) {
-  const prices = fuelAt(fuel, now).map(f => f.now);
-  const petrol = prices.find(p => p.product === "Gasolina 95"), diesel = prices.find(p => p.product === "Gasóleo");
-  return section("util", tr("Também dá jeito", "Also handy"), el("ul", { class: "linhas" },
-    el("li", {}, el("a", { href: `${ROOT}/util/${id}#combustiveis` },
-      el("strong", {}, petrol && diesel ? tr(`Gasolina 95 a ${euros(petrol.priceEur)}, gasóleo a ${euros(diesel.priceEur)}`, `Petrol 95 ${euros(petrol.priceEur)}, diesel ${euros(diesel.priceEur)}`) : tr("Combustíveis", "Fuel")),
-      el("span", {}, !petrol || !diesel ? tr("Sem preços para esta data", "No prices for this date") : fuelIsCurrent(petrol.validFrom, now) ? tr("Preço máximo por litro", "Maximum price per litre") : tr(`Preço de ${monthName(petrol.validFrom)}, já antigo`, `Price from ${monthName(petrol.validFrom)}, out of date`)))),
+  const prices = fuelAt(fuel, now);
+  const road = ["Gasolina 95", "Gasóleo"].flatMap(product => prices.filter(p => p.now.product === product));
+  const day = azoresDay(now), month = road[0]?.now.validFrom;
+  const current = month && fuelIsCurrent(month, now);
+  const pending = current && day.slice(5, 7) !== addDays(day, 4).slice(5, 7) && !road.some(p => p.next);
+  const label = !month ? tr("Sem preços para esta data", "No prices for this date")
+    : current ? tr(`Máximos por litro · ${monthName(month)}`, `Maximum per litre · ${monthName(month)}`)
+    : tr(`Preços de ${monthName(month)}. Falta confirmar os novos.`, `Prices from ${monthName(month)}. New prices not confirmed yet.`);
+  const heading = el("div", { class: "abastecer" },
+    el("h3", {}, tr("Combustíveis", "Fuel")),
+    el("p", { class: current ? "periodo" : "periodo antigo" }, label),
+    el("dl", {}, ...road.map(({ now: f, next }) => el("div", {},
+      el("dt", {}, f.product === "Gasolina 95" ? tr("Gasolina 95", "Petrol 95") : tr("Gasóleo", "Diesel")),
+      el("dd", {}, euros(f.priceEur), next && el("small", {},
+        tr(`A 1 de ${monthName(next.validFrom).split(" ")[0]}`, `On 1 ${monthName(next.validFrom).split(" ")[0]}`),
+        el("b", {}, euros(next.priceEur)), fuelChange(f.priceEur, next.priceEur)))))),
+    pending && el("p", { class: "pendente" }, tr("Os preços mudam no dia 1. Ainda não confirmámos os do próximo mês no Jornal Oficial.", "Prices change on the 1st. We haven't confirmed next month's prices in the Official Journal yet.")),
+    el("a", { href: `${ROOT}/util/${id}#combustiveis` }, tr("Todos os preços e fonte oficial", "All prices and official source")));
+  return section("util", tr("Serviços na ilha", "Island services"), heading, el("ul", { class: "linhas" },
     el("li", {}, el("a", { href: `${ROOT}/util/${id}#servico` }, el("strong", {}, tr("Farmácia de serviço", "Pharmacy on duty")), el("span", {}, tr("Qual está aberta agora no teu concelho", "Which one is open now in your town")))),
     el("li", {}, el("a", { href: `${ROOT}/util/${id}` }, el("strong", {}, tr("Telefones úteis", "Useful phone numbers")), el("span", {}, tr("Saúde, bombeiros e polícia", "Health, fire and police"))))));
 }

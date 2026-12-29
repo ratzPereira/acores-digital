@@ -21,6 +21,57 @@ async function open(page: Page, path: string, data = files()) {
   await expect(page.locator("#hoje")).toHaveAttribute("aria-busy", "false");
 }
 
+test("no Pico o índice abre sem deslocar a ilha e chega diretamente à Lua", async ({page}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "/hoje/pico");
+  const index = page.locator(".outra summary"), nav = page.locator(".outra nav");
+  for (const width of [320, 390, 430, 1100]) {
+    await page.setViewportSize({ width, height: 800 });
+    const before = await index.boundingBox(), report = await page.locator(".grande").boundingBox();
+    await index.click();
+    await expect(nav).toBeVisible();
+    expect(await index.boundingBox()).toEqual(before);
+    expect(await page.locator(".grande").boundingBox()).toEqual(report);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.keyboard.press("Escape");
+    await expect(nav).toBeHidden();
+    await expect(index).toBeFocused();
+  }
+  await index.click();
+  await page.locator(".hoje-capa").click();
+  await expect(nav).toBeHidden();
+  await index.click();
+  await nav.locator('[href="#ceu"]').click();
+  await expect(nav).toBeHidden();
+  await expect(page.locator("#ceu .lua")).toBeInViewport();
+  await expect(page.locator("#ceu .noite")).toContainText("% iluminada");
+  await expect(page.locator("#ceu .noite")).toContainText("17:30");
+});
+
+test("Hoje distingue a publicação antecipada da entrada em vigor à meia-noite dos Açores", async ({page}) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.clock.install({ time: new Date("2027-01-01T00:58:00Z") });
+  await page.route("**/dados/*.json", r => r.abort());
+  const rows = ["Gasolina 95", "Gasóleo"].flatMap((product, n) => [1.800, 1.745].map((value, i) => ({
+    product, unit: "litro", priceEur: value + n/10, validFrom: i ? "2027-01-01" : "2026-12-01", actUrl: "https://jo.azores.gov.pt/x",
+  })));
+  await page.route("**/hoje/pico", async r => {
+    const res = await r.fetch();
+    await r.fulfill({ response: res, body: (await res.text()).replace(/data-precos="[^"]*"/, `data-precos="${JSON.stringify(rows).replaceAll('"', "&#34;")}"`) });
+  });
+  await page.goto("/hoje/pico#util");
+  const price = page.locator(".abastecer");
+  await expect(price).toContainText("dezembro de 2026");
+  await expect(price).toContainText("1,800 €");
+  await expect(price.locator("small").first()).toContainText("desce 5,5 cêntimos");
+  await expect(price.locator("small").first()).toContainText("1,745 €");
+  await page.clock.fastForward(130_000);
+  await expect(price).toContainText("janeiro de 2027");
+  await expect(price).not.toContainText("1,800 €");
+  await expect(price).toContainText("1,745 €");
+  await expect(price.locator("small")).toHaveCount(0);
+});
+
 test("hoje na Terceira: o tempo, o aviso e os miradouros, sem sair do ecrã e acessível", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await open(page, "/hoje/terceira");
