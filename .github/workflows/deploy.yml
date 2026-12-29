@@ -1,9 +1,17 @@
-# Publicação manual. O bucket privado é associado em apps/site/wrangler.jsonc.
 name: Deploy
-on: workflow_dispatch
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
 permissions: { contents: read }
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
   deploy:
+    needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -12,13 +20,22 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
       - run: pnpm --filter @acores/site build
         env: { PUBLIC_DADOS_URL: "${{ vars.PUBLIC_DADOS_URL }}", PUBLIC_SITIO: "${{ vars.PUBLIC_SITIO }}", PUBLIC_RELATOS_URL: "${{ vars.PUBLIC_RELATOS_URL }}", PUBLIC_AVISAR_URL: "${{ vars.PUBLIC_AVISAR_URL }}", PUBLIC_AVISAR_CHAVE: "${{ vars.PUBLIC_AVISAR_CHAVE }}" }
-      - run: pnpm dlx wrangler@4.177.0 pages deploy dist --project-name "$PROJECT" --branch "$BRANCH"
+      - name: Confirmar que o commit ainda é o último da main
+        id: atual
+        run: |
+          latest=$(git ls-remote --exit-code origin refs/heads/main)
+          if [[ "${latest%%[[:space:]]*}" == "$GITHUB_SHA" ]]; then
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "A main já avançou. A publicação fica para o commit mais recente." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publicar no Cloudflare Pages
+        if: steps.atual.outputs.publicar == 'true'
+        run: pnpm dlx wrangler@4.177.0 pages deploy dist --project-name "$PROJECT" --branch main --commit-hash "$GITHUB_SHA"
         working-directory: apps/site
         env:
           PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-          BRANCH: ${{ github.ref_name }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

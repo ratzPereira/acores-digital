@@ -47,7 +47,7 @@ Opcionalmente, define `CONTACT_EMAIL` com um endereço de contacto do projeto. E
 2. Com os acessos guardados, altera `DADOS_ATIVOS` para `true`.
 3. Abre [Dados](https://github.com/ratzPereira/acores-digital/actions/workflows/dados.yml), escolhe **Run workflow → main → Run workflow** e verifica o passo de recolha. O agendamento pede uma ronda a cada 30 minutos, mas pode haver atrasos.
 4. Em **R2 → acores-dados → Objects**, confirma que há `status.json`, `now.json`, `hours.json`, `sea.json` e `warnings.json`. Confirma a hora e o estado de cada fonte. Uma execução verde pode incluir uma falha isolada.
-5. Abre [Deploy](https://github.com/ratzPereira/acores-digital/actions/workflows/deploy.yml), escolhe **Run workflow → main → Run workflow** e aguarda o resultado.
+5. Cada envio para `main` inicia o [Deploy](https://github.com/ratzPereira/acores-digital/actions/workflows/deploy.yml). A publicação exige que a CI passe, incluindo os testes no browser. Os pull requests só correm a CI. Se houver vários envios seguidos, a publicação dá prioridade à versão mais recente. Para repetir a publicação, escolhe **Run workflow → main → Run workflow**.
 6. Abre o endereço de produção indicado no Pages. Testa `/estado`, `/dados/now.json`, `/hoje/terceira#natureza` e `/explorar`. Uma lista de avisos em falta continua a ser uma leitura indisponível.
 
 Para parar a recolha, coloca `DADOS_ATIVOS` em `false`. A aplicação indica quando as leituras ficam antigas.
