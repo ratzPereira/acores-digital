@@ -1,8 +1,14 @@
 [
   { "product": "Gasolina 95", "unit": "litro", "priceEur": 1.834, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasolina 95", "unit": "litro", "priceEur": 1.75, "validFrom": "2027-01-01", "actUrl": "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/40-2026-1208651575" },
   { "product": "Gasóleo", "unit": "litro", "priceEur": 1.943, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasóleo", "unit": "litro", "priceEur": 1.864, "validFrom": "2027-01-01", "actUrl": "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/40-2026-1208651575" },
   { "product": "Gasóleo agrícola", "unit": "litro", "priceEur": 1.643, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasóleo agrícola", "unit": "litro", "priceEur": 1.564, "validFrom": "2027-01-01", "actUrl": "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/39-2026-1208614575" },
   { "product": "Gasóleo da pesca", "unit": "litro", "priceEur": 1.453, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gasóleo da pesca", "unit": "litro", "priceEur": 1.374, "validFrom": "2027-01-01", "actUrl": "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/39-2026-1208614575" },
   { "product": "Gás em garrafa", "unit": "quilo", "priceEur": 2.387, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
-  { "product": "Gás em garrafa leve", "unit": "quilo", "priceEur": 2.587, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" }
+  { "product": "Gás em garrafa", "unit": "quilo", "priceEur": 2.304, "validFrom": "2027-01-01", "actUrl": "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/40-2026-1208651575" },
+  { "product": "Gás em garrafa leve", "unit": "quilo", "priceEur": 2.587, "validFrom": "2026-12-01", "actUrl": "https://jo.azores.gov.pt/pdf/jornais/I-2026-153-S0.pdf" },
+  { "product": "Gás em garrafa leve", "unit": "quilo", "priceEur": 2.504, "validFrom": "2027-01-01", "actUrl": "https://diariodarepublica.pt/dr/detalhe/despacho-normativo/40-2026-1208651575" }
 ]
